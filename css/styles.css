@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-  --font-sans: Arial, "Helvetica Neue", Helvetica, Roboto, Inter, sans-serif;
+  --font-sans: "Roboto", Arial, "Helvetica Neue", Helvetica, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Surfaces (Light Mode) */
@@ -3993,7 +3993,7 @@ html, body {
   }
 }
 /* ==========================================================================
-   ARIAL / HELVETICA TYPOGRAPHY SYSTEM (Regular Body + Arial Bold Headings)
+   ASUS OFFICIAL ROBOTO TYPOGRAPHY SYSTEM (Desktop + Mobile)
    ========================================================================== */
 body,
 .dealer-short-block,
@@ -4003,16 +4003,20 @@ body,
 .dp-margin-tag .mono,
 .price-srp,
 .card-pn {
-  font-family: Arial, "Helvetica Neue", Helvetica, Roboto, Inter, sans-serif !important;
+  font-family: "Roboto", Arial, "Helvetica Neue", Helvetica, sans-serif !important;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__val {
-  font-family: Arial, "Helvetica Neue", Helvetica, Roboto, Inter, sans-serif !important;
+  font-family: "Roboto", Arial, "Helvetica Neue", Helvetica, sans-serif !important;
   font-weight: 700;
 }
 .dealer-short-line {
   font-weight: 400;
+  color: #4d4d4d;
+}
+[data-theme="dark"] .dealer-short-line {
+  color: #cbd5e1;
 }
 .dp-line--nlc .dp-line__val {
   font-weight: 700;
