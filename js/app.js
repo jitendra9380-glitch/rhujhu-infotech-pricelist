@@ -147,6 +147,7 @@
   }
 
   function getBillingWithBag(p) {
+    if (p.billingBase != null) return Number(p.billingPrice) || 0;
     return (Number(p.billingPrice) || 0) + (Number(p.bagExtra) || 0);
   }
 
@@ -1258,7 +1259,7 @@
             </div>
             <div class="dealer-only" style="display:flex;flex-direction:column;gap:7px">
               <div class="wf-row wf-row--muted">
-                <span>Base Billing (${fmtPlain(p.billingPrice)}/-) + ${escapeHtml(getBagLabel(p))}</span>
+                <span>Base Billing (${fmtPlain(p.billingBase != null ? p.billingBase : p.billingPrice)}/-) + ${escapeHtml(getBagLabel(p))}</span>
                 <span>= ${fmtPlain(billingWithBag)}/-</span>
               </div>
               <div class="wf-row">
@@ -1416,7 +1417,7 @@
       ["Office Bundle", (p) => escapeHtml(p.office)],
       ["Features", (p) => [p.backlitKB ? "Backlit KB" : null, p.fingerprint ? "Fingerprint" : null, p.evo ? "Intel Evo" : null, ...p.accessories].filter(Boolean).join(" • ") || "Standard"],
       ["SRP", (p) => `<strong class="mono">${fmtINR(p.srp)}</strong>`],
-      ["Billing (GST)", (p) => `<span class="mono">${fmtINR(p.billingPrice)}</span>`, true],
+      ["Billing (GST)", (p) => `<span class="mono">${fmtINR(p.billingBase != null ? p.billingBase : p.billingPrice)}</span>`, true],
       ["Bag Extra", (p) => `<span class="mono">+${fmtINR(p.bagExtra)}</span>`, true],
       ["Activation Offer", (p) => `<span class="mono" style="color:var(--green-ink);font-weight:700">−${fmtINR(p.activationOffer)}</span>${p.activationOffer === bestAct && items.length > 1 ? `<span class="compare-best">Best</span>` : ""}`, true],
       ["Net NLC (GST)", (p) => `<strong class="mono" style="font-size:15px">${fmtINR(p.netNlc)}</strong>${p.netNlc === lowestNlc && items.length > 1 ? `<span class="compare-best">Lowest</span>` : ""}`, true],
@@ -1571,7 +1572,7 @@
       .map(({ product: p, qty }) => {
         tQty += qty;
         tSrp += p.srp * qty;
-        tBill += p.billingPrice * qty;
+        tBill += (p.billingBase != null ? p.billingBase : p.billingPrice) * qty;
         tBag += p.bagExtra * qty;
         tAct += p.activationOffer * qty;
         tNlc += p.netNlc * qty;
