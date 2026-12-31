@@ -2649,8 +2649,51 @@
     }, 6800);
   }
 
+  function initHeroSlider() {
+    const root = document.getElementById("heroSlider");
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll(".hero-slider__slide"));
+    const dotsWrap = document.getElementById("heroSliderDots");
+    const prevBtn = document.getElementById("heroSliderPrev");
+    const nextBtn = document.getElementById("heroSliderNext");
+    if (!slides.length || !dotsWrap) return;
+
+    let idx = 0;
+    let timer = null;
+
+    dotsWrap.innerHTML = slides
+      .map((_, i) => `<button type="button" class="hero-slider__dot ${i === 0 ? "is-active" : ""}" data-slide="${i}" aria-label="Banner ${i + 1}"></button>`)
+      .join("");
+    const dots = Array.from(dotsWrap.querySelectorAll(".hero-slider__dot"));
+
+    const go = (next) => {
+      idx = (next + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("is-active", i === idx));
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+    };
+
+    const start = () => {
+      stop();
+      timer = setInterval(() => go(idx + 1), 4000);
+    };
+    const stop = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    prevBtn?.addEventListener("click", () => { go(idx - 1); start(); });
+    nextBtn?.addEventListener("click", () => { go(idx + 1); start(); });
+    dots.forEach((d) => d.addEventListener("click", () => { go(Number(d.dataset.slide)); start(); }));
+    root.addEventListener("mouseenter", stop);
+    root.addEventListener("mouseleave", start);
+    start();
+  }
+
   // Boot
   initBranding();
+  initHeroSlider();
   initGoogleSignIn();
   updateKPIs();
   populateQuickFilterOptions();
