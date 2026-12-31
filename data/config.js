@@ -55,10 +55,17 @@ window.PORTAL_CONFIG = {
       whatsapp: true
     },
     {
-      role: "Emergency Contact",
+      role: "Support Call",
       name: "Chirag Vithani",
       phone: "9227227054",
       display: "+91 92272 27054",
+      whatsapp: true
+    },
+    {
+      role: "Credit Note & Activation Support",
+      name: "CN / Price Drop Desk",
+      phone: "9737127054",
+      display: "+91 97371 27054",
       whatsapp: true
     }
   ],
