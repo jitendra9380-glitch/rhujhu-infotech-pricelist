@@ -116,7 +116,7 @@
 
   <link rel="icon" type="image/jpeg" href="images/rhuju-logo.jpg?v=20261231-12" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231-47" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-48" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -239,8 +239,17 @@
             </div>
           </div>
 
-          <div class="hero-splash-banner">
-            <img src="https://esalesindia.asus.com/MainPageImages/PC_20261229111852.jpg" alt="ASUS Featured Deals Banner" class="hero-splash-img" referrerpolicy="no-referrer" />
+          <div class="hero-splash-banner hero-slider" id="heroSlider">
+            <div class="hero-slider__track">
+              <img src="https://esalesindia.asus.com/MainPageImages/PC_20261229111852.jpg" alt="ASUS Featured Deals Banner 1" class="hero-splash-img hero-slider__slide is-active" referrerpolicy="no-referrer" />
+              <img src="https://esalesindia.asus.com/MainPageImages/PC_20261224091338.jpg" alt="ASUS Featured Deals Banner 2" class="hero-splash-img hero-slider__slide" loading="lazy" referrerpolicy="no-referrer" />
+              <img src="https://esalesindia.asus.com/MainPageImages/PC_20261230195430.jpg" alt="ASUS Featured Deals Banner 3" class="hero-splash-img hero-slider__slide" loading="lazy" referrerpolicy="no-referrer" />
+              <img src="https://esalesindia.asus.com/MainPageImages/PC_20261202161718.jpg" alt="ASUS Featured Deals Banner 4" class="hero-splash-img hero-slider__slide" loading="lazy" referrerpolicy="no-referrer" />
+              <img src="https://esalesindia.asus.com/MainPageImages/PC_20261130171252.jpg" alt="ASUS Featured Deals Banner 5" class="hero-splash-img hero-slider__slide" loading="lazy" referrerpolicy="no-referrer" />
+            </div>
+            <button type="button" class="hero-slider__nav hero-slider__nav--prev" id="heroSliderPrev" aria-label="Previous banner">&#8249;</button>
+            <button type="button" class="hero-slider__nav hero-slider__nav--next" id="heroSliderNext" aria-label="Next banner">&#8250;</button>
+            <div class="hero-slider__dots" id="heroSliderDots" role="tablist" aria-label="Banner slides"></div>
           </div>
         </div>
       </div>
@@ -638,9 +647,9 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20261231-47"></script>
-  <script src="data/products-data.js?v=20261231-47"></script>
-  <script src="js/sync.js?v=20261231-47"></script>
-  <script src="js/app.js?v=20261231-47"></script>
+  <script src="data/config.js?v=20261231-48"></script>
+  <script src="data/products-data.js?v=20261231-48"></script>
+  <script src="js/sync.js?v=20261231-48"></script>
+  <script src="js/app.js?v=20261231-48"></script>
 </body>
 </html>
