@@ -2385,70 +2385,164 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
    DEDICATED MOBILE APP THEME (< 768px) — Ultra-Compact, Zero Bloat
    ========================================================================== */
 @media (max-width: 767px) {
-  .hero-strip { padding: 10px 0 4px; }
-  .hero-card {
-    padding: 13px 14px;
-    border-radius: var(--radius-md);
-    gap: 10px;
+  /* Glassmorphic Mobile App Backdrop */
+  body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(217, 56, 41, 0.10) 0%, transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.10) 0%, transparent 44%),
+      radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 48%),
+      var(--bg);
+    background-attachment: fixed;
   }
-  .hero-eyebrow { margin-bottom: 4px; gap: 6px; }
-  .hero-title { font-size: 19px; }
+  [data-theme="dark"] body {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(217, 56, 41, 0.18) 0%, transparent 44%),
+      radial-gradient(circle at 88% 18%, rgba(59, 130, 246, 0.16) 0%, transparent 46%),
+      radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12) 0%, transparent 50%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+
+  .container { padding-left: 10px; padding-right: 10px; }
+
+  /* Frosted Glass Header & Bottom Nav */
+  .site-header {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  }
+  [data-theme="dark"] .site-header {
+    background: rgba(11, 18, 32, 0.74);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .mobile-nav {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    border-top: 1px solid rgba(255, 255, 255, 0.65);
+  }
+  [data-theme="dark"] .mobile-nav {
+    background: rgba(15, 23, 42, 0.80);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  /* Slim Glass Hero */
+  .hero-strip { padding: 8px 0 4px; }
+  .hero-card {
+    padding: 10px 12px;
+    border-radius: 16px;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] .hero-card {
+    background: rgba(15, 23, 42, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .hero-eyebrow { margin-bottom: 2px; gap: 6px; }
+  .hero-title { font-size: 16.5px; line-height: 1.2; }
   .hero-subtitle,
   .formula-pill { display: none; }
-  .hero-meta-pills { margin-top: 6px; }
-  .scheme-valid-pill { font-size: 10.5px; padding: 3px 9px; }
+  .hero-meta-pills { margin-top: 4px; }
+  .scheme-valid-pill { font-size: 10px; padding: 2px 8px; }
+  .customer-banner,
+  .customer-mode-banner {
+    padding: 4px 9px;
+    font-size: 10.5px;
+    border-radius: 9px;
+    margin: 2px 0;
+  }
 
-  /* Single-row compact KPI strip on mobile */
+  /* Single-row compact Glass KPI strip on mobile */
   .kpi-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: 5px;
   }
   .kpi-card {
-    padding: 8px 7px;
+    padding: 6px 6px;
     border-radius: 10px;
     gap: 1px;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+  [data-theme="dark"] .kpi-card {
+    background: rgba(30, 41, 59, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.10);
   }
   .kpi-card__label {
-    font-size: 8.5px;
+    font-size: 8px;
     letter-spacing: 0.02em;
     line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .kpi-card__value { font-size: 13px; }
+  .kpi-card__value { font-size: 12px; }
   .kpi-card__sub { display: none; }
 
-  /* Compact 2-up Brand Tiles on mobile */
+  /* Compact 2-up Glass Brand Tiles (no badge clipping) */
+  .brands-section { padding: 4px 0; }
   .brands-header { display: none; }
   .brands-strip {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
+    gap: 6px;
     padding-bottom: 2px;
   }
   .brand-tile {
-    padding: 8px 10px;
-    border-radius: 11px;
+    padding: 7px 9px;
+    border-radius: 12px;
     gap: 2px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.72);
   }
-  .brand-tile__name { font-size: 12px; gap: 5px; }
-  .brand-tile__badge { font-size: 8.5px; padding: 1px 5px; }
+  [data-theme="dark"] .brand-tile {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .brand-tile__top {
+    gap: 4px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand-tile__name {
+    font-size: 11px;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-tile__badge {
+    flex-shrink: 0;
+    font-size: 8px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
   .brand-tile__cat {
-    font-size: 10px;
+    font-size: 9.5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   /* Compact Controls & Single-Row Filter/Sort Toolbar on mobile */
-  .controls-section { padding: 8px 0 6px; }
-  .segment-tabs { gap: 6px; padding-bottom: 8px; }
-  .seg-pill { padding: 6px 11px; font-size: 11.5px; }
+  .controls-section { padding: 6px 0 6px; }
+  .segment-tabs { gap: 5px; padding-bottom: 6px; }
+  .seg-pill { padding: 5px 10px; font-size: 11px; }
 
   .filter-bar {
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
   }
   /* Hide individual dropdowns on mobile — user uses sleek All Filters drawer */
@@ -2456,45 +2550,251 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
   .filter-bar__filters {
     display: flex;
     width: auto;
-    gap: 6px;
+    gap: 5px;
   }
   .all-filters-btn {
-    height: 34px;
-    padding: 0 11px;
-    font-size: 12px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 11.5px;
   }
   .reset-filters-btn {
-    height: 34px;
-    padding: 0 9px;
-    font-size: 11px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 10.5px;
   }
   .filter-bar__right {
     flex: 1;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
   }
   .filter-select--sort {
-    height: 34px;
-    font-size: 11.5px;
-    padding: 0 24px 0 9px;
-    max-width: 148px;
+    height: 32px;
+    font-size: 11px;
+    padding: 0 22px 0 8px;
+    max-width: 138px;
   }
-  .view-toggle__btn { height: 26px; padding: 0 8px; }
+  .view-toggle__btn { height: 24px; padding: 0 7px; }
 
   /* Compact Results + Sync/Copy/CSV Bar on mobile */
   .results-row {
-    margin-top: 8px;
-    gap: 6px;
+    margin-top: 6px;
+    gap: 5px;
     flex-wrap: wrap;
   }
-  .results-count { font-size: 11.5px; }
-  .results-actions { gap: 5px; }
+  .results-count { font-size: 11px; }
+  .results-actions { gap: 4px; }
   .subtle-action-btn {
-    padding: 4px 8px;
-    font-size: 11px;
-    gap: 4px;
+    padding: 3px 7px;
+    font-size: 10.5px;
+    gap: 3px;
     border-radius: 7px;
+  }
+
+  /* ========================================================================
+     MOBILE GLASSMORPHIC 2-COLUMN COMPACT PRODUCT GRID (6-7 items per screen)
+     ======================================================================== */
+  .catalog-section { padding: 4px 0 16px; }
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .product-card {
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px) saturate(155%);
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
+    border: 1px solid rgba(255, 255, 255, 0.80);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] .product-card {
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.30);
+  }
+  .card-body {
+    padding: 8px;
+    gap: 4px;
+  }
+  .card-top-badges {
+    gap: 3px;
+    margin-bottom: 1px;
+  }
+  .badges-left {
+    gap: 3px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .color-chip-inline {
+    font-size: 8px;
+    padding: 1px 5px;
+    gap: 3px;
+    max-width: 82px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .color-dot { width: 6px; height: 6px; flex-shrink: 0; }
+  .badge-pill { font-size: 8px; padding: 1px 4px; }
+  .discount-ribbon { font-size: 8px; padding: 1px 5px; }
+  .compare-check-inline { width: 20px; height: 20px; border-radius: 6px; }
+  .compare-check-inline svg { width: 10px; height: 10px; }
+
+  .card-top-meta {
+    gap: 4px;
+    font-size: 8.5px;
+  }
+  .card-segment {
+    font-size: 8.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-pn {
+    font-size: 8px;
+    padding: 1px 4px;
+    max-width: 78px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-title {
+    font-size: 12px;
+    line-height: 1.22;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Concise 2-line glass spec pill */
+  .dealer-short-block {
+    padding: 4px 6px;
+    border-radius: 8px;
+    gap: 1px;
+    background: rgba(248, 250, 252, 0.70);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-left: 2px solid var(--accent);
+  }
+  [data-theme="dark"] .dealer-short-block {
+    background: rgba(30, 41, 59, 0.58);
+    border-color: rgba(255, 255, 255, 0.08);
+    border-left: 2px solid var(--accent);
+  }
+  .dealer-short-line {
+    font-size: 9px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dealer-short-color { display: none; }
+
+  /* Compact Glass Price Box */
+  .price-box {
+    padding: 5px 7px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.20);
+  }
+  [data-theme="dark"] .price-box {
+    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(255, 255, 255, 0.10);
+  }
+  .dealer-price-lines { gap: 2px; }
+  .dp-line { font-size: 9px; }
+  .dp-line__lbl { font-size: 8.5px; }
+  .dp-line--nlc {
+    font-size: 11.5px;
+    padding-top: 2px;
+    margin-top: 1px;
+  }
+  .dp-line--nlc .dp-line__lbl { font-size: 9.5px; }
+  .dp-margin-tag,
+  .dp-valid { display: none; }
+  .bag-pill-icon svg { width: 11px; height: 11px; }
+
+  .price-row-main { gap: 4px; }
+  .price-srp-label { font-size: 8.5px !important; }
+  .price-srp { font-size: 13.5px; }
+
+  /* Compact Action Buttons */
+  .card-actions-split {
+    gap: 4px;
+    grid-template-columns: 1fr auto;
+  }
+  .card-actions-split .btn {
+    height: 26px;
+    padding: 0 7px;
+    font-size: 10px;
+    border-radius: 7px;
+  }
+  .card-quick-contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr 24px 24px;
+    gap: 4px;
+    margin-top: 1px;
+  }
+  .qc-btn {
+    height: 24px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    border-radius: 7px;
+    gap: 3px;
+    justify-content: center;
+  }
+  .qc-btn svg { width: 11px; height: 11px; flex-shrink: 0; }
+  .qc-btn--wa span {
+    max-width: 24px;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   HAPPY NEW YEAR 2027 FESTIVE ACCENT (Desktop + Mobile)
+   ========================================================================== */
+.ny-2027-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #78350f;
+  background: linear-gradient(120deg, #fef3c7 0%, #fde68a 45%, #fcd34d 100%);
+  border: 1px solid rgba(217, 155, 38, 0.55);
+  box-shadow: 0 2px 10px rgba(217, 155, 38, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+.ny-2027-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.65) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: nyShimmer 3.6s ease-in-out infinite;
+}
+@keyframes nyShimmer {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(120%); }
+}
+[data-theme="dark"] .ny-2027-pill {
+  color: #fef08a;
+  background: linear-gradient(120deg, rgba(180, 83, 9, 0.45) 0%, rgba(217, 155, 38, 0.35) 100%);
+  border-color: rgba(250, 204, 21, 0.45);
+}
+.hero-card {
+  border-top: 2.5px solid #d99b26;
+}
+@media (max-width: 767px) {
+  .ny-2027-pill {
+    font-size: 9.5px;
+    padding: 2px 7px;
   }
 }
 @media print {
