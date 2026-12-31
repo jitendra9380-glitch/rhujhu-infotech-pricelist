@@ -3745,12 +3745,12 @@ html, body {
 .hero-slider__slide {
   width: 100%;
   height: auto;
-  display: none;
+  display: none !important;
   border-radius: 12px;
   animation: heroFadeIn 0.55s ease;
 }
 .hero-slider__slide.is-active {
-  display: block;
+  display: block !important;
 }
 @keyframes heroFadeIn {
   from { opacity: 0.25; transform: scale(1.015); }
