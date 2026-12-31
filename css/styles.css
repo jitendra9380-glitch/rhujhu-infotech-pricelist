@@ -3992,6 +3992,27 @@ html, body {
     border-radius: 7px;
   }
 }
+/* ==========================================================================
+   MEESHO-STYLE CLEAN MODERN D2C TYPOGRAPHY (Crisp Tabular Numerals)
+   ========================================================================== */
+.dealer-short-block,
+.dealer-short-line,
+.dp-line__val,
+.dp-line--nlc,
+.dp-margin-tag .mono,
+.price-srp,
+.card-pn {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.dealer-short-line {
+  font-weight: 500;
+}
+.dp-line--nlc .dp-line__val {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
 @media print {
   .scheme-bar, .site-header .header-search, .header-actions, .brands-section,
   .controls-section, .benefits-section, .mobile-nav, .compare-tray,
