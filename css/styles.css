@@ -3468,6 +3468,195 @@ html, body {
     border-radius: 8px;
   }
 }
+
+/* ==========================================================================
+   UGC MARKETING INFOGRAPHIC POSTER (Laptops & Desktops Detail Modal)
+   ========================================================================== */
+.ugc-poster-section {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ugc-poster-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ugc-poster-toolbar__title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.ugc-poster {
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.ugc-poster--consumer {
+  background: linear-gradient(155deg, #0f172a 0%, #1d4ed8 52%, #0284c7 100%);
+  color: #ffffff;
+}
+.ugc-poster--tuf {
+  background: linear-gradient(155deg, #f8fafc 0%, #e2e8f0 100%);
+  color: #0f172a;
+  border-top: 4px solid #f59e0b;
+}
+.ugc-poster--gaming {
+  background: linear-gradient(155deg, #ffffff 0%, #eff6ff 60%, #dbeafe 100%);
+  color: #0f172a;
+  border-top: 4px solid #0284c7;
+}
+.ugc-poster__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ugc-poster__brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.ugc-poster__brand strong { font-size: 17px; font-weight: 900; letter-spacing: 0.04em; }
+.ugc-poster__brand span { font-size: 7.5px; letter-spacing: 0.14em; opacity: 0.8; }
+.ugc-poster__rhuju {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.ugc-poster--tuf .ugc-poster__rhuju,
+.ugc-poster--gaming .ugc-poster__rhuju {
+  background: #0f172a;
+  color: #facc15;
+  border-color: #0f172a;
+}
+.ugc-poster__hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 12px;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .ugc-poster__hero { grid-template-columns: 1fr; }
+}
+.ugc-poster__eyebrow {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: #f59e0b;
+  color: #1c1917;
+  margin-bottom: 5px;
+}
+.ugc-poster__series { font-size: 20px; font-weight: 900; line-height: 1.1; }
+.ugc-poster__model-pill {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+.ugc-poster--consumer .ugc-poster__model-pill {
+  background: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.ugc-poster__sub { font-size: 10px; opacity: 0.85; margin-top: 5px; font-family: var(--font-mono); }
+.ugc-poster__tagline { font-size: 12px; font-weight: 700; margin-top: 6px; opacity: 0.95; }
+.ugc-poster__img-box {
+  position: relative;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px;
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+.ugc-poster__img-box img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.ugc-poster__mil {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #facc15;
+}
+.ugc-poster__specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.ugc-spec-tile {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ugc-spec-tile__k { font-size: 8.5px; font-weight: 800; color: #2563eb; letter-spacing: 0.04em; }
+.ugc-poster--tuf .ugc-spec-tile__k { color: #d97706; }
+.ugc-spec-tile__v { font-size: 11px; font-weight: 700; line-height: 1.25; }
+.ugc-poster__highlights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 560px) {
+  .ugc-poster__highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ugc-hi-box {
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ugc-poster--consumer .ugc-hi-box {
+  background: rgba(255, 255, 255, 0.14);
+}
+.ugc-hi-box span { font-size: 8px; font-weight: 800; opacity: 0.8; }
+.ugc-hi-box strong { font-size: 10px; font-weight: 700; line-height: 1.2; }
+.ugc-poster__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #facc15;
+  font-size: 10.5px;
+  font-weight: 800;
+}
 @media print {
   .scheme-bar, .site-header .header-search, .header-actions, .brands-section,
   .controls-section, .benefits-section, .mobile-nav, .compare-tray,
