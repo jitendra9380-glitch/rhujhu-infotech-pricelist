@@ -1669,22 +1669,26 @@
             </div>
           </div>
           <p><strong>RHUJU Infotech</strong> is an authorized IT hardware distributor in South Gujarat (Surat, Navsari, Valsad, Vapi, Bharuch, Ankleshwar), supplying <strong>ASUS Laptops</strong> (Vivobook, Zenbook, V16, TUF Gaming, ROG, ProArt) and <strong>ASUS Desktops &amp; All-in-One PCs</strong> with 100% GST billing and official activation support.</p>
-          <div class="contact-cards">
-            <div class="contact-row">
-              <span>Business Email</span>
-              <strong><a href="mailto:${escapeHtml(CFG.supportEmail)}" style="color:var(--accent)">${escapeHtml(CFG.supportEmail)}</a></strong>
+          <div class="contact-cards contact-cards--grid">
+            <div class="contact-card-item">
+              <span class="contact-card-lbl">Primary Email</span>
+              <a class="contact-card-link" href="mailto:${escapeHtml(CFG.supportEmail)}">${escapeHtml(CFG.supportEmail)}</a>
             </div>
-            <div class="contact-row">
-              <span>Laptop Orders (Jitendra Patil)</span>
-              <strong><a href="tel:+919016173099" style="color:var(--ink)">+91 90161 73099</a></strong>
+            <div class="contact-card-item">
+              <span class="contact-card-lbl">Office Email</span>
+              <a class="contact-card-link" href="mailto:${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}">${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}</a>
             </div>
-            <div class="contact-row">
-              <span>Varachha Head Office</span>
-              <strong style="text-align:right;max-width:65%;font-size:12px">${escapeHtml(CFG.officeAddress || "")}</strong>
+            <div class="contact-card-item">
+              <span class="contact-card-lbl">Laptop Orders (Jitendra Patil)</span>
+              <a class="contact-card-val" href="tel:+919016173099">+91 90161 73099</a>
             </div>
-            <div class="contact-row">
-              <span>Google Business Profile</span>
-              <strong><a href="${escapeHtml(CFG.googleBusinessProfileUrl || "#")}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">View on Google Maps ↗</a></strong>
+            <div class="contact-card-item">
+              <span class="contact-card-lbl">Google Business Profile</span>
+              <a class="contact-card-link" href="${escapeHtml(CFG.googleBusinessProfileUrl || "#")}" target="_blank" rel="noopener noreferrer">View on Google Maps ↗</a>
+            </div>
+            <div class="contact-card-item contact-card-item--full">
+              <span class="contact-card-lbl">Varachha Head Office</span>
+              <span class="contact-card-val" style="font-size:11.5px;line-height:1.4">${escapeHtml(CFG.officeAddress || "")}</span>
             </div>
           </div>
         </div>
@@ -1696,32 +1700,34 @@
       const contactRowsHtml = contactsList
         .map(
           (c) => `
-          <div class="contact-row">
-            <div>
-              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent)">${escapeHtml(c.role)}</div>
-              <strong>${escapeHtml(c.name)}</strong> • <span class="mono">${escapeHtml(c.display)}</span>
+          <div class="contact-card-item">
+            <div style="min-width:0">
+              <div class="contact-card-lbl">${escapeHtml(c.role)}</div>
+              <div class="contact-card-val">${escapeHtml(c.name)}</div>
+              <div class="mono" style="font-size:11px;color:var(--ink-2)">${escapeHtml(c.display)}</div>
             </div>
-            <div style="display:flex;gap:6px;flex-shrink:0">
+            <div class="contact-card-actions">
               <a class="btn btn-sm btn-secondary" href="tel:+91${escapeHtml(c.phone)}">Call</a>
-              ${c.whatsapp ? `<a class="btn btn-sm btn-green" href="https://wa.me/91${escapeHtml(c.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+              ${c.whatsapp ? `<a class="btn btn-sm btn-green" href="https://wa.me/91${escapeHtml(c.phone)}" target="_blank" rel="noopener noreferrer">WA</a>` : ""}
             </div>
           </div>`
         )
         .join("");
       bodyEl.innerHTML = `
-        <div class="contact-cards">
+        <div class="contact-cards contact-cards--grid">
           ${contactRowsHtml}
-          <div class="contact-row">
-            <span>Email</span>
-            <strong>${CFG.supportEmail ? `<a href="mailto:${escapeHtml(CFG.supportEmail)}" style="color:var(--accent)">${escapeHtml(CFG.supportEmail)}</a>` : "Updating soon"}</strong>
+          <div class="contact-card-item">
+            <span class="contact-card-lbl">Primary Email</span>
+            ${CFG.supportEmail ? `<a class="contact-card-link" href="mailto:${escapeHtml(CFG.supportEmail)}">${escapeHtml(CFG.supportEmail)}</a>` : "Updating soon"}
           </div>
-          <div class="contact-row">
-            <span>Varachha Address</span>
-            <strong style="text-align:right;max-width:62%;font-size:12px">${escapeHtml(CFG.officeAddress || "")}</strong>
+          <div class="contact-card-item">
+            <span class="contact-card-lbl">Office Email</span>
+            <a class="contact-card-link" href="mailto:${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}">${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}</a>
           </div>
-          <div class="contact-row">
-            <span>Google Business Profile</span>
-            <strong>${CFG.googleBusinessProfileUrl ? `<a href="${escapeHtml(CFG.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">View on Google Maps ↗</a>` : "Link pending"}</strong>
+          <div class="contact-card-item contact-card-item--full">
+            <span class="contact-card-lbl">Varachha Head Office</span>
+            <span class="contact-card-val" style="font-size:11.5px;line-height:1.4">${escapeHtml(CFG.officeAddress || "")}</span>
+            ${CFG.googleBusinessProfileUrl ? `<a class="contact-card-link" style="margin-top:2px" href="${escapeHtml(CFG.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer">View on Google Maps ↗</a>` : ""}
           </div>
         </div>
         <form class="lead-form" id="leadInquiryForm">
