@@ -9,7 +9,8 @@
     theme: "rhujhu_theme",
     bag: "rhujhu_quote_bag",
     compare: "rhujhu_compare",
-    privacy: "rhujhu_customer_mode"
+    privacy: "rhujhu_customer_mode",
+    auth: "rhuju_google_user"
   };
 
   const state = {
@@ -1696,6 +1697,15 @@
     document.getElementById("openContactBtn").addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("openPrivacyBtn").addEventListener("click", () => openLegalModal("privacy"));
     document.getElementById("openTermsBtn").addEventListener("click", () => openLegalModal("terms"));
+    document.getElementById("signOutBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.auth);
+      sessionStorage.removeItem("rhujhu_admin_unlocked");
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.disableAutoSelect();
+      }
+      renderAuthUI();
+      toast("Signed out");
+    });
 
     document.getElementById("openBagBtn").addEventListener("click", () => { renderBagDrawer(); openModal("bagDrawer"); });
     document.getElementById("openCompareModalBtn").addEventListener("click", openCompareModal);
@@ -1787,8 +1797,91 @@
     }
   }
 
+  // Google Sign-In (Google Identity Services)
+  function decodeJwtPayload(token) {
+    try {
+      const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const json = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      return JSON.parse(json);
+    } catch {
+      return null;
+    }
+  }
+
+  function isAdminEmail(email) {
+    const list = Array.isArray(CFG.adminEmails) ? CFG.adminEmails : [];
+    return Boolean(email && list.some((e) => e.toLowerCase() === email.toLowerCase()));
+  }
+
+  function renderAuthUI() {
+    const user = loadJson(STORAGE_KEYS.auth, null);
+    const btnWrap = document.getElementById("gsiButtonWrap");
+    const pill = document.getElementById("userSessionPill");
+    const adminLink = document.getElementById("adminHeaderLink");
+
+    if (user && user.email) {
+      btnWrap.hidden = true;
+      pill.hidden = false;
+      document.getElementById("userAvatar").src = user.picture || "images/rhuju-logo.jpg";
+      document.getElementById("userDisplayName").textContent = user.given_name || user.name || user.email;
+      const admin = isAdminEmail(user.email);
+      document.getElementById("userAdminBadge").hidden = !admin;
+      adminLink.hidden = !admin;
+    } else {
+      pill.hidden = true;
+      adminLink.hidden = true;
+      btnWrap.hidden = !CFG.googleClientId;
+    }
+  }
+
+  function initGoogleSignIn() {
+    renderAuthUI();
+    if (!CFG.googleClientId) return;
+
+    const tryInit = () => {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        setTimeout(tryInit, 350);
+        return;
+      }
+      window.google.accounts.id.initialize({
+        client_id: CFG.googleClientId,
+        callback: (resp) => {
+          const profile = decodeJwtPayload(resp.credential);
+          if (!profile) return;
+          saveJson(STORAGE_KEYS.auth, {
+            email: profile.email,
+            name: profile.name,
+            given_name: profile.given_name,
+            picture: profile.picture
+          });
+          if (isAdminEmail(profile.email)) {
+            sessionStorage.setItem("rhujhu_admin_unlocked", "1");
+            toast(`Welcome Admin (${profile.email})!`);
+          } else {
+            toast(`Signed in as ${profile.name}`);
+          }
+          renderAuthUI();
+        }
+      });
+      window.google.accounts.id.renderButton(document.getElementById("gsiButtonWrap"), {
+        type: "standard",
+        theme: "outline",
+        size: "medium",
+        shape: "pill",
+        text: "signin_with"
+      });
+    };
+    tryInit();
+  }
+
   // Boot
   initBranding();
+  initGoogleSignIn();
   updateKPIs();
   populateQuickFilterOptions();
   renderSegmentTabs();
