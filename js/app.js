@@ -1699,11 +1699,13 @@
             <div class="contact-card-item contact-card-item--info">
               <span class="contact-card-lbl">Varachha Head Office</span>
               <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.officeAddress || "")}</span>
+              <a class="contact-card-link mono" href="tel:+919016801312">📞 +91 90168 01312</a>
               <a class="contact-card-link" href="${escapeHtml(CFG.googleBusinessProfileUrl || "#")}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
             </div>
             <div class="contact-card-item contact-card-item--info">
               <span class="contact-card-lbl">Nanpura Branch Office</span>
               <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.nanpuraAddress || "")}</span>
+              <a class="contact-card-link mono" href="tel:+919016801311">📞 +91 90168 01311</a>
               <a class="contact-card-link" href="${escapeHtml(CFG.nanpuraMapsUrl || "#")}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
             </div>
           </div>
@@ -1742,11 +1744,13 @@
           <div class="contact-card-item contact-card-item--info">
             <span class="contact-card-lbl">Varachha Head Office</span>
             <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.officeAddress || "")}</span>
+            <a class="contact-card-link mono" href="tel:+919016801312">📞 +91 90168 01312</a>
             ${CFG.googleBusinessProfileUrl ? `<a class="contact-card-link" href="${escapeHtml(CFG.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>` : ""}
           </div>
           <div class="contact-card-item contact-card-item--info">
             <span class="contact-card-lbl">Nanpura Branch Office</span>
             <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.nanpuraAddress || "")}</span>
+            <a class="contact-card-link mono" href="tel:+919016801311">📞 +91 90168 01311</a>
             ${CFG.nanpuraMapsUrl ? `<a class="contact-card-link" href="${escapeHtml(CFG.nanpuraMapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>` : ""}
           </div>
         </div>
