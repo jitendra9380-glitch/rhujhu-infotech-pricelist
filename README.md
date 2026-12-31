@@ -1,6 +1,6 @@
-# RHUJHU Infotech — Daily Dealer Price List Portal
+# RHUJU Infotech — Daily Dealer Price List Portal
 
-Mobile-first, aesthetic B2B dealer price list website built for **RHUJHU Infotech**.
+Mobile-first, aesthetic B2B dealer price list website built for **RHUJU Infotech**.
 
 ## Distribution Brands
 - **ASUS Laptops** — Live (32 models from Google Sheet)
