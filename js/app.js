@@ -1139,6 +1139,7 @@
     const shareMsg = buildDealerFormatText(p, state.customerMode);
     const billingWithBag = getBillingWithBag(p);
 
+    const warrantyRow = getWarrantyExtendForProduct(p);
     const body = document.getElementById("detailModalBody");
     body.innerHTML = `
       <div class="detail-grid detail-grid--single">
@@ -1229,6 +1230,23 @@
             </a>
           </div>
           ${
+            warrantyRow
+              ? `<div class="warranty-detail-card">
+                  <div class="warranty-detail-card__head">
+                    <span>🛡️ <strong>ASUS Warranty Extension Offer</strong> (${escapeHtml(warrantyRow.segment)} • 1st–15th Jan)</span>
+                    <button type="button" class="warranty-link-btn" id="detailWarrantyTcBtn">Full Table &amp; T&amp;C →</button>
+                  </div>
+                  <div class="warranty-detail-card__grid">
+                    ${warrantyRow.wep1 !== "-" ? `<span>1 Yr WEP: <strong>₹${escapeHtml(warrantyRow.wep1)}</strong></span>` : ""}
+                    ${warrantyRow.wep1Ladp2 !== "-" ? `<span>1 Yr WEP + 2 Yr LADP: <strong>₹${escapeHtml(warrantyRow.wep1Ladp2)}</strong></span>` : ""}
+                    ${warrantyRow.wep2 !== "-" ? `<span>2 Yrs WEP: <strong>₹${escapeHtml(warrantyRow.wep2)}</strong></span>` : ""}
+                    ${warrantyRow.wep2Ladp3 !== "-" ? `<span>2 Yrs WEP + 3 Yr LADP: <strong>₹${escapeHtml(warrantyRow.wep2Ladp3)}</strong></span>` : ""}
+                  </div>
+                  <div class="warranty-detail-card__sub">Pay just ₹100 more on Extended Warranty to get Accidental Damage Protection (LADP) • T&amp;C Apply</div>
+                </div>`
+              : ""
+          }
+          ${
             p.officialUrl
               ? `<a class="official-link-bar" href="${escapeHtml(p.officialUrl)}" target="_blank" rel="noopener noreferrer">
                   <span><strong>✓ ${escapeHtml(p.officialMatchType || "Official ASUS Page")}</strong> — Verify full specs &amp; gallery on asus.com</span>
@@ -1239,6 +1257,11 @@
         </div>
       </div>
     `;
+
+    document.getElementById("detailWarrantyTcBtn")?.addEventListener("click", () => {
+      closeModal("detailModal");
+      openLegalModal("warranty");
+    });
 
     document.getElementById("detailCopyPnBtn").addEventListener("click", () => {
       copyText(p.partNumber, `Part No. copied: ${p.partNumber}`);
@@ -1577,6 +1600,55 @@
     }
   }
 
+  const WARRANTY_EXTEND_TABLE = [
+    { segment: "AIO", wep1: "-", wep1Ladp2: "-", wep2: "1,349", wep2Ladp3: "-" },
+    { segment: "DT/GDT", wep1: "-", wep1Ladp2: "-", wep2: "1,499", wep2Ladp3: "-" },
+    { segment: "Vivobook Go", wep1: "99", wep1Ladp2: "199", wep2: "999", wep2Ladp3: "1,099" },
+    { segment: "Vivobook", wep1: "99", wep1Ladp2: "199", wep2: "999", wep2Ladp3: "1,099" },
+    { segment: "Vivobook S", wep1: "799", wep1Ladp2: "899", wep2: "1,699", wep2Ladp3: "1,799" },
+    { segment: "Creator", wep1: "799", wep1Ladp2: "899", wep2: "1,699", wep2Ladp3: "1,799" },
+    { segment: "Zenbook", wep1: "799", wep1Ladp2: "899", wep2: "1,699", wep2Ladp3: "1,799" },
+    { segment: "Pro Art", wep1: "799", wep1Ladp2: "899", wep2: "1,699", wep2Ladp3: "1,799" },
+    { segment: "ASUS Gaming", wep1: "799", wep1Ladp2: "899", wep2: "1,699", wep2Ladp3: "1,799" },
+    { segment: "TUF", wep1: "3,049", wep1Ladp2: "3,149", wep2: "4,499", wep2Ladp3: "4,599" },
+    { segment: "ROG", wep1: "3,049", wep1Ladp2: "3,149", wep2: "5,899", wep2Ladp3: "5,999" },
+    { segment: "ROG Ally", wep1: "1,999", wep1Ladp2: "-", wep2: "-", wep2Ladp3: "-" },
+    { segment: "Chromebook", wep1: "-", wep1Ladp2: "-", wep2: "1,999", wep2Ladp3: "-" },
+    { segment: "ASUS Pad", wep1: "999", wep1Ladp2: "1,099", wep2: "2,299", wep2Ladp3: "2,399" }
+  ];
+
+  const WARRANTY_EXTEND_TC = [
+    "Registration limited to a single unit; not valid on bulk purchases.",
+    "Only individual customers’ registrations are approved; others are rejected.",
+    "One email ID & contact number can register only twice a year.",
+    "Product must be activated within 15 days of purchase (demo units excepted).",
+    "WEP/LADP is not applicable on refurbished laptops or laptops purchased from ASUS Select store.",
+    "Offers apply on specific models only, for consumer notebooks (not commercial models).",
+    "Customer must register within 15 calendar days of purchase.",
+    "WEP invoice is issued 25 days after the offer is fulfilled.",
+    "ASUS may verify any sale, reject/discontinue benefits on breach, and modify terms without notice."
+  ];
+
+  function getWarrantyExtendForProduct(p) {
+    const seg = String(p.segment || "").toLowerCase();
+    const model = String(p.model || "").toLowerCase();
+    const cat = String(p.category || "").toLowerCase();
+    if (cat.includes("aio")) return WARRANTY_EXTEND_TABLE[0];
+    if (cat.includes("desktop")) return WARRANTY_EXTEND_TABLE[1];
+    if (seg.includes("rog") && model.includes("rc")) return WARRANTY_EXTEND_TABLE[11];
+    if (seg.includes("rog")) return WARRANTY_EXTEND_TABLE[10];
+    if (seg.includes("tuf")) return WARRANTY_EXTEND_TABLE[9];
+    if (seg.includes("proart")) return WARRANTY_EXTEND_TABLE[7];
+    if (seg.includes("zenbook")) return WARRANTY_EXTEND_TABLE[6];
+    if (seg.includes("creator")) return WARRANTY_EXTEND_TABLE[5];
+    if (seg.includes("v16") || seg.includes("gaming")) return WARRANTY_EXTEND_TABLE[8];
+    if (seg.includes("vivobook s") || seg.includes("flip")) return WARRANTY_EXTEND_TABLE[4];
+    if (model.startsWith("e1404") || model.startsWith("e1504") || seg.includes("go")) return WARRANTY_EXTEND_TABLE[2];
+    if (seg.includes("vivobook")) return WARRANTY_EXTEND_TABLE[3];
+    if (seg.includes("chrome")) return WARRANTY_EXTEND_TABLE[12];
+    return WARRANTY_EXTEND_TABLE[3];
+  }
+
   function openLegalModal(type) {
     const titleEl = document.getElementById("legalModalTitle");
     const subEl = document.getElementById("legalModalSubtitle");
@@ -1675,6 +1747,47 @@
         }
         toast("Inquiry prepared!");
       });
+    } else if (type === "warranty") {
+      titleEl.textContent = "ASUS Warranty Extension Offer";
+      subEl.textContent = "New Year Deals (1st–15th Jan) • WEP & Accidental Damage Protection (LADP)";
+      bodyEl.innerHTML = `
+        <div class="legal-prose">
+          <div class="warranty-highlight-box">
+            <strong>🛡️ Accidents happen. We've got you covered.</strong>
+            <span>Pay just <strong>₹100 more</strong> on Extended Warranty to get <strong>Accidental Damage Protection (LADP)</strong> — Starting at just <strong>₹199</strong>.</span>
+          </div>
+          <div class="warranty-table-wrap">
+            <table class="warranty-table">
+              <thead>
+                <tr>
+                  <th>Segment</th>
+                  <th>1 Year WEP</th>
+                  <th>1 Yr WEP + 2 Yrs LADP</th>
+                  <th>2 Years WEP</th>
+                  <th>2 Yrs WEP + 3 Yrs LADP</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${WARRANTY_EXTEND_TABLE.map(
+                  (r) => `
+                  <tr>
+                    <td><strong>${escapeHtml(r.segment)}</strong></td>
+                    <td>${r.wep1 === "-" ? "-" : `₹${escapeHtml(r.wep1)}`}</td>
+                    <td>${r.wep1Ladp2 === "-" ? "-" : `₹${escapeHtml(r.wep1Ladp2)}`}</td>
+                    <td>${r.wep2 === "-" ? "-" : `₹${escapeHtml(r.wep2)}`}</td>
+                    <td>${r.wep2Ladp3 === "-" ? "-" : `₹${escapeHtml(r.wep2Ladp3)}`}</td>
+                  </tr>`
+                ).join("")}
+              </tbody>
+            </table>
+          </div>
+          <h3>Warranty Extension Terms &amp; Conditions</h3>
+          <ul>
+            ${WARRANTY_EXTEND_TC.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
+          </ul>
+          <p style="font-size:11.5px;color:var(--ink-3);margin-top:8px;">New Year Deals | T&amp;C Apply.</p>
+        </div>
+      `;
     } else if (type === "privacy") {
       titleEl.textContent = "Privacy Policy";
       subEl.textContent = `${CFG.companyName || "RHUJU Infotech"} • Effective 2026`;
@@ -1970,6 +2083,8 @@
 
     document.getElementById("headerAboutBtn")?.addEventListener("click", () => openLegalModal("about"));
     document.getElementById("headerContactBtn")?.addEventListener("click", () => openLegalModal("contact"));
+    document.getElementById("heroWarrantyBtn")?.addEventListener("click", () => openLegalModal("warranty"));
+    document.getElementById("openWarrantyBtn")?.addEventListener("click", () => openLegalModal("warranty"));
     document.getElementById("openAboutBtn").addEventListener("click", () => openLegalModal("about"));
     document.getElementById("openContactBtn").addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("openPrivacyBtn").addEventListener("click", () => openLegalModal("privacy"));
