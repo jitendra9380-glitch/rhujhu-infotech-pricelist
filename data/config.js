@@ -12,6 +12,9 @@ window.PORTAL_CONFIG = {
   // Used inside WhatsApp share links and Open Graph preview cards.
   siteBaseUrl: "https://jitendra9380-glitch.github.io/rhujhu-infotech-pricelist",
 
+  // Admin Stock Page PIN (used on admin.html — change anytime)
+  adminPin: "9380",
+
   // Add your WhatsApp business number later (country code + number, e.g. "919876543210")
   // Leave empty ("") until ready — buttons will gracefully copy quote text instead.
   whatsappNumber: "",
