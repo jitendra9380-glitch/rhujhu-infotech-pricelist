@@ -1100,7 +1100,7 @@
 
               <div class="card-actions-split">
                 <button type="button" class="btn ${qtyInBag > 0 ? "btn-in-bag" : "btn-primary"}" data-add-bag="${escapeHtml(p.id)}">
-                  ${qtyInBag > 0 ? `✓ Quote (${qtyInBag})` : "+ Add to Quote"}
+                  ${qtyInBag > 0 ? `✓ In Order (${qtyInBag})` : "+ Punch Order"}
                 </button>
                 <button type="button" class="btn btn-secondary" data-open-detail="${escapeHtml(p.id)}">Specs</button>
               </div>
@@ -1163,7 +1163,7 @@
                 <a class="btn btn-sm btn-green" href="${escapeHtml(buildWhatsAppDirectHref(p))}" target="_blank" rel="noopener noreferrer" title="WhatsApp RHUJU Infotech">WA</a>
                 <a class="btn btn-sm btn-secondary" href="${escapeHtml(buildWhatsAppShareHref(buildDealerFormatText(p, state.customerMode)))}" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp">Share</a>
                 <button type="button" class="btn btn-sm ${qtyInBag > 0 ? "btn-in-bag" : "btn-primary"}" data-add-bag="${escapeHtml(p.id)}">
-                  ${qtyInBag > 0 ? `✓ (${qtyInBag})` : "+"}
+                  ${qtyInBag > 0 ? `✓ (${qtyInBag})` : "+ Order"}
                 </button>
               </div>
             </td>
@@ -1307,7 +1307,7 @@
 
           <div class="detail-actions">
             <button type="button" class="btn btn-primary" id="detailAddBagBtn">
-              ${qtyInBag > 0 ? `✓ Add Another (${qtyInBag} in Quote)` : "+ Add to Quote Bag"}
+              ${qtyInBag > 0 ? `✓ Add More (${qtyInBag} in Order)` : "+ Punch Order"}
             </button>
             <a class="btn btn-green" target="_blank" rel="noopener noreferrer" href="${escapeHtml(buildWhatsAppDirectHref(p))}">
               WhatsApp RHUJU ↗
@@ -1570,7 +1570,7 @@
     const footer = document.getElementById("bagDrawerFooter");
 
     if (!entries.length) {
-      body.innerHTML = `<div class="bag-empty"><h3>Your Quote Bag is empty</h3><p>Tap <strong>+ Add to Quote</strong> on any laptop to build a multi-SKU dealer order summary.</p></div>`;
+      body.innerHTML = `<div class="bag-empty"><h3>No items in Order List</h3><p>Tap <strong>+ Punch Order</strong> on any laptop, desktop, or accessory to punch your B2B order directly to RHUJU Infotech.</p></div>`;
       footer.innerHTML = `<button type="button" class="btn btn-secondary" data-close="bagDrawer">Continue Browsing</button>`;
       footer.querySelector("[data-close]").addEventListener("click", () => closeModal("bagDrawer"));
       return;
@@ -1611,29 +1611,84 @@
       b.addEventListener("click", () => changeBagQty(b.dataset.qtyInc, 1))
     );
 
+    const savedDealer = loadJson("rhujhu_dealer_profile", {
+      firm: "",
+      city: "",
+      phone: "",
+      gstin: "",
+      branch: "Varachha Head Office (Surat)"
+    });
     const quoteMsg = buildQuoteText(entries);
+    const buildPoMessage = () => {
+      const firm = (document.getElementById("poFirmInput")?.value || savedDealer.firm || "Dealer").trim();
+      const city = (document.getElementById("poCityInput")?.value || savedDealer.city || "").trim();
+      const phone = (document.getElementById("poPhoneInput")?.value || savedDealer.phone || "").trim();
+      const gstin = (document.getElementById("poGstinInput")?.value || savedDealer.gstin || "").trim();
+      const branch = document.getElementById("poBranchSelect")?.value || savedDealer.branch || "Varachha Head Office (Surat)";
+      saveJson("rhujhu_dealer_profile", { firm, city, phone, gstin, branch });
+      const header = [
+        `*${CFG.companyName} — DIRECT DEALER PURCHASE ORDER*`,
+        `Firm/Dealer: ${firm}${city ? ` (${city})` : ""}`,
+        phone ? `Mobile: ${phone}` : null,
+        gstin ? `GSTIN: ${gstin}` : null,
+        `Dispatch Preference: ${branch}`,
+        "────────────────────"
+      ].filter(Boolean).join("\n");
+      return `${header}\n\n${quoteMsg}`;
+    };
+
     footer.innerHTML = `
+      <div class="po-form-grid">
+        <input type="text" id="poFirmInput" class="po-input" placeholder="Dealer / Firm Name *" value="${escapeHtml(savedDealer.firm)}" />
+        <input type="text" id="poCityInput" class="po-input" placeholder="City / State *" value="${escapeHtml(savedDealer.city)}" />
+        <input type="tel" id="poPhoneInput" class="po-input" placeholder="Dealer Mobile *" value="${escapeHtml(savedDealer.phone)}" />
+        <input type="text" id="poGstinInput" class="po-input" placeholder="GSTIN (Optional)" value="${escapeHtml(savedDealer.gstin)}" />
+        <select id="poBranchSelect" class="po-input po-input--full">
+          <option value="Varachha Head Office (Surat)" ${savedDealer.branch === "Varachha Head Office (Surat)" ? "selected" : ""}>Dispatch: Varachha HO (Surat)</option>
+          <option value="Nanpura Branch (Surat)" ${savedDealer.branch === "Nanpura Branch (Surat)" ? "selected" : ""}>Dispatch: Nanpura Branch (Surat)</option>
+          <option value="Pan-India Courier / Transport" ${savedDealer.branch === "Pan-India Courier / Transport" ? "selected" : ""}>Dispatch: Pan-India Transport / Courier</option>
+        </select>
+      </div>
       <div class="bag-totals">
         <div class="bag-totals__row"><span>Total Units</span><strong>${tQty}</strong></div>
-        <div class="bag-totals__row"><span>Total SRP Value</span><strong>${fmtINR(tSrp)}</strong></div>
+        <div class="bag-totals__row"><span>Total Retail SRP</span><strong>${fmtINR(tSrp)}</strong></div>
         <div class="bag-totals__row dealer-only"><span>Billing (GST Incl.)</span><strong>${fmtINR(tBill)}</strong></div>
         <div class="bag-totals__row dealer-only"><span>Bag Extra</span><strong>+${fmtINR(tBag)}</strong></div>
         <div class="bag-totals__row bag-totals__row--green dealer-only"><span>Activation Support</span><strong>−${fmtINR(tAct)}</strong></div>
         <div class="bag-totals__row bag-totals__row--grand dealer-only"><span>Net Payable NLC</span><strong>${fmtINR(tNlc)}</strong></div>
-        <div class="bag-totals__row bag-totals__row--green dealer-only"><span>Margin Potential</span><strong>${fmtINR(tSrp - tNlc)}</strong></div>
       </div>
       <div class="bag-footer-actions">
-        ${
-          CFG.whatsappNumber
-            ? `<a class="btn btn-green" target="_blank" rel="noopener noreferrer" href="https://wa.me/${CFG.whatsappNumber}?text=${encodeURIComponent(quoteMsg)}">Send on WhatsApp</a>`
-            : `<button type="button" class="btn btn-green" id="copyQuoteBtn">Copy Quote</button>`
-        }
-        <button type="button" class="btn btn-secondary" id="clearBagBtn">Clear Bag</button>
+        <button type="button" class="btn btn-green" id="punchOrderWaBtn">Punch Order (WhatsApp)</button>
+        <button type="button" class="btn btn-primary" id="punchOrderEmailBtn">Email PO</button>
+        <button type="button" class="btn btn-secondary" id="copyQuoteBtn">Copy PO</button>
+        <button type="button" class="btn btn-secondary" id="clearBagBtn">Clear</button>
       </div>
     `;
 
-    const copyBtn = document.getElementById("copyQuoteBtn");
-    if (copyBtn) copyBtn.addEventListener("click", () => copyText(quoteMsg, "Dealer quote copied!"));
+    document.getElementById("punchOrderWaBtn").addEventListener("click", () => {
+      const firm = (document.getElementById("poFirmInput")?.value || "").trim();
+      if (!firm) {
+        toast("Please enter your Dealer / Firm Name first");
+        document.getElementById("poFirmInput")?.focus();
+        return;
+      }
+      const poText = buildPoMessage();
+      window.open(`https://wa.me/${CFG.whatsappNumber || "919016173099"}?text=${encodeURIComponent(poText)}`, "_blank", "noopener,noreferrer");
+      toast("Opening WhatsApp to punch your PO!");
+    });
+    document.getElementById("punchOrderEmailBtn").addEventListener("click", () => {
+      const firm = (document.getElementById("poFirmInput")?.value || "").trim();
+      if (!firm) {
+        toast("Please enter your Dealer / Firm Name first");
+        document.getElementById("poFirmInput")?.focus();
+        return;
+      }
+      const poText = buildPoMessage();
+      const subj = `Dealer PO: ${firm} (${tQty} Units) - ${CFG.companyName}`;
+      window.location.href = `mailto:${CFG.supportEmail || "Rhuju.jitendrapatil@gmail.com"}?cc=${encodeURIComponent(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(poText)}`;
+      toast("Opening Email PO!");
+    });
+    document.getElementById("copyQuoteBtn").addEventListener("click", () => copyText(buildPoMessage(), "Dealer PO copied!"));
     document.getElementById("clearBagBtn").addEventListener("click", () => {
       state.bag = {};
       saveJson(STORAGE_KEYS.bag, state.bag);
