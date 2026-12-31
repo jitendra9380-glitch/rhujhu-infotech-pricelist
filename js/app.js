@@ -39,7 +39,15 @@
   };
 
   function normalizeProducts(list) {
-    return list.map((p) => {
+    const stockMap = window.__STOCK_MAP__ || null;
+    const hasStockFilter = stockMap && Object.keys(stockMap).length > 0;
+    const filtered = hasStockFilter
+      ? list.filter((p) => {
+          const key = String(p.model || "").toUpperCase().trim();
+          return (Number(stockMap[key]) || 0) > 0;
+        })
+      : list;
+    return filtered.map((p) => {
       const specAll = `${p.rawSpec || ""} ${p.processor || ""} ${p.ram || ""} ${p.storage || ""}`;
       let ramGB = Number(p.ramGB) || 0;
       if (!ramGB && p.ram) {
