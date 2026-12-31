@@ -4034,6 +4034,21 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   background: #0284c7 !important;
   color: #ffffff !important;
 }
+
+/* Soft Light Green WhatsApp Buttons (Cards, Contact Us & Detail Modal) */
+.qc-btn--wa,
+.btn-green,
+.contact-card-actions .btn-green {
+  background: #4ade80 !important;
+  border-color: #22c55e !important;
+  color: #052e16 !important;
+}
+.qc-btn--wa:hover,
+.btn-green:hover,
+.contact-card-actions .btn-green:hover {
+  background: #86efac !important;
+  color: #052e16 !important;
+}
 @media print {
   .scheme-bar, .site-header .header-search, .header-actions, .brands-section,
   .controls-section, .benefits-section, .mobile-nav, .compare-tray,
