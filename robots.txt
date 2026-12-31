@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://jitendra9380-glitch.github.io/rhujhu-infotech-pricelist/sitemap.xml
