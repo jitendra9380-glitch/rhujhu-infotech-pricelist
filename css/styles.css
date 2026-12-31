@@ -1225,6 +1225,8 @@ body.customer-mode .customer-only-flex { display: flex !important; }
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-xs);
+  content-visibility: auto;
+  contain-intrinsic-size: 360px;
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 .product-card:hover {
