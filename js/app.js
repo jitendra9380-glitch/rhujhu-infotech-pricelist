@@ -993,6 +993,11 @@
                 <span class="card-segment">ASUS ${escapeHtml(p.segment)}</span>
                 <button type="button" class="card-pn" data-copy-pn="${escapeHtml(p.partNumber)}" title="Click to copy part number">${escapeHtml(p.partNumber)}</button>
               </div>
+              ${
+                p.deviceType === "Accessories" && p.image
+                  ? `<div class="acc-thumb-wrap" data-open-detail="${escapeHtml(p.id)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
+                  : ""
+              }
               <h3 class="card-title" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(p.model)}</h3>
 
               <div class="dealer-short-block" data-open-detail="${escapeHtml(p.id)}" title="Tap for full official specs">
@@ -1188,6 +1193,11 @@
             </div>
             <span class="card-segment">${escapeHtml(p.segment)}</span>
             <h2 class="detail-title" id="detailModalTitle">${escapeHtml(p.model)}</h2>
+            ${
+              p.deviceType === "Accessories" && p.image
+                ? `<div class="detail-acc-thumb"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
+                : ""
+            }
             <div class="detail-pn-row" style="margin-top:8px">
               <button type="button" class="pn-copy-btn" id="detailCopyPnBtn">
                 <span>PN: ${escapeHtml(p.partNumber)}</span>
