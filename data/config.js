@@ -93,6 +93,16 @@ window.PORTAL_CONFIG = {
       badge: "LIVE • 180 SKUs",
       color: "#D99B26",
       description: "ASUS Consumer Towers (CDT), Gaming Desktops (GDT) & All-in-One (AIO) systems."
+    },
+    {
+      id: "asus-accessories",
+      deviceType: "Accessories",
+      name: "ASUS Accessories & Spares",
+      category: "Adapters • Bags • Mouse/KB • Battery • RAM/SSD",
+      status: "live",
+      badge: "LIVE • 114 SKUs",
+      color: "#0C831F",
+      description: "Official ASUS Adapters, Backpacks, Mice, Keyboards, Batteries, Internal Keyboards, RAM, SSD & Cables."
     }
   ],
 
