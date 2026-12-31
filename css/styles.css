@@ -92,6 +92,7 @@
 
 /* Reset & Base */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
   margin: 0;
@@ -597,7 +598,7 @@ body.customer-mode .customer-only-flex { display: flex !important; }
   letter-spacing: -0.03em;
 }
 .hero-title span {
-  background: linear-gradient(90deg, var(--accent), #0284c7);
+  background: linear-gradient(90deg, var(--accent), var(--gold));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
