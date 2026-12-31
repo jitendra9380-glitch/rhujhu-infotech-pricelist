@@ -782,6 +782,7 @@
     let list = state.products.filter((p) => {
       if (state.activeBrand === "asus-laptops" && p.deviceType !== "Laptop") return false;
       if (state.activeBrand === "asus-desktops" && p.deviceType !== "Desktop") return false;
+      if (state.activeBrand === "asus-accessories" && p.deviceType !== "Accessories") return false;
       if (state.activeSegment !== "All" && p.segment !== state.activeSegment) return false;
       if (state.cpu !== "all" && p.processorBrand !== state.cpu) return false;
       if (state.ram !== "all" && String(p.ramGB) !== state.ram) return false;
@@ -1710,7 +1711,7 @@
             </div>
             <div class="contact-card-actions">
               <a class="btn btn-sm btn-secondary" href="tel:+91${escapeHtml(c.phone)}" aria-label="Call ${escapeHtml(c.name)}">${phoneSvg}<span>Call</span></a>
-              ${c.whatsapp ? `<a class="btn btn-sm btn-green" href="https://wa.me/91${escapeHtml(c.phone)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ${escapeHtml(c.name)}">${waSvg}<span>WhatsApp</span></a>` : ""}
+              ${c.whatsapp ? `<a class="btn btn-sm btn-green" href="https://wa.me/91${escapeHtml(c.phone)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ${escapeHtml(c.name)}">${waSvg}<span>WA</span></a>` : ""}
             </div>
           </div>`
         )
@@ -1718,15 +1719,15 @@
       bodyEl.innerHTML = `
         <div class="contact-cards contact-cards--grid">
           ${contactRowsHtml}
-          <div class="contact-card-item">
+          <div class="contact-card-item contact-card-item--info">
             <span class="contact-card-lbl">Primary Email</span>
             ${CFG.supportEmail ? `<a class="contact-card-link" href="mailto:${escapeHtml(CFG.supportEmail)}">${escapeHtml(CFG.supportEmail)}</a>` : "Updating soon"}
           </div>
-          <div class="contact-card-item">
+          <div class="contact-card-item contact-card-item--full contact-card-item--info">
             <span class="contact-card-lbl">Office Email</span>
             <a class="contact-card-link" href="mailto:${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}">${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}</a>
           </div>
-          <div class="contact-card-item contact-card-item--full">
+          <div class="contact-card-item contact-card-item--full contact-card-item--info">
             <span class="contact-card-lbl">Varachha Head Office</span>
             <span class="contact-card-val" style="font-size:11.5px;line-height:1.4">${escapeHtml(CFG.officeAddress || "")}</span>
             ${CFG.googleBusinessProfileUrl ? `<a class="contact-card-link" style="margin-top:2px" href="${escapeHtml(CFG.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer">View on Google Maps ↗</a>` : ""}
