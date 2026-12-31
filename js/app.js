@@ -18,6 +18,7 @@
     activeBrand: "asus-laptops",
     activeSegment: "All",
     search: "",
+    stock: "all",
     cpu: "all",
     ram: "all",
     ssd: "all",
@@ -38,16 +39,32 @@
   };
 
   function normalizeProducts(list) {
-    return list.map((p) => ({
-      ...p,
-      image: String(p.image || "").replace(/\.png$/i, ".jpg"),
-      tags: Array.isArray(p.tags) ? p.tags : p.tags ? [p.tags] : [],
-      accessories: Array.isArray(p.accessories)
-        ? p.accessories
-        : p.accessories
-        ? [p.accessories]
-        : []
-    }));
+    const stockMap = window.__STOCK_MAP__ || {};
+    return list.map((p) => {
+      const qty =
+        typeof p.stockQty === "number"
+          ? p.stockQty
+          : Number(stockMap[String(p.model || "").toUpperCase()]) || 0;
+      return {
+        ...p,
+        stockQty: qty,
+        inStock: qty > 0,
+        image: String(p.image || "").replace(/\.png$/i, ".jpg"),
+        tags: Array.isArray(p.tags) ? p.tags : p.tags ? [p.tags] : [],
+        accessories: Array.isArray(p.accessories)
+          ? p.accessories
+          : p.accessories
+          ? [p.accessories]
+          : []
+      };
+    });
+  }
+
+  function renderStockBadge(p) {
+    if (p.inStock) {
+      return `<span class="stock-badge stock-badge--in"><span class="stock-badge__dot" aria-hidden="true"></span>IN STOCK • ${p.stockQty} Nos</span>`;
+    }
+    return `<span class="stock-badge stock-badge--out"><span class="stock-badge__dot" aria-hidden="true"></span>OUT OF STOCK</span>`;
   }
 
   function loadJson(key, fallback) {
@@ -188,6 +205,7 @@
       `NET NLC : ${fmtPlain(p.netNlc)}/- All WITH BAG`,
       "",
       `Activation Valid : ${p.schemeDates}`,
+      `Stock : ${p.inStock ? `IN STOCK (${p.stockQty} Nos)` : "OUT OF STOCK (0 Nos)"}`,
       ...linkBlock
     ].join("\n");
   }
@@ -489,6 +507,29 @@
 
     const groups = [
       {
+        title: "Stock Availability",
+        items: [
+          {
+            label: "In Stock",
+            selected: state.stock === "in-stock",
+            count: countMatches((p) => p.inStock),
+            onClick: () => {
+              state.stock = state.stock === "in-stock" ? "all" : "in-stock";
+              document.getElementById("stockFilter").value = state.stock;
+            }
+          },
+          {
+            label: "Out of Stock",
+            selected: state.stock === "out-of-stock",
+            count: countMatches((p) => !p.inStock),
+            onClick: () => {
+              state.stock = state.stock === "out-of-stock" ? "all" : "out-of-stock";
+              document.getElementById("stockFilter").value = state.stock;
+            }
+          }
+        ]
+      },
+      {
         title: "Processor (CPU)",
         items: cpus.map((v) => ({
           label: v,
@@ -690,6 +731,7 @@
   function renderActiveTagsBar() {
     const bar = document.getElementById("activeTagsBar");
     const chips = [];
+    if (state.stock !== "all") chips.push({ label: state.stock === "in-stock" ? "In Stock Only" : "Out of Stock", clear: () => { state.stock = "all"; document.getElementById("stockFilter").value = "all"; } });
     if (state.cpu !== "all") chips.push({ label: state.cpu, clear: () => { state.cpu = "all"; document.getElementById("cpuFilter").value = "all"; } });
     if (state.ram !== "all") chips.push({ label: `${state.ram}GB RAM`, clear: () => { state.ram = "all"; document.getElementById("ramFilter").value = "all"; } });
     if (state.ssd !== "all") chips.push({ label: `${Number(state.ssd) >= 1024 ? "1TB" : state.ssd + "GB"} SSD`, clear: () => { state.ssd = "all"; document.getElementById("ssdFilter").value = "all"; } });
@@ -729,6 +771,8 @@
     const q = state.search.trim().toLowerCase();
     let list = state.products.filter((p) => {
       if (state.activeSegment !== "All" && p.segment !== state.activeSegment) return false;
+      if (state.stock === "in-stock" && !p.inStock) return false;
+      if (state.stock === "out-of-stock" && p.inStock) return false;
       if (state.cpu !== "all" && p.processorBrand !== state.cpu) return false;
       if (state.ram !== "all" && String(p.ramGB) !== state.ram) return false;
       if (state.ssd !== "all" && String(p.storageGB) !== state.ssd) return false;
@@ -803,6 +847,7 @@
     return (
       state.activeSegment !== "All" ||
       state.search.trim() !== "" ||
+      state.stock !== "all" ||
       state.cpu !== "all" ||
       state.ram !== "all" ||
       state.ssd !== "all" ||
@@ -821,6 +866,7 @@
   function resetFilters() {
     state.activeSegment = "All";
     state.search = "";
+    state.stock = "all";
     state.cpu = "all";
     state.ram = "all";
     state.ssd = "all";
@@ -838,6 +884,7 @@
     document.getElementById("mobileSearchInput").value = "";
     document.getElementById("searchClearBtn").hidden = true;
     document.getElementById("mobileSearchClearBtn").hidden = true;
+    document.getElementById("stockFilter").value = "all";
     document.getElementById("cpuFilter").value = "all";
     document.getElementById("ramFilter").value = "all";
     document.getElementById("ssdFilter").value = "all";
@@ -898,10 +945,11 @@
         }
 
         return `
-          <article class="product-card" data-id="${escapeHtml(p.id)}">
+          <article class="product-card ${p.inStock ? "" : "is-out-of-stock"}" data-id="${escapeHtml(p.id)}">
             <div class="card-body">
               <div class="card-top-badges">
                 <div class="badges-left">
+                  ${renderStockBadge(p)}
                   <span class="color-chip-inline">
                     <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
                     ${escapeHtml(p.colorName.toUpperCase())}
@@ -999,6 +1047,7 @@
               <span class="table-spec-main mono" style="font-size:11px">${escapeHtml(specLines[0])}</span>
               <span class="table-spec-sub mono" style="font-size:10.5px">${escapeHtml(specLines[1])} | ${escapeHtml(specLines[2])}</span>
             </td>
+            <td>${renderStockBadge(p)}</td>
             <td class="col-num"><span class="num-srp">${fmtPlain(p.srp)}/-</span></td>
             <td class="col-num dealer-only"><span class="mono" style="font-weight:700">${fmtPlain(billingWithBag)}/-</span></td>
             <td class="col-num dealer-only"><span class="num-act">${fmtPlain(p.activationOffer)}/-</span></td>
@@ -1078,6 +1127,7 @@
         <div class="detail-info">
           <div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
+              ${renderStockBadge(p)}
               <span class="color-chip-inline">
                 <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
                 ${escapeHtml(p.colorName)}
@@ -1221,6 +1271,7 @@
     const bestAct = Math.max(...items.map((p) => p.activationOffer));
 
     const rows = [
+      ["Stock", (p) => renderStockBadge(p)],
       ["Part Number", (p) => `<span class="mono">${escapeHtml(p.partNumber)}</span>`],
       ["Segment", (p) => escapeHtml(p.segment)],
       ["Processor", (p) => escapeHtml(p.processor)],
@@ -1452,13 +1503,14 @@
   function exportFilteredCsv() {
     const list = getFilteredProducts();
     const cols = state.customerMode
-      ? ["Segment", "Model", "Part Number", "Processor", "RAM", "Storage", "Display", "Color", "Office", "SRP"]
-      : ["Segment", "Model", "Part Number", "Processor", "RAM", "Storage", "Display", "Color", "Office", "SRP", "Billing Price (GST)", "Bag Extra", "Activation Offer", "Net NLC (GST)", "Total Margin", "Margin %", "Scheme Valid"];
+      ? ["Segment", "Model", "Part Number", "Stock Status", "Stock Qty", "Processor", "RAM", "Storage", "Display", "Color", "Office", "SRP"]
+      : ["Segment", "Model", "Part Number", "Stock Status", "Stock Qty", "Processor", "RAM", "Storage", "Display", "Color", "Office", "SRP", "Billing Price (GST)", "Bag Extra", "Activation Offer", "Net NLC (GST)", "Total Margin", "Margin %", "Scheme Valid"];
     const lines = [cols.join(",")];
     list.forEach((p) => {
+      const stockLbl = p.inStock ? "IN STOCK" : "OUT OF STOCK";
       const vals = state.customerMode
-        ? [p.segment, p.model, p.partNumber, p.processor, p.ram, p.storage, p.displayShort, p.colorName, p.office, p.srp]
-        : [p.segment, p.model, p.partNumber, p.processor, p.ram, p.storage, p.displayShort, p.colorName, p.office, p.srp, p.billingPrice, p.bagExtra, p.activationOffer, p.netNlc, p.totalMargin, `${p.totalMarginPct}%`, p.schemeDates];
+        ? [p.segment, p.model, p.partNumber, stockLbl, p.stockQty, p.processor, p.ram, p.storage, p.displayShort, p.colorName, p.office, p.srp]
+        : [p.segment, p.model, p.partNumber, stockLbl, p.stockQty, p.processor, p.ram, p.storage, p.displayShort, p.colorName, p.office, p.srp, p.billingPrice, p.bagExtra, p.activationOffer, p.netNlc, p.totalMargin, `${p.totalMarginPct}%`, p.schemeDates];
       lines.push(vals.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
     });
     const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -1542,6 +1594,7 @@
     document.getElementById("searchClearBtn").addEventListener("click", () => syncSearch(""));
     document.getElementById("mobileSearchClearBtn").addEventListener("click", () => syncSearch(""));
 
+    document.getElementById("stockFilter").addEventListener("change", (e) => { state.stock = e.target.value; renderCatalog(); });
     document.getElementById("cpuFilter").addEventListener("change", (e) => { state.cpu = e.target.value; renderCatalog(); });
     document.getElementById("ramFilter").addEventListener("change", (e) => { state.ram = e.target.value; renderCatalog(); });
     document.getElementById("ssdFilter").addEventListener("change", (e) => { state.ssd = e.target.value; renderCatalog(); });
