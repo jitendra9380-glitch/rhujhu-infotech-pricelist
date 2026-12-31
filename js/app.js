@@ -1645,6 +1645,177 @@
     openModal("legalModal");
   }
 
+  // Universal Site Search Index (Products + Contacts + Pages + FAQs)
+  function buildSitePagesIndex() {
+    const contacts = Array.isArray(CFG.contacts) ? CFG.contacts : [];
+    const items = [
+      {
+        title: "Contact Us — RHUJU Infotech (Surat)",
+        sub: "Laptop Orders, Varachha Office, Nanpura Office, Support Call, CN Desk",
+        badge: "Contact",
+        keywords: "contact phone mobile number call whatsapp address surat varachha nanpura jitendra chirag office emergency credit note cn price drop",
+        action: () => openLegalModal("contact")
+      },
+      {
+        title: "Google Business Profile — RHUJU Infotech",
+        sub: CFG.officeAddress || "Varachha Road, Surat, Gujarat",
+        badge: "Maps ↗",
+        keywords: "google maps business profile location address surat varachha directions",
+        action: () => {
+          if (CFG.googleBusinessProfileUrl) window.open(CFG.googleBusinessProfileUrl, "_blank", "noopener,noreferrer");
+        }
+      },
+      {
+        title: "Privacy Policy",
+        sub: "Dealer data privacy, local storage & WhatsApp quote confidentiality",
+        badge: "Legal",
+        keywords: "privacy policy data security terms",
+        action: () => openLegalModal("privacy")
+      },
+      {
+        title: "Terms & Conditions",
+        sub: "GST inclusive pricing, Bag Extra, Activation Support & Warranty",
+        badge: "Legal",
+        keywords: "terms conditions warranty gst bag activation scheme",
+        action: () => openLegalModal("terms")
+      },
+      {
+        title: "ASUS Laptops Catalog",
+        sub: "Vivobook, Zenbook, TUF Gaming, ROG, ProArt & V16",
+        badge: "Category",
+        keywords: "asus laptops vivobook zenbook tuf rog proart v16 gaming",
+        action: () => {
+          state.activeBrand = "asus-laptops";
+          state.activeSegment = "All";
+          renderBrandsStrip();
+          renderSegmentTabs();
+          renderCatalog();
+          document.querySelector(".controls-section").scrollIntoView({ behavior: "smooth" });
+        }
+      },
+      {
+        title: "ASUS Desktops & All-in-One (AIO)",
+        sub: "Consumer Towers (CDT), Gaming Desktops (GDT) & AIO PCs",
+        badge: "Category",
+        keywords: "asus desktop desktops aio all in one tower cdt gdt",
+        action: () => {
+          state.activeBrand = "asus-desktops";
+          state.activeSegment = "All";
+          renderBrandsStrip();
+          renderSegmentTabs();
+          renderCatalog();
+          document.querySelector(".controls-section").scrollIntoView({ behavior: "smooth" });
+        }
+      },
+      {
+        title: "FAQ & Net NLC Formula Guide",
+        sub: "Net NLC = Billing + Bag (₹750 / ₹1,100 / ₹1,300) − Activation",
+        badge: "FAQ",
+        keywords: "faq help net nlc formula gst bag 750 1100 1300 activation support",
+        action: () => document.querySelector(".faq-section").scrollIntoView({ behavior: "smooth" })
+      }
+    ];
+    contacts.forEach((c) => {
+      items.push({
+        title: `${c.role} — ${c.name}`,
+        sub: `Call / WhatsApp: ${c.display}`,
+        badge: "Call",
+        keywords: `${c.role} ${c.name} ${c.phone} ${c.display} call whatsapp contact`,
+        action: () => openLegalModal("contact")
+      });
+    });
+    return items;
+  }
+
+  function renderSearchDropdown(query) {
+    const q = query.trim().toLowerCase();
+    const deskDrop = document.getElementById("desktopSearchDropdown");
+    const mobDrop = document.getElementById("mobileSearchDropdown");
+
+    if (!q) {
+      deskDrop.hidden = true;
+      mobDrop.hidden = true;
+      return;
+    }
+
+    const terms = q.split(/\s+/);
+    const siteMatches = buildSitePagesIndex()
+      .filter((it) => {
+        const hay = `${it.title} ${it.sub} ${it.keywords}`.toLowerCase();
+        return terms.every((t) => hay.includes(t));
+      })
+      .slice(0, 4);
+
+    const productMatches = getFilteredProducts();
+    const topProducts = productMatches.slice(0, 7);
+
+    let html = "";
+    if (siteMatches.length) {
+      html += `<div class="sd-group-label">Site Pages &amp; Contacts</div>`;
+      html += siteMatches
+        .map(
+          (m, idx) => `
+          <button type="button" class="sd-item" data-sd-site="${idx}">
+            <div class="sd-item__left">
+              <span class="sd-item__title">${escapeHtml(m.title)}</span>
+              <span class="sd-item__sub">${escapeHtml(m.sub)}</span>
+            </div>
+            <span class="sd-item__right">${escapeHtml(m.badge)}</span>
+          </button>`
+        )
+        .join("");
+    }
+
+    if (topProducts.length) {
+      html += `<div class="sd-group-label">Products (${productMatches.length} found)</div>`;
+      html += topProducts
+        .map(
+          (p) => `
+          <button type="button" class="sd-item" data-sd-prod="${escapeHtml(p.id)}">
+            <div class="sd-item__left">
+              <span class="sd-item__title">ASUS ${escapeHtml(p.segment)} | ${escapeHtml(p.model)}</span>
+              <span class="sd-item__sub">${escapeHtml(p.partNumber)} • ${escapeHtml(p.processor)} • ${escapeHtml(p.ram)} • ${escapeHtml(p.storage)}</span>
+            </div>
+            <span class="sd-item__right">${state.customerMode ? fmtINR(p.srp) : fmtINR(p.netNlc)}</span>
+          </button>`
+        )
+        .join("");
+      if (productMatches.length > 7) {
+        html += `<button type="button" class="sd-footer-btn" data-sd-all="1">Show all ${productMatches.length} matching models below ↓</button>`;
+      }
+    }
+
+    if (!html) {
+      html = `<div class="sd-empty">No results for “${escapeHtml(query)}”</div>`;
+    }
+
+    const activeDrop = window.innerWidth >= 901 ? deskDrop : mobDrop;
+    const otherDrop = window.innerWidth >= 901 ? mobDrop : deskDrop;
+    otherDrop.hidden = true;
+    activeDrop.innerHTML = html;
+    activeDrop.hidden = false;
+
+    activeDrop.querySelectorAll("[data-sd-site]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeDrop.hidden = true;
+        siteMatches[Number(btn.dataset.sdSite)].action();
+      });
+    });
+    activeDrop.querySelectorAll("[data-sd-prod]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeDrop.hidden = true;
+        openDetailModal(btn.dataset.sdProd);
+      });
+    });
+    const allBtn = activeDrop.querySelector("[data-sd-all]");
+    if (allBtn) {
+      allBtn.addEventListener("click", () => {
+        activeDrop.hidden = true;
+        document.querySelector(".catalog-section").scrollIntoView({ behavior: "smooth" });
+      });
+    }
+  }
+
   // Modal helpers
   function openModal(id) {
     document.getElementById(id).hidden = false;
@@ -1677,12 +1848,22 @@
       document.getElementById("searchClearBtn").hidden = !val;
       document.getElementById("mobileSearchClearBtn").hidden = !val;
       renderCatalog();
+      renderSearchDropdown(val);
     };
 
     document.getElementById("searchInput").addEventListener("input", (e) => syncSearch(e.target.value));
     document.getElementById("mobileSearchInput").addEventListener("input", (e) => syncSearch(e.target.value));
+    document.getElementById("searchInput").addEventListener("focus", (e) => { if (e.target.value.trim()) renderSearchDropdown(e.target.value); });
+    document.getElementById("mobileSearchInput").addEventListener("focus", (e) => { if (e.target.value.trim()) renderSearchDropdown(e.target.value); });
     document.getElementById("searchClearBtn").addEventListener("click", () => syncSearch(""));
     document.getElementById("mobileSearchClearBtn").addEventListener("click", () => syncSearch(""));
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".header-search") && !e.target.closest(".mobile-search-wrap")) {
+        document.getElementById("desktopSearchDropdown").hidden = true;
+        document.getElementById("mobileSearchDropdown").hidden = true;
+      }
+    });
 
     document.getElementById("cpuFilter").addEventListener("change", (e) => { state.cpu = e.target.value; renderCatalog(); });
     document.getElementById("ramFilter").addEventListener("change", (e) => { state.ram = e.target.value; renderCatalog(); });
@@ -1795,10 +1976,19 @@
     });
   }
 
-  // Open product directly if shared link includes #p=<ID> or ?model=<MODEL>
+  // Open product directly if shared link includes #p=<ID> or ?q=<SEARCH>
   function handleDeepLink() {
     const hash = window.location.hash || "";
     const params = new URLSearchParams(window.location.search || "");
+    const qParam = params.get("q");
+    if (qParam) {
+      state.search = qParam.trim();
+      document.getElementById("searchInput").value = state.search;
+      document.getElementById("mobileSearchInput").value = state.search;
+      document.getElementById("searchClearBtn").hidden = false;
+      document.getElementById("mobileSearchClearBtn").hidden = false;
+      renderCatalog();
+    }
     let key = "";
     if (hash.startsWith("#p=")) {
       key = decodeURIComponent(hash.slice(3)).trim();
