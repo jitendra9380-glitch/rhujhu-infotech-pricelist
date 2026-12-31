@@ -42,6 +42,13 @@
     return list.map((p) => ({
       ...p,
       image: String(p.image || "").replace(/\.png$/i, ".jpg"),
+      processorBrand: p.processorBrand || "",
+      ramGB: p.ramGB || 0,
+      storageGB: p.storageGB || 0,
+      displayShort: p.displayShort || p.screenSize || "-",
+      keyboard: p.keyboard || "",
+      mouse: p.mouse || "",
+      bagExtra: p.bagExtra != null ? p.bagExtra : (p.bagPrice || 0),
       tags: Array.isArray(p.tags) ? p.tags : p.tags ? [p.tags] : [],
       accessories: Array.isArray(p.accessories)
         ? p.accessories
