@@ -469,15 +469,24 @@
 
   // Segment Tabs
   function renderSegmentTabs() {
+    const brandProducts = state.products.filter((p) => {
+      if (state.activeBrand === "asus-laptops") return p.deviceType === "Laptop";
+      if (state.activeBrand === "asus-desktops") return p.deviceType === "Desktop";
+      if (state.activeBrand === "asus-accessories") return p.deviceType === "Accessories";
+      return true;
+    });
     const counts = {};
-    state.products.forEach((p) => {
+    brandProducts.forEach((p) => {
       counts[p.segment] = (counts[p.segment] || 0) + 1;
     });
     const segments = ["All", ...Object.keys(counts)];
+    if (state.activeSegment !== "All" && !counts[state.activeSegment]) {
+      state.activeSegment = "All";
+    }
     const el = document.getElementById("segmentTabs");
     el.innerHTML = segments
       .map((seg) => {
-        const count = seg === "All" ? state.products.length : counts[seg];
+        const count = seg === "All" ? brandProducts.length : counts[seg];
         const active = state.activeSegment === seg;
         return `
           <button type="button" role="tab" aria-selected="${active}" class="seg-pill ${active ? "is-active" : ""}" data-seg="${escapeHtml(seg)}">
