@@ -1075,17 +1075,18 @@
                   </div>`
                   }
                   <div class="dp-margin-tag">
-                    <span>SRP: <span class="mono" style="text-decoration:line-through;color:var(--ink-3)">${fmtPlain(p.srp)}/-</span></span>
-                    <span class="mono">Margin: ${fmtINR(p.totalMargin)}</span>
+                    <span>MRP: <span class="mono" style="text-decoration:line-through;color:var(--ink-3)">${fmtPlain(p.mrp || p.srp)}/-</span></span>
+                    <span class="mono">Retail SRP: ${fmtPlain(p.srp)}/-</span>
                   </div>
                   <div class="dp-valid">Activation Valid : <strong>${escapeHtml(p.schemeDates)}</strong></div>
                 </div>
 
                 <div class="customer-only" style="width:100%">
                   <div class="price-row-main">
-                    <span class="price-srp-label" style="font-size:11px">SRP (MRP Guide)</span>
+                    <span class="price-srp-label" style="font-size:11px">Retail SRP (Without Bag)</span>
                     <span class="price-srp">${fmtINR(p.srp)}</span>
                   </div>
+                  ${p.mrp && p.mrp > p.srp ? `<div style="font-size:10px;color:var(--ink-3);text-align:right;margin-top:2px">MRP: <span style="text-decoration:line-through">${fmtINR(p.mrp)}</span></div>` : ""}
                 </div>
               </div>
 
