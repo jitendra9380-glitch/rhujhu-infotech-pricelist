@@ -9,8 +9,10 @@ window.PORTAL_CONFIG = {
   currencySymbol: "₹",
   logoPath: "images/rhuju-logo.jpg?v=2",
 
-  // Public site URL (GitHub Pages)
+  // Public site URL (GitHub Pages / Custom Domain)
   siteBaseUrl: "https://jitendra9380-glitch.github.io/rhujhu-infotech-pricelist",
+  // Set to true once your custom domain is connected to include product URLs in WhatsApp share/copy
+  includeProductLinkInShare: false,
 
   // Admin Stock Page PIN (fallback) & Google Sign-In Config
   adminPin: "9380",
