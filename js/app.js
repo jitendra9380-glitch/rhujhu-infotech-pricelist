@@ -143,7 +143,7 @@
     const lines = buildShortSpecLines(p);
     const billingWithBag = getBillingWithBag(p);
     const header = `ASUS ${p.segment} | ${p.model}`;
-    const linkBlock = includeLink ? ["", `🔗 View Details & Photos:\n${getProductShareUrl(p)}`] : [];
+    const linkBlock = includeLink ? ["", `🔗 View Full Specs & Rate:\n${getProductShareUrl(p)}`] : [];
 
     if (customerOnly) {
       return [
@@ -543,22 +543,23 @@
 
         return `
           <article class="product-card" data-id="${escapeHtml(p.id)}">
-            <div class="card-stage" data-open-detail="${escapeHtml(p.id)}">
-              <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)} in ${escapeHtml(p.colorName)}" loading="lazy" />
-              <div class="card-badges">
-                <div class="badges-left">${badges.join("")}</div>
-                <span class="discount-ribbon dealer-only">${p.totalMarginPct}% OFF</span>
-              </div>
-              <span class="color-chip-float">
-                <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
-                ${escapeHtml(p.colorName.toUpperCase())}
-              </span>
-              <button type="button" class="compare-check ${isCompared ? "is-selected" : ""}" data-toggle-compare="${escapeHtml(p.id)}" title="${isCompared ? "Remove from compare" : "Add to compare"}" aria-label="Compare ${escapeHtml(p.model)}">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              </button>
-            </div>
-
             <div class="card-body">
+              <div class="card-top-badges">
+                <div class="badges-left">
+                  <span class="color-chip-inline">
+                    <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
+                    ${escapeHtml(p.colorName.toUpperCase())}
+                  </span>
+                  ${badges.join("")}
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="discount-ribbon dealer-only">${p.totalMarginPct}% OFF</span>
+                  <button type="button" class="compare-check-inline ${isCompared ? "is-selected" : ""}" data-toggle-compare="${escapeHtml(p.id)}" title="${isCompared ? "Remove from compare" : "Add to compare"}" aria-label="Compare ${escapeHtml(p.model)}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </button>
+                </div>
+              </div>
+
               <div class="card-top-meta">
                 <span class="card-segment">ASUS ${escapeHtml(p.segment)}</span>
                 <button type="button" class="card-pn" data-copy-pn="${escapeHtml(p.partNumber)}" title="Click to copy part number">${escapeHtml(p.partNumber)}</button>
@@ -632,7 +633,6 @@
           <tr>
             <td class="col-model">
               <div class="table-model-cell" data-open-detail="${escapeHtml(p.id)}">
-                <img class="table-thumb" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" loading="lazy" />
                 <div>
                   <span class="table-model-name">ASUS ${escapeHtml(p.segment)} | ${escapeHtml(p.model)}</span>
                   <span class="table-model-sub">${escapeHtml(p.partNumber)} • Valid: ${escapeHtml(p.schemeDates)}</span>
@@ -718,20 +718,16 @@
 
     const body = document.getElementById("detailModalBody");
     body.innerHTML = `
-      <div class="detail-grid">
-        <div class="detail-media">
-          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" />
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;">
-            <span class="color-chip-float" style="position:static">
-              <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
-              ${escapeHtml(p.colorName)}
-            </span>
-            ${p.tags.map((t) => `<span class="micro-badge micro-badge--blue">${escapeHtml(t)}</span>`).join("")}
-          </div>
-        </div>
-
+      <div class="detail-grid detail-grid--single">
         <div class="detail-info">
           <div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
+              <span class="color-chip-inline">
+                <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
+                ${escapeHtml(p.colorName)}
+              </span>
+              ${p.tags.map((t) => `<span class="micro-badge micro-badge--blue">${escapeHtml(t)}</span>`).join("")}
+            </div>
             <span class="card-segment">${escapeHtml(p.segment)}</span>
             <h2 class="detail-title" id="detailModalTitle">${escapeHtml(p.model)}</h2>
             <div class="detail-pn-row" style="margin-top:8px">
@@ -896,7 +892,6 @@
                 (p) => `
               <th>
                 <div class="compare-col-head">
-                  <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" />
                   <strong style="font-size:14px">${escapeHtml(p.model)}</strong>
                   <button type="button" class="subtle-action-btn" style="width:fit-content" data-rm-compare="${escapeHtml(p.id)}">Remove</button>
                 </div>
@@ -1041,9 +1036,8 @@
         tNlc += p.netNlc * qty;
         return `
           <div class="bag-item">
-            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" />
             <div>
-              <div class="bag-item__title">${escapeHtml(p.model)}</div>
+              <div class="bag-item__title">ASUS ${escapeHtml(p.segment)} | ${escapeHtml(p.model)}</div>
               <div class="bag-item__sub">${escapeHtml(p.partNumber)} • ${escapeHtml(p.colorName)}</div>
               <div class="bag-item__bottom">
                 <div class="qty-stepper">
