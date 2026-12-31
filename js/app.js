@@ -167,6 +167,18 @@
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }
 
+  function buildWhatsAppDirectHref(p) {
+    const waNum = (CFG.whatsappNumber || "919016173099").replace(/[^\d]/g, "");
+    const msg = `Hi ${CFG.companyName || "RHUJU Infotech"}, I want to enquire about:\n*ASUS ${p.segment} | ${p.model}* (PN: ${p.partNumber})\nPlease share availability & best deal.`;
+    return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function getCallHref() {
+    const num = (CFG.whatsappNumber || "919016173099").replace(/[^\d]/g, "");
+    const ten = num.length > 10 ? num.slice(-10) : num;
+    return `tel:+91${ten}`;
+  }
+
   function cleanRawSpecForWa(p) {
     if (p.rawSpec) {
       return p.rawSpec
@@ -1001,17 +1013,27 @@
                 </div>
               </div>
 
-              <div class="card-actions-3">
+              <div class="card-actions-split">
                 <button type="button" class="btn ${qtyInBag > 0 ? "btn-in-bag" : "btn-primary"}" data-add-bag="${escapeHtml(p.id)}">
-                  ${qtyInBag > 0 ? `✓ Quote (${qtyInBag})` : "+ Quote"}
-                </button>
-                <a class="icon-wa-share" href="${escapeHtml(buildWhatsAppShareHref(buildDealerFormatText(p, state.customerMode)))}" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp" aria-label="Share ${escapeHtml(p.model)} on WhatsApp">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.15h-.01c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.188 8.188 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.21 8.23zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.29z"/></svg>
-                </a>
-                <button type="button" class="icon-copy-wa" data-copy-wa="${escapeHtml(p.id)}" title="Copy WhatsApp Format + Link" aria-label="Copy WhatsApp format for ${escapeHtml(p.model)}">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  ${qtyInBag > 0 ? `✓ Quote (${qtyInBag})` : "+ Add to Quote"}
                 </button>
                 <button type="button" class="btn btn-secondary" data-open-detail="${escapeHtml(p.id)}">Specs</button>
+              </div>
+              <div class="card-quick-contact">
+                <a class="qc-btn qc-btn--call" href="${escapeHtml(getCallHref())}" title="Call RHUJU Infotech">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span>Call</span>
+                </a>
+                <a class="qc-btn qc-btn--wa" href="${escapeHtml(buildWhatsAppDirectHref(p))}" target="_blank" rel="noopener noreferrer" title="Message RHUJU Infotech on WhatsApp">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm0 18.15h-.01c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.188 8.188 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.21 8.23zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.29z"/></svg>
+                  <span>WhatsApp</span>
+                </a>
+                <a class="qc-btn qc-btn--icon" href="${escapeHtml(buildWhatsAppShareHref(buildDealerFormatText(p, state.customerMode)))}" target="_blank" rel="noopener noreferrer" title="Share product on WhatsApp" aria-label="Share ${escapeHtml(p.model)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                </a>
+                <button type="button" class="qc-btn qc-btn--icon" data-copy-wa="${escapeHtml(p.id)}" title="Copy Format" aria-label="Copy format for ${escapeHtml(p.model)}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
               </div>
             </div>
           </article>
@@ -1052,8 +1074,9 @@
             </td>
             <td class="col-act">
               <div style="display:flex;gap:5px;justify-content:flex-end">
-                <a class="btn btn-sm btn-green" href="${escapeHtml(buildWhatsAppShareHref(buildDealerFormatText(p, state.customerMode)))}" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp">Share</a>
-                <button type="button" class="btn btn-sm btn-secondary" data-copy-wa="${escapeHtml(p.id)}" title="Copy WhatsApp Format + Link">Copy</button>
+                <a class="btn btn-sm btn-secondary" href="${escapeHtml(getCallHref())}" title="Call RHUJU Infotech">Call</a>
+                <a class="btn btn-sm btn-green" href="${escapeHtml(buildWhatsAppDirectHref(p))}" target="_blank" rel="noopener noreferrer" title="WhatsApp RHUJU Infotech">WA</a>
+                <a class="btn btn-sm btn-secondary" href="${escapeHtml(buildWhatsAppShareHref(buildDealerFormatText(p, state.customerMode)))}" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp">Share</a>
                 <button type="button" class="btn btn-sm ${qtyInBag > 0 ? "btn-in-bag" : "btn-primary"}" data-add-bag="${escapeHtml(p.id)}">
                   ${qtyInBag > 0 ? `✓ (${qtyInBag})` : "+"}
                 </button>
@@ -1195,7 +1218,13 @@
             <button type="button" class="btn btn-primary" id="detailAddBagBtn">
               ${qtyInBag > 0 ? `✓ Add Another (${qtyInBag} in Quote)` : "+ Add to Quote Bag"}
             </button>
-            <a class="btn btn-green" target="_blank" rel="noopener noreferrer" href="${escapeHtml(buildWhatsAppShareHref(shareMsg))}">
+            <a class="btn btn-green" target="_blank" rel="noopener noreferrer" href="${escapeHtml(buildWhatsAppDirectHref(p))}">
+              WhatsApp RHUJU ↗
+            </a>
+            <a class="btn btn-secondary" href="${escapeHtml(getCallHref())}">
+              Call 90161 73099
+            </a>
+            <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" href="${escapeHtml(buildWhatsAppShareHref(shareMsg))}">
               Share on WhatsApp ↗
             </a>
           </div>
