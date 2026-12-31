@@ -420,12 +420,9 @@
       ? fmtINR(minSrp)
       : fmtINR(minNlc);
 
-    if (state.meta.schemeCode) {
-      document.getElementById("schemeCodeBadge").textContent = state.meta.schemeCode;
-    }
-    if (state.meta.schemeDates) {
-      document.getElementById("schemeHeadline").innerHTML = `<strong>New Year Deals</strong> — Activation Support Live • Valid ${escapeHtml(state.meta.schemeDates)}`;
-      document.getElementById("heroSchemeValidity").textContent = `Valid: ${state.meta.schemeDates}`;
+    const heroValidEl = document.getElementById("heroSchemeValidity");
+    if (heroValidEl && state.meta.schemeDates) {
+      heroValidEl.textContent = `Valid: ${state.meta.schemeDates}`;
     }
     if (state.meta.lastSynced) {
       const d = new Date(state.meta.lastSynced);
