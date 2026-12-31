@@ -1671,25 +1671,23 @@
           </div>
           <p><strong>RHUJU Infotech</strong> is an authorized IT hardware distributor in South Gujarat (Surat, Navsari, Valsad, Vapi, Bharuch, Ankleshwar), supplying <strong>ASUS Laptops</strong> (Vivobook, Zenbook, V16, TUF Gaming, ROG, ProArt) and <strong>ASUS Desktops &amp; All-in-One PCs</strong> with 100% GST billing and official activation support.</p>
           <div class="contact-cards contact-cards--grid">
-            <div class="contact-card-item">
+            <div class="contact-card-item contact-card-item--info">
               <span class="contact-card-lbl">Primary Email</span>
               <a class="contact-card-link" href="mailto:${escapeHtml(CFG.supportEmail)}">${escapeHtml(CFG.supportEmail)}</a>
             </div>
-            <div class="contact-card-item">
+            <div class="contact-card-item contact-card-item--info">
               <span class="contact-card-lbl">Office Email</span>
               <a class="contact-card-link" href="mailto:${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}">${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}</a>
             </div>
-            <div class="contact-card-item">
-              <span class="contact-card-lbl">Laptop Orders (Jitendra Patil)</span>
-              <a class="contact-card-val" href="tel:+919016173099">+91 90161 73099</a>
-            </div>
-            <div class="contact-card-item">
-              <span class="contact-card-lbl">Google Business Profile</span>
-              <a class="contact-card-link" href="${escapeHtml(CFG.googleBusinessProfileUrl || "#")}" target="_blank" rel="noopener noreferrer">View on Google Maps ↗</a>
-            </div>
-            <div class="contact-card-item contact-card-item--full">
+            <div class="contact-card-item contact-card-item--info">
               <span class="contact-card-lbl">Varachha Head Office</span>
-              <span class="contact-card-val" style="font-size:11.5px;line-height:1.4">${escapeHtml(CFG.officeAddress || "")}</span>
+              <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.officeAddress || "")}</span>
+              <a class="contact-card-link" href="${escapeHtml(CFG.googleBusinessProfileUrl || "#")}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+            </div>
+            <div class="contact-card-item contact-card-item--info">
+              <span class="contact-card-lbl">Nanpura Branch Office</span>
+              <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.nanpuraAddress || "")}</span>
+              <a class="contact-card-link" href="${escapeHtml(CFG.nanpuraMapsUrl || "#")}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
             </div>
           </div>
         </div>
@@ -1720,17 +1718,19 @@
         <div class="contact-cards contact-cards--grid">
           ${contactRowsHtml}
           <div class="contact-card-item contact-card-item--info">
-            <span class="contact-card-lbl">Primary Email</span>
-            ${CFG.supportEmail ? `<a class="contact-card-link" href="mailto:${escapeHtml(CFG.supportEmail)}">${escapeHtml(CFG.supportEmail)}</a>` : "Updating soon"}
-          </div>
-          <div class="contact-card-item contact-card-item--full contact-card-item--info">
-            <span class="contact-card-lbl">Office Email</span>
+            <span class="contact-card-lbl">Business Emails</span>
+            ${CFG.supportEmail ? `<a class="contact-card-link" href="mailto:${escapeHtml(CFG.supportEmail)}">${escapeHtml(CFG.supportEmail)}</a>` : ""}
             <a class="contact-card-link" href="mailto:${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}">${escapeHtml(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}</a>
           </div>
-          <div class="contact-card-item contact-card-item--full contact-card-item--info">
+          <div class="contact-card-item contact-card-item--info">
             <span class="contact-card-lbl">Varachha Head Office</span>
-            <span class="contact-card-val" style="font-size:11.5px;line-height:1.4">${escapeHtml(CFG.officeAddress || "")}</span>
-            ${CFG.googleBusinessProfileUrl ? `<a class="contact-card-link" style="margin-top:2px" href="${escapeHtml(CFG.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer">View on Google Maps ↗</a>` : ""}
+            <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.officeAddress || "")}</span>
+            ${CFG.googleBusinessProfileUrl ? `<a class="contact-card-link" href="${escapeHtml(CFG.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>` : ""}
+          </div>
+          <div class="contact-card-item contact-card-item--info">
+            <span class="contact-card-lbl">Nanpura Branch Office</span>
+            <span class="contact-card-val" style="font-size:11px;line-height:1.35">${escapeHtml(CFG.nanpuraAddress || "")}</span>
+            ${CFG.nanpuraMapsUrl ? `<a class="contact-card-link" href="${escapeHtml(CFG.nanpuraMapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>` : ""}
           </div>
         </div>
         <form class="lead-form" id="leadInquiryForm">
