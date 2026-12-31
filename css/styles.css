@@ -3391,8 +3391,13 @@ html, body {
 .contact-card-actions .btn {
   height: 28px;
   padding: 0 6px;
-  font-size: 11px;
+  font-size: 10.5px;
+  gap: 4px;
   justify-content: center;
+  white-space: nowrap;
+}
+.contact-card-actions .btn svg {
+  flex-shrink: 0;
 }
 @media print {
   .scheme-bar, .site-header .header-search, .header-actions, .brands-section,
