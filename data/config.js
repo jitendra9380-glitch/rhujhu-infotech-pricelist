@@ -5,9 +5,9 @@
 window.PORTAL_CONFIG = {
   companyName: "RHUJU Infotech",
   companyTagline: "South Gujarat Authorized Distributor • ASUS Laptops & Desktops",
-  brandBadge: "7TH ANNIVERSARY",
+  brandBadge: "SOUTH GUJARAT",
   currencySymbol: "₹",
-  logoPath: "images/rhuju-logo.jpg",
+  logoPath: "images/rhuju-logo.jpg?v=2",
 
   // Public site URL (GitHub Pages)
   siteBaseUrl: "https://jitendra9380-glitch.github.io/rhujhu-infotech-pricelist",
