@@ -39,23 +39,53 @@
   };
 
   function normalizeProducts(list) {
-    return list.map((p) => ({
-      ...p,
-      image: String(p.image || "").replace(/\.png$/i, ".jpg"),
-      processorBrand: p.processorBrand || "",
-      ramGB: p.ramGB || 0,
-      storageGB: p.storageGB || 0,
-      displayShort: p.displayShort || p.screenSize || "-",
-      keyboard: p.keyboard || "",
-      mouse: p.mouse || "",
-      bagExtra: p.bagExtra != null ? p.bagExtra : (p.bagPrice || 0),
-      tags: Array.isArray(p.tags) ? p.tags : p.tags ? [p.tags] : [],
-      accessories: Array.isArray(p.accessories)
-        ? p.accessories
-        : p.accessories
-        ? [p.accessories]
-        : []
-    }));
+    return list.map((p) => {
+      const specAll = `${p.rawSpec || ""} ${p.processor || ""} ${p.ram || ""} ${p.storage || ""}`;
+      let ramGB = Number(p.ramGB) || 0;
+      if (!ramGB && p.ram) {
+        const rm = String(p.ram).match(/(\d+)\s*GB(?:\s*\+\s*(\d+)\s*GB|\s*\*2)?/i);
+        if (rm) {
+          ramGB = rm[2] ? Number(rm[1]) + Number(rm[2]) : /\*2/i.test(rm[0]) ? Number(rm[1]) * 2 : Number(rm[1]);
+        }
+      }
+      let storageGB = Number(p.storageGB) || 0;
+      if (!storageGB && p.storage) {
+        const sm = String(p.storage).match(/(\d+)\s*(TB|GB|T|G)/i);
+        if (sm) {
+          const val = Number(sm[1]);
+          storageGB = /^T/i.test(sm[2]) ? val * 1024 : val;
+        }
+      }
+      const resShort = p.resShort || p.resolution || (/\b3K\b/i.test(specAll) ? "3K" : /WUXGA|FHD\+/i.test(specAll) ? "FHD+" : /WQXGA|QHD/i.test(specAll) ? "QHD+" : "FHD");
+      const processorBrand =
+        p.processorBrand ||
+        (/AMD|RYZEN|R[3579]-/i.test(p.processor) ? "AMD" : /SNAPDRAGON|QUALCOMM/i.test(p.processor) ? "Snapdragon" : "Intel");
+      const storageGen =
+        p.storageGen ||
+        (/4\.0|G4|GEN\s*4/i.test(specAll) ? "PCIe 4.0" : /3\.0|G3|GEN\s*3/i.test(specAll) ? "PCIe 3.0" : "");
+      return {
+        ...p,
+        image: String(p.image || "").replace(/\.png$/i, ".jpg"),
+        processorBrand,
+        ramGB,
+        storageGB,
+        storageGen,
+        resShort,
+        isOLED: p.isOLED != null ? p.isOLED : /OLED/i.test(specAll),
+        isTouch: p.isTouch != null ? p.isTouch : /TOUCH/i.test(specAll),
+        hasOffice: p.hasOffice != null ? p.hasOffice : /OFFICE|MSO|M365/i.test(String(p.office || "")),
+        displayShort: p.displayShort || p.screenSize || "-",
+        keyboard: p.keyboard || (p.backlitKB ? "Backlit KB" : "Standard KB"),
+        mouse: p.mouse || "",
+        bagExtra: p.bagExtra != null ? p.bagExtra : (p.bagPrice || 0),
+        tags: Array.isArray(p.tags) ? p.tags : p.tags ? [p.tags] : [],
+        accessories: Array.isArray(p.accessories)
+          ? p.accessories
+          : p.accessories
+          ? [p.accessories]
+          : []
+      };
+    });
   }
 
   function loadJson(key, fallback) {
@@ -121,16 +151,21 @@
   }
 
   function formatStorageShort(p) {
-    const lbl = p.storageGB === 1024 ? "1TB" : `${p.storageGB}GB`;
+    if (p.deviceType === "Accessories") return p.storage || "";
+    if (!p.storageGB) return p.storage || "512GB SSD";
+    const lbl = p.storageGB >= 1024 ? `${Math.round(p.storageGB / 1024)}TB` : `${p.storageGB}GB`;
     const gen = p.storageGen === "PCIe 4.0" ? "PCIE G4" : p.storageGen === "PCIe 3.0" ? "PCIE G3" : "PCIE";
     return `${lbl} ${gen} SSD`;
   }
 
   function formatDisplayShort(p) {
+    if (p.deviceType === "Accessories") return p.rawSpec || p.ram || "";
     const nits = (p.brightness || "").replace(/\s+nits/i, "nits").replace(/\s+HDR/i, " HDR");
     const type = p.isOLED ? "OLED" : "AG";
     const touch = p.isTouch ? " Touch" : "";
-    const parts = [`${p.screenSize} ${p.resShort} ${type}${touch}`.trim()];
+    const res = p.resShort || p.resolution || "FHD";
+    const scr = p.screenSize && p.screenSize !== "-" ? `${p.screenSize} ` : "";
+    const parts = [`${scr}${res} ${type}${touch}`.trim()];
     if (nits) parts.push(nits);
     return parts.join(" ");
   }
