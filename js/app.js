@@ -20,8 +20,15 @@
     search: "",
     cpu: "all",
     ram: "all",
+    ssd: "all",
     display: "all",
-    perk: "all",
+    color: "all",
+    gpu: [],
+    keyboard: [],
+    mouse: [],
+    panelTags: [],
+    bagTier: [],
+    priceTier: [],
     sort: "segment",
     view: "grid",
     customerMode: localStorage.getItem(STORAGE_KEYS.privacy) === "1",
@@ -432,6 +439,291 @@
     });
   }
 
+  // Dynamic Color Dropdown + Multi-Facet Main Filter Drawer
+  function populateQuickFilterOptions() {
+    const colorSel = document.getElementById("colorFilter");
+    const colors = [...new Set(state.products.map((p) => p.colorName).filter(Boolean))].sort();
+    colorSel.innerHTML =
+      `<option value="all">Color: All (${colors.length})</option>` +
+      colors.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    colorSel.value = state.color;
+
+    const cpuSel = document.getElementById("cpuFilter");
+    const cpus = [...new Set(state.products.map((p) => p.processorBrand).filter(Boolean))].sort();
+    cpuSel.innerHTML =
+      `<option value="all">Processor: All</option>` +
+      cpus.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    cpuSel.value = state.cpu;
+
+    const ramSel = document.getElementById("ramFilter");
+    const rams = [...new Set(state.products.map((p) => p.ramGB).filter(Boolean))].sort((a, b) => a - b);
+    ramSel.innerHTML =
+      `<option value="all">RAM: All</option>` +
+      rams.map((r) => `<option value="${r}">${r}GB RAM</option>`).join("");
+    ramSel.value = state.ram;
+
+    const ssdSel = document.getElementById("ssdFilter");
+    const ssds = [...new Set(state.products.map((p) => p.storageGB).filter(Boolean))].sort((a, b) => a - b);
+    ssdSel.innerHTML =
+      `<option value="all">SSD: All</option>` +
+      ssds
+        .map((s) => `<option value="${s}">${s >= 1024 ? `${s / 1024}TB` : `${s}GB`} SSD</option>`)
+        .join("");
+    ssdSel.value = state.ssd;
+  }
+
+  function countMatches(predicate) {
+    return state.products.filter(predicate).length;
+  }
+
+  function renderFilterDrawer() {
+    const body = document.getElementById("filtersDrawerBody");
+    const cpus = [...new Set(state.products.map((p) => p.processorBrand).filter(Boolean))].sort();
+    const rams = [...new Set(state.products.map((p) => p.ramGB).filter(Boolean))].sort((a, b) => a - b);
+    const ssds = [...new Set(state.products.map((p) => p.storageGB).filter(Boolean))].sort((a, b) => a - b);
+    const gpus = [...new Set(state.products.map((p) => p.gpu).filter(Boolean))].sort();
+    const screens = [...new Set(state.products.map((p) => p.screenSize).filter(Boolean))].sort();
+    const kbs = [...new Set(state.products.map((p) => p.keyboard).filter(Boolean))].sort();
+    const mice = [...new Set(state.products.map((p) => p.mouse).filter(Boolean))].sort();
+    const colors = [...new Set(state.products.map((p) => p.colorName).filter(Boolean))].sort();
+
+    const groups = [
+      {
+        title: "Processor (CPU)",
+        items: cpus.map((v) => ({
+          label: v,
+          selected: state.cpu === v,
+          count: countMatches((p) => p.processorBrand === v),
+          onClick: () => {
+            state.cpu = state.cpu === v ? "all" : v;
+            document.getElementById("cpuFilter").value = state.cpu;
+          }
+        }))
+      },
+      {
+        title: "Memory (RAM)",
+        items: rams.map((v) => ({
+          label: `${v}GB RAM`,
+          selected: state.ram === String(v),
+          count: countMatches((p) => p.ramGB === v),
+          onClick: () => {
+            state.ram = state.ram === String(v) ? "all" : String(v);
+            document.getElementById("ramFilter").value = state.ram;
+          }
+        }))
+      },
+      {
+        title: "Storage (SSD)",
+        items: ssds.map((v) => ({
+          label: v >= 1024 ? `${v / 1024}TB SSD` : `${v}GB SSD`,
+          selected: state.ssd === String(v),
+          count: countMatches((p) => p.storageGB === v),
+          onClick: () => {
+            state.ssd = state.ssd === String(v) ? "all" : String(v);
+            document.getElementById("ssdFilter").value = state.ssd;
+          }
+        }))
+      },
+      {
+        title: "Graphics Card (GPU)",
+        items: gpus.map((v) => ({
+          label: v,
+          selected: state.gpu.includes(v),
+          count: countMatches((p) => p.gpu === v),
+          onClick: () => toggleArrayFilter(state.gpu, v)
+        }))
+      },
+      {
+        title: "Screen Size",
+        items: screens.map((v) => ({
+          label: v,
+          selected: state.display === v.replace('"', ""),
+          count: countMatches((p) => p.screenSize === v),
+          onClick: () => {
+            const raw = v.replace('"', "");
+            const clean = raw.endsWith(".0") ? raw.slice(0, -2) : raw;
+            state.display = state.display === clean ? "all" : clean;
+            document.getElementById("displayFilter").value =
+              ["all", "14", "15.6", "16", "oled", "touch"].includes(state.display) ? state.display : "all";
+          }
+        }))
+      },
+      {
+        title: "Display Panel & Refresh",
+        items: [
+          { key: "oled", label: "OLED Display", count: countMatches((p) => p.isOLED) },
+          { key: "touch", label: "Touchscreen", count: countMatches((p) => p.isTouch) },
+          { key: "antiglare", label: "Anti-Glare", count: countMatches((p) => !p.isOLED) },
+          { key: "wuxga", label: "WUXGA (16:10)", count: countMatches((p) => p.resShort === "WUXGA") }
+        ]
+          .filter((x) => x.count > 0)
+          .map((x) => ({
+            ...x,
+            selected: state.panelTags.includes(x.key),
+            onClick: () => toggleArrayFilter(state.panelTags, x.key)
+          }))
+      },
+      {
+        title: "Keyboard & Input",
+        items: kbs.map((v) => ({
+          label: v,
+          selected: state.keyboard.includes(v),
+          count: countMatches((p) => p.keyboard === v),
+          onClick: () => toggleArrayFilter(state.keyboard, v)
+        }))
+      },
+      {
+        title: "Mouse & Pointer",
+        items: mice.map((v) => ({
+          label: v,
+          selected: state.mouse.includes(v),
+          count: countMatches((p) => p.mouse === v),
+          onClick: () => toggleArrayFilter(state.mouse, v)
+        }))
+      },
+      {
+        title: "Color",
+        items: colors.map((v) => {
+          const sample = state.products.find((p) => p.colorName === v);
+          return {
+            label: v,
+            hex: sample ? sample.colorHex : "",
+            selected: state.color === v,
+            count: countMatches((p) => p.colorName === v),
+            onClick: () => {
+              state.color = state.color === v ? "all" : v;
+              document.getElementById("colorFilter").value = state.color;
+            }
+          };
+        })
+      },
+      {
+        title: "Features, Software & Box Perks",
+        items: [
+          { key: "office", label: "Office 2024 + M365", count: countMatches((p) => p.hasOffice) },
+          { key: "fingerprint", label: "Fingerprint Sensor", count: countMatches((p) => p.fingerprint) },
+          { key: "evo", label: "Intel Evo Certified", count: countMatches((p) => p.evo) },
+          { key: "accessories", label: "Stylus / Sleeve Included", count: countMatches((p) => p.accessories.length > 0) }
+        ]
+          .filter((x) => x.count > 0)
+          .map((x) => ({
+            ...x,
+            selected: state.panelTags.includes(x.key),
+            onClick: () => toggleArrayFilter(state.panelTags, x.key)
+          }))
+      },
+      {
+        title: "Bag Tier & Price / Margin",
+        items: [
+          { key: "750", label: "Vivobook Bag (₹750)", count: countMatches((p) => p.bagExtra === 750) },
+          { key: "1100", label: "V16 / TUF / Premium Bag (₹1,100)", count: countMatches((p) => p.bagExtra === 1100) },
+          { key: "1300", label: "ROG Bag (₹1,300)", count: countMatches((p) => p.bagExtra === 1300) },
+          { key: "super-margin", label: "Super Margin (20%+)", count: countMatches((p) => p.totalMarginPct >= 20) },
+          { key: "mega-activation", label: "Activation ₹15K+", count: countMatches((p) => p.activationOffer >= 15000) }
+        ]
+          .filter((x) => x.count > 0)
+          .map((x) => ({
+            ...x,
+            selected: state.bagTier.includes(x.key),
+            onClick: () => toggleArrayFilter(state.bagTier, x.key)
+          }))
+      },
+      {
+        title: "Net NLC Budget Range",
+        items: [
+          { key: "under-60k", label: "Under ₹60,000", count: countMatches((p) => p.netNlc < 60000) },
+          { key: "60k-100k", label: "₹60,000 – ₹1,00,000", count: countMatches((p) => p.netNlc >= 60000 && p.netNlc <= 100000) },
+          { key: "above-100k", label: "Above ₹1,00,000", count: countMatches((p) => p.netNlc > 100000) }
+        ]
+          .filter((x) => x.count > 0)
+          .map((x) => ({
+            ...x,
+            selected: state.priceTier.includes(x.key),
+            onClick: () => toggleArrayFilter(state.priceTier, x.key)
+          }))
+      }
+    ].filter((g) => g.items.length > 0);
+
+    body.innerHTML = groups
+      .map(
+        (g, gi) => `
+        <div class="filter-group">
+          <div class="filter-group__title">${escapeHtml(g.title)}</div>
+          <div class="filter-chips-wrap">
+            ${g.items
+              .map(
+                (it, ii) => `
+              <button type="button" class="f-chip ${it.selected ? "is-selected" : ""}" data-fg="${gi}" data-fi="${ii}">
+                ${it.hex ? `<span class="color-dot" style="background:${escapeHtml(it.hex)}"></span>` : ""}
+                <span>${escapeHtml(it.label)}</span>
+                <span class="f-chip__count">${it.count}</span>
+              </button>`
+              )
+              .join("")}
+          </div>
+        </div>`
+      )
+      .join("");
+
+    body.querySelectorAll(".f-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const g = groups[Number(btn.dataset.fg)];
+        const it = g && g.items[Number(btn.dataset.fi)];
+        if (it && it.onClick) {
+          it.onClick();
+          renderFilterDrawer();
+          renderCatalog();
+        }
+      });
+    });
+
+    const filteredCount = getFilteredProducts().length;
+    document.getElementById("drawerApplyFiltersBtn").textContent = `Show ${filteredCount} Model${filteredCount === 1 ? "" : "s"}`;
+  }
+
+  function toggleArrayFilter(arr, val) {
+    const idx = arr.indexOf(val);
+    if (idx >= 0) arr.splice(idx, 1);
+    else arr.push(val);
+  }
+
+  function renderActiveTagsBar() {
+    const bar = document.getElementById("activeTagsBar");
+    const chips = [];
+    if (state.cpu !== "all") chips.push({ label: state.cpu, clear: () => { state.cpu = "all"; document.getElementById("cpuFilter").value = "all"; } });
+    if (state.ram !== "all") chips.push({ label: `${state.ram}GB RAM`, clear: () => { state.ram = "all"; document.getElementById("ramFilter").value = "all"; } });
+    if (state.ssd !== "all") chips.push({ label: `${Number(state.ssd) >= 1024 ? "1TB" : state.ssd + "GB"} SSD`, clear: () => { state.ssd = "all"; document.getElementById("ssdFilter").value = "all"; } });
+    if (state.display !== "all") chips.push({ label: `Screen: ${state.display}`, clear: () => { state.display = "all"; document.getElementById("displayFilter").value = "all"; } });
+    if (state.color !== "all") chips.push({ label: state.color, clear: () => { state.color = "all"; document.getElementById("colorFilter").value = "all"; } });
+    state.gpu.forEach((v) => chips.push({ label: v, clear: () => toggleArrayFilter(state.gpu, v) }));
+    state.keyboard.forEach((v) => chips.push({ label: v, clear: () => toggleArrayFilter(state.keyboard, v) }));
+    state.mouse.forEach((v) => chips.push({ label: v, clear: () => toggleArrayFilter(state.mouse, v) }));
+    state.panelTags.forEach((v) => chips.push({ label: v.toUpperCase(), clear: () => toggleArrayFilter(state.panelTags, v) }));
+    state.bagTier.forEach((v) => chips.push({ label: `Tag: ${v}`, clear: () => toggleArrayFilter(state.bagTier, v) }));
+    state.priceTier.forEach((v) => chips.push({ label: `Price: ${v}`, clear: () => toggleArrayFilter(state.priceTier, v) }));
+
+    const countBadge = document.getElementById("activeFilterCount");
+    countBadge.textContent = chips.length;
+    countBadge.hidden = chips.length === 0;
+
+    if (!chips.length) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML = chips
+      .map((c, idx) => `<span class="active-tag-chip">${escapeHtml(c.label)}<button type="button" data-clear-chip="${idx}" aria-label="Remove filter">&times;</button></span>`)
+      .join("");
+    bar.querySelectorAll("[data-clear-chip]").forEach((b) => {
+      b.addEventListener("click", () => {
+        chips[Number(b.dataset.clearChip)].clear();
+        renderCatalog();
+        if (!document.getElementById("filtersDrawer").hidden) renderFilterDrawer();
+      });
+    });
+  }
+
   // Filtering & Sorting
   function getFilteredProducts() {
     const q = state.search.trim().toLowerCase();
@@ -439,22 +731,58 @@
       if (state.activeSegment !== "All" && p.segment !== state.activeSegment) return false;
       if (state.cpu !== "all" && p.processorBrand !== state.cpu) return false;
       if (state.ram !== "all" && String(p.ramGB) !== state.ram) return false;
+      if (state.ssd !== "all" && String(p.storageGB) !== state.ssd) return false;
+      if (state.color !== "all" && p.colorName !== state.color) return false;
+
       if (state.display === "oled" && !p.isOLED) return false;
       if (state.display === "touch" && !p.isTouch) return false;
       if (state.display === "14" && !p.screenSize.startsWith("14")) return false;
       if (state.display === "15.6" && !p.screenSize.startsWith("15.6")) return false;
       if (state.display === "16" && !p.screenSize.startsWith("16")) return false;
 
-      if (state.perk === "super-margin" && p.totalMarginPct < 20) return false;
-      if (state.perk === "mega-activation" && p.activationOffer < 15000) return false;
-      if (state.perk === "office" && !p.hasOffice) return false;
-      if (state.perk === "fingerprint" && !p.fingerprint) return false;
-      if (state.perk === "backlit" && !p.backlitKB) return false;
-      if (state.perk === "evo" && !p.evo) return false;
-      if (state.perk === "accessories" && !p.accessories.length) return false;
+      if (state.gpu.length && !state.gpu.includes(p.gpu)) return false;
+      if (state.keyboard.length && !state.keyboard.includes(p.keyboard)) return false;
+      if (state.mouse.length && !state.mouse.includes(p.mouse)) return false;
+
+      if (state.panelTags.length) {
+        const ok = state.panelTags.every((t) => {
+          if (t === "oled") return p.isOLED;
+          if (t === "touch") return p.isTouch;
+          if (t === "antiglare") return !p.isOLED;
+          if (t === "wuxga") return p.resShort === "WUXGA";
+          if (t === "office") return p.hasOffice;
+          if (t === "fingerprint") return p.fingerprint;
+          if (t === "evo") return p.evo;
+          if (t === "accessories") return p.accessories.length > 0;
+          return true;
+        });
+        if (!ok) return false;
+      }
+
+      if (state.bagTier.length) {
+        const ok = state.bagTier.every((t) => {
+          if (t === "750") return p.bagExtra === 750;
+          if (t === "1100") return p.bagExtra === 1100;
+          if (t === "1300") return p.bagExtra === 1300;
+          if (t === "super-margin") return p.totalMarginPct >= 20;
+          if (t === "mega-activation") return p.activationOffer >= 15000;
+          return true;
+        });
+        if (!ok) return false;
+      }
+
+      if (state.priceTier.length) {
+        const matchesAnyTier = state.priceTier.some((t) => {
+          if (t === "under-60k") return p.netNlc < 60000;
+          if (t === "60k-100k") return p.netNlc >= 60000 && p.netNlc <= 100000;
+          if (t === "above-100k") return p.netNlc > 100000;
+          return true;
+        });
+        if (!matchesAnyTier) return false;
+      }
 
       if (q) {
-        const hay = `${p.segment} ${p.model} ${p.partNumber} ${p.processor} ${p.ram} ${p.storage} ${p.displayShort} ${p.colorName} ${p.office} ${p.tags.join(" ")}`.toLowerCase();
+        const hay = `${p.segment} ${p.model} ${p.partNumber} ${p.processor} ${p.ram} ${p.storage} ${p.gpu} ${p.keyboard} ${p.mouse} ${p.displayShort} ${p.colorName} ${p.office} ${p.tags.join(" ")}`.toLowerCase();
         return q.split(/\s+/).every((term) => hay.includes(term));
       }
       return true;
@@ -477,8 +805,15 @@
       state.search.trim() !== "" ||
       state.cpu !== "all" ||
       state.ram !== "all" ||
+      state.ssd !== "all" ||
       state.display !== "all" ||
-      state.perk !== "all" ||
+      state.color !== "all" ||
+      state.gpu.length > 0 ||
+      state.keyboard.length > 0 ||
+      state.mouse.length > 0 ||
+      state.panelTags.length > 0 ||
+      state.bagTier.length > 0 ||
+      state.priceTier.length > 0 ||
       state.sort !== "segment"
     );
   }
@@ -488,8 +823,15 @@
     state.search = "";
     state.cpu = "all";
     state.ram = "all";
+    state.ssd = "all";
     state.display = "all";
-    state.perk = "all";
+    state.color = "all";
+    state.gpu = [];
+    state.keyboard = [];
+    state.mouse = [];
+    state.panelTags = [];
+    state.bagTier = [];
+    state.priceTier = [];
     state.sort = "segment";
 
     document.getElementById("searchInput").value = "";
@@ -498,12 +840,14 @@
     document.getElementById("mobileSearchClearBtn").hidden = true;
     document.getElementById("cpuFilter").value = "all";
     document.getElementById("ramFilter").value = "all";
+    document.getElementById("ssdFilter").value = "all";
     document.getElementById("displayFilter").value = "all";
-    document.getElementById("perkFilter").value = "all";
+    document.getElementById("colorFilter").value = "all";
     document.getElementById("sortSelect").value = "segment";
 
     renderSegmentTabs();
     renderCatalog();
+    if (!document.getElementById("filtersDrawer").hidden) renderFilterDrawer();
   }
 
   // Render Catalog (Grid or Table)
@@ -511,6 +855,7 @@
     const list = getFilteredProducts();
     document.getElementById("resultsCount").innerHTML = `Showing <strong>${list.length}</strong> of ${state.products.length} models`;
     document.getElementById("resetFiltersBtn").hidden = !hasActiveFilters();
+    renderActiveTagsBar();
 
     const grid = document.getElementById("productGrid");
     const tableWrap = document.getElementById("tableWrap");
@@ -1145,6 +1490,7 @@
       btn.classList.add("is-live");
       status.textContent = "Live Synced";
       updateKPIs();
+      populateQuickFilterOptions();
       renderBrandsStrip();
       renderSegmentTabs();
       renderCatalog();
@@ -1198,9 +1544,17 @@
 
     document.getElementById("cpuFilter").addEventListener("change", (e) => { state.cpu = e.target.value; renderCatalog(); });
     document.getElementById("ramFilter").addEventListener("change", (e) => { state.ram = e.target.value; renderCatalog(); });
+    document.getElementById("ssdFilter").addEventListener("change", (e) => { state.ssd = e.target.value; renderCatalog(); });
     document.getElementById("displayFilter").addEventListener("change", (e) => { state.display = e.target.value; renderCatalog(); });
-    document.getElementById("perkFilter").addEventListener("change", (e) => { state.perk = e.target.value; renderCatalog(); });
+    document.getElementById("colorFilter").addEventListener("change", (e) => { state.color = e.target.value; renderCatalog(); });
     document.getElementById("sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; renderCatalog(); });
+
+    document.getElementById("openFiltersBtn").addEventListener("click", () => {
+      renderFilterDrawer();
+      openModal("filtersDrawer");
+    });
+    document.getElementById("drawerResetFiltersBtn").addEventListener("click", resetFilters);
+    document.getElementById("drawerApplyFiltersBtn").addEventListener("click", () => closeModal("filtersDrawer"));
 
     document.getElementById("resetFiltersBtn").addEventListener("click", resetFilters);
     document.getElementById("emptyResetBtn").addEventListener("click", resetFilters);
@@ -1234,9 +1588,8 @@
         resetFilters();
         const q = card.dataset.quick;
         if (q === "mega-act") {
-          state.perk = "mega-activation";
+          state.bagTier = ["mega-activation"];
           state.sort = "activation-desc";
-          document.getElementById("perkFilter").value = "mega-activation";
           document.getElementById("sortSelect").value = "activation-desc";
         } else if (q === "best-margin") {
           state.sort = "margin-desc";
@@ -1274,7 +1627,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        ["detailModal", "compareModal", "bagDrawer", "brandModal"].forEach((id) => {
+        ["detailModal", "compareModal", "bagDrawer", "brandModal", "filtersDrawer"].forEach((id) => {
           if (!document.getElementById(id).hidden) closeModal(id);
         });
       }
@@ -1314,6 +1667,7 @@
   // Boot
   initBranding();
   updateKPIs();
+  populateQuickFilterOptions();
   renderSegmentTabs();
   renderCatalog();
   bindEvents();
