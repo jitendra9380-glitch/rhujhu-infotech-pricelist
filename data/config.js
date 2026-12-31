@@ -33,6 +33,8 @@ window.PORTAL_CONFIG = {
   locationLabel: "South Gujarat Authorized ASUS Distributor • GST Billing",
   officeAddress: "2, Kalidas Nagar Society, Near Trikam Nagar, L.H. Road, Varachha Road, Surat, Gujarat - 395006",
   googleBusinessProfileUrl: "https://maps.app.goo.gl/8eZLY5auLdYzMZPJA",
+  nanpuraAddress: "Ground Floor, 1180-81, Shirin House, Kalapesi Street, Nanpura, Surat, Gujarat - 395001",
+  nanpuraMapsUrl: "https://maps.app.goo.gl/LFcahz7fzYg13kAb7",
 
   contacts: [
     {
