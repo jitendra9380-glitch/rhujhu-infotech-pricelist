@@ -2963,79 +2963,64 @@ html, body {
 }
 
 /* ==========================================================================
-   BLINKIT MOBILE APP THEME (< 768px) — Full Component & Button Audit
+   CORPORATE B2B IT DISTRIBUTOR MOBILE THEME (< 768px) — Slate Navy & Steel
    ========================================================================== */
 @media (max-width: 767px) {
-  /* 1. Blinkit Clean Canvas */
+  /* 1. Clean Corporate Distribution Canvas */
   body {
-    background: #F4F6FB !important;
+    background: #F1F5F9 !important;
     background-attachment: scroll !important;
   }
   [data-theme="dark"] body {
-    background: #0B111E !important;
+    background: #0B1120 !important;
   }
 
-  /* 2. Blinkit Signature Yellow-Gold Header + Sticky White Search Bar */
+  /* 2. Corporate Slate Navy Header + Clean Search Bar */
   .site-header {
-    background: linear-gradient(180deg, #F8CB46 0%, #FDE073 100%) !important;
+    background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
-  }
-  [data-theme="dark"] .site-header {
-    background: linear-gradient(180deg, #272211 0%, #1C1A12 100%) !important;
-    border-bottom: 1px solid rgba(248, 203, 70, 0.22) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18) !important;
   }
   .site-header .brand__name {
-    color: #1C1C1C !important;
+    color: #FFFFFF !important;
   }
   .site-header .brand__tagline {
-    color: #4A3B00 !important;
-  }
-  [data-theme="dark"] .site-header .brand__name {
-    color: #FEF3C7 !important;
-  }
-  [data-theme="dark"] .site-header .brand__tagline {
-    color: #FDE68A !important;
+    color: #CBD5E1 !important;
   }
   .header-actions .icon-btn,
   .header-actions .header-info-btn {
-    background: rgba(255, 255, 255, 0.88) !important;
-    border: 1px solid rgba(28, 28, 28, 0.10) !important;
-    color: #1C1C1C !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-  }
-  [data-theme="dark"] .header-actions .icon-btn,
-  [data-theme="dark"] .header-actions .header-info-btn {
-    background: rgba(30, 41, 59, 0.90) !important;
-    border-color: rgba(248, 203, 70, 0.25) !important;
-    color: #F8FAFC !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    box-shadow: none;
   }
   .header-actions .bag-btn {
-    background: #0C831F !important;
+    background: #D93829 !important;
     color: #FFFFFF !important;
-    border: none !important;
-    box-shadow: 0 3px 10px rgba(12, 131, 31, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 3px 10px rgba(217, 56, 41, 0.30);
   }
   .header-actions .bag-btn__count {
     background: #FFFFFF !important;
-    color: #0C831F !important;
+    color: #D93829 !important;
   }
 
   .mobile-top-search {
-    background: linear-gradient(180deg, #FDE073 0%, #F4F6FB 100%) !important;
-    border-bottom: none !important;
-    padding: 4px 0 10px !important;
+    background: #E2E8F0 !important;
+    border-bottom: 1px solid #CBD5E1 !important;
+    padding: 6px 0 8px !important;
   }
   [data-theme="dark"] .mobile-top-search {
-    background: linear-gradient(180deg, #1C1A12 0%, #0B111E 100%) !important;
+    background: #0F172A !important;
+    border-bottom: 1px solid #1E293B !important;
   }
   .mobile-search-wrap {
     background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 12px !important;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
   }
   [data-theme="dark"] .mobile-search-wrap {
     background: #161E2E !important;
@@ -4064,6 +4049,37 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
 }
 [data-theme="dark"] .card-segment {
   color: #94a3b8 !important;
+}
+/* Dealer Direct PO Punch Form inside Order Drawer */
+.po-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.po-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  outline: none;
+}
+.po-input:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.18);
+}
+.po-input--full {
+  grid-column: 1 / -1;
+}
+.bag-footer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 @media print {
   .scheme-bar, .site-header .header-search, .header-actions, .brands-section,
