@@ -1274,6 +1274,11 @@
             </a>
           </div>
           ${
+            p.deviceType !== "Accessories"
+              ? buildMarketingPosterHtml(p)
+              : ""
+          }
+          ${
             warrantyRow
               ? `<div class="warranty-detail-card">
                   <div class="warranty-detail-card__head">
@@ -1301,6 +1306,10 @@
         </div>
       </div>
     `;
+
+    document.getElementById("detailDownloadPosterBtn")?.addEventListener("click", () => {
+      downloadMarketingPosterPng(p);
+    });
 
     document.getElementById("detailWarrantyTcBtn")?.addEventListener("click", () => {
       closeModal("detailModal");
@@ -1691,6 +1700,241 @@
     if (seg.includes("vivobook")) return WARRANTY_EXTEND_TABLE[3];
     if (seg.includes("chrome")) return WARRANTY_EXTEND_TABLE[12];
     return WARRANTY_EXTEND_TABLE[3];
+  }
+
+  function getProductPosterImage(p) {
+    if (p.image) return p.image;
+    const seg = String(p.segment || "").toLowerCase();
+    const model = String(p.model || "").toLowerCase();
+    const color = String(p.colorName || "").toLowerCase();
+    const cat = String(p.category || "").toLowerCase();
+    if (cat.includes("aio") || seg.includes("aio")) return "";
+    if (p.deviceType === "Desktop") return "";
+    if (seg.includes("tuf") || model.startsWith("fa") || model.startsWith("fx")) return "";
+    if (seg.includes("v16") || model.startsWith("v3607")) return "";
+    if (seg.includes("rog") || seg.includes("strix") || seg.includes("zephyrus")) return "";
+    if (seg.includes("zenbook")) return "images/zenbook-14-foggy-silver.jpg";
+    if (seg.includes("flip")) return "images/vivobook-flip-stylus.jpg";
+    if (seg.includes("vivobook s")) {
+      return color.includes("black") || color.includes("gray") || color.includes("grey")
+        ? "images/vivobook-s-matte-gray.jpg"
+        : "images/vivobook-s-cool-silver.jpg";
+    }
+    if (model.startsWith("e1404") || model.startsWith("e1504") || seg.includes("go")) {
+      if (color.includes("green")) return "images/vivobook-go-grey-green.jpg";
+      if (color.includes("black")) return "images/vivobook-go-mixed-black.jpg";
+      return "images/vivobook-go-cool-silver.jpg";
+    }
+    if (p.screenSize && p.screenSize.startsWith("16")) {
+      return color.includes("blue") ? "images/vivobook-16-quiet-blue.jpg" : "images/vivobook-16-cool-silver.jpg";
+    }
+    if (color.includes("terra")) return "images/vivobook-15-terracotta.jpg";
+    if (color.includes("blue")) return "images/vivobook-15-quiet-blue.jpg";
+    return "images/vivobook-15-cool-silver.jpg";
+  }
+
+  function getPosterThemeClass(p) {
+    const seg = String(p.segment || "").toLowerCase();
+    const model = String(p.model || "").toLowerCase();
+    if (seg.includes("tuf") || model.startsWith("fa") || model.startsWith("fx")) return "ugc-poster--tuf";
+    if (seg.includes("v16") || model.startsWith("v3607") || seg.includes("rog")) return "ugc-poster--gaming";
+    return "ugc-poster--consumer";
+  }
+
+  function buildMarketingPosterHtml(p) {
+    const themeCls = getPosterThemeClass(p);
+    const imgSrc = getProductPosterImage(p);
+    const isGaming = themeCls !== "ugc-poster--consumer";
+    const tagline =
+      themeCls === "ugc-poster--tuf"
+        ? "TOUGH. RELIABLE. GAME READY."
+        : themeCls === "ugc-poster--gaming"
+        ? "GAME | CREATE | WORK | NO LIMITS"
+        : "Smart Choice for Everyday Computing!";
+    const kbLabel = p.backlitKB ? (isGaming ? "1-Zone RGB Backlit" : "Backlit Chiclet KB") : "Full-Size Chiclet KB";
+    const officeLabel = p.office && p.office !== "-" ? p.office : "Windows 11 Home";
+    return `
+      <div class="ugc-poster-section">
+        <div class="ugc-poster-toolbar">
+          <span class="ugc-poster-toolbar__title">✨ UGC Marketing Spec Poster (${escapeHtml(p.model)})</span>
+          <button type="button" class="btn btn-sm btn-primary" id="detailDownloadPosterBtn">⬇ Download Poster PNG</button>
+        </div>
+        <div class="ugc-poster ${themeCls}" id="ugcPosterCard">
+          <div class="ugc-poster__top">
+            <div class="ugc-poster__brand">
+              <strong>ASUS</strong>
+              <span>IN SEARCH OF INCREDIBLE</span>
+            </div>
+            <div class="ugc-poster__rhuju">RHUJU INFOTECH • SOUTH GUJARAT</div>
+          </div>
+
+          <div class="ugc-poster__hero">
+            <div class="ugc-poster__title-col">
+              <span class="ugc-poster__eyebrow">${isGaming ? "2026 - NEW LAUNCHED" : "AUTHORIZED B2B CATALOG"}</span>
+              <div class="ugc-poster__series">ASUS ${escapeHtml(p.segment)}</div>
+              <div class="ugc-poster__model-pill">${escapeHtml(p.model)}</div>
+              <div class="ugc-poster__sub">PN: ${escapeHtml(p.partNumber)} • ${escapeHtml(p.colorName.toUpperCase())}</div>
+              <div class="ugc-poster__tagline">${escapeHtml(tagline)}</div>
+            </div>
+            <div class="ugc-poster__img-box">
+              ${
+                imgSrc
+                  ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.model)}" onerror="this.style.display='none'" />`
+                  : `<div class="ugc-poster__svg-fallback">${p.deviceType === "Desktop" ? `<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>` : `<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>`}</div>`
+              }
+              <span class="ugc-poster__mil">US MIL-STD 810H</span>
+            </div>
+          </div>
+
+          <div class="ugc-poster__specs-grid">
+            <div class="ugc-spec-tile">
+              <span class="ugc-spec-tile__k">PROCESSOR</span>
+              <strong class="ugc-spec-tile__v">${escapeHtml(p.processor)}</strong>
+            </div>
+            <div class="ugc-spec-tile">
+              <span class="ugc-spec-tile__k">GRAPHICS</span>
+              <strong class="ugc-spec-tile__v">${escapeHtml(p.gpu && p.gpu !== "-" ? p.gpu : "Integrated Graphics")}</strong>
+            </div>
+            <div class="ugc-spec-tile">
+              <span class="ugc-spec-tile__k">MEMORY (RAM)</span>
+              <strong class="ugc-spec-tile__v">${escapeHtml(p.ram)}</strong>
+            </div>
+            <div class="ugc-spec-tile">
+              <span class="ugc-spec-tile__k">STORAGE</span>
+              <strong class="ugc-spec-tile__v">${escapeHtml(p.storage)}</strong>
+            </div>
+          </div>
+
+          <div class="ugc-poster__highlights">
+            <div class="ugc-hi-box">
+              <span>DISPLAY</span>
+              <strong>${escapeHtml(p.screenSize)} ${escapeHtml(p.resolution)}</strong>
+            </div>
+            <div class="ugc-hi-box">
+              <span>KEYBOARD</span>
+              <strong>${escapeHtml(kbLabel)}</strong>
+            </div>
+            <div class="ugc-hi-box">
+              <span>OS &amp; OFFICE</span>
+              <strong>${escapeHtml(officeLabel)}</strong>
+            </div>
+            <div class="ugc-hi-box">
+              <span>WARRANTY OFFER</span>
+              <strong>Extend Up to 3 Yrs*</strong>
+            </div>
+          </div>
+
+          <div class="ugc-poster__footer">
+            <span>${escapeHtml(p.os || "Windows 11 Home")}</span>
+            <span>RHUJU Infotech • +91 90161 73099</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function downloadMarketingPosterPng(p) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 1120;
+    const ctx = canvas.getContext("2d");
+    const themeCls = getPosterThemeClass(p);
+    const isTuf = themeCls === "ugc-poster--tuf";
+    const isGaming = themeCls === "ugc-poster--gaming";
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, 900, 1120);
+    if (isTuf) {
+      bg.addColorStop(0, "#f8fafc");
+      bg.addColorStop(1, "#e2e8f0");
+    } else if (isGaming) {
+      bg.addColorStop(0, "#eff6ff");
+      bg.addColorStop(1, "#dbeafe");
+    } else {
+      bg.addColorStop(0, "#0f172a");
+      bg.addColorStop(0.55, "#1d4ed8");
+      bg.addColorStop(1, "#0284c7");
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 900, 1120);
+
+    const accent = isTuf ? "#ea580c" : isGaming ? "#0284c7" : "#facc15";
+    const inkMain = isTuf || isGaming ? "#0f172a" : "#ffffff";
+    const inkSub = isTuf || isGaming ? "#334155" : "#e0f2fe";
+
+    // Header
+    ctx.fillStyle = inkMain;
+    ctx.font = "800 32px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("ASUS", 44, 62);
+    ctx.fillStyle = accent;
+    ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("RHUJU INFOTECH • SOUTH GUJARAT", 530, 58);
+
+    // Title
+    ctx.fillStyle = accent;
+    ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(`ASUS ${p.segment}`, 44, 120);
+    ctx.fillStyle = inkMain;
+    ctx.font = "800 40px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(p.model, 44, 168);
+    ctx.fillStyle = inkSub;
+    ctx.font = "600 18px 'JetBrains Mono', monospace";
+    ctx.fillText(`PN: ${p.partNumber}  |  ${String(p.colorName || "").toUpperCase()}`, 44, 202);
+
+    // Spec Cards
+    const specs = [
+      ["PROCESSOR", p.processor],
+      ["GRAPHICS", p.gpu && p.gpu !== "-" ? p.gpu : "Integrated Graphics"],
+      ["MEMORY", p.ram],
+      ["STORAGE", p.storage],
+      ["DISPLAY", `${p.screenSize} ${p.resolution}`],
+      ["OS & OFFICE", `${p.os || "Win 11"} • ${p.office || "-"}`]
+    ];
+    specs.forEach((row, idx) => {
+      const col = idx % 2;
+      const r = Math.floor(idx / 2);
+      const x = 44 + col * 416;
+      const y = 620 + r * 124;
+      ctx.fillStyle = isTuf || isGaming ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.14)";
+      ctx.fillRect(x, y, 396, 106);
+      ctx.fillStyle = accent;
+      ctx.font = "800 14px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(row[0], x + 18, y + 32);
+      ctx.fillStyle = inkMain;
+      ctx.font = "700 19px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(String(row[1]).slice(0, 34), x + 18, y + 70);
+    });
+
+    // Footer bar
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 1035, 900, 85);
+    ctx.fillStyle = "#facc15";
+    ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("RHUJU INFOTECH • +91 90161 73099 • Extended Warranty Up to 3 Yrs*", 44, 1085);
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(190, 230, 520, 355);
+      const ratio = Math.min(480 / img.width, 320 / img.height);
+      const w = img.width * ratio;
+      const h = img.height * ratio;
+      ctx.drawImage(img, 450 - w / 2, 407 - h / 2, w, h);
+      const a = document.createElement("a");
+      a.download = `${p.model}-RHUJU-Poster.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast(`Poster downloaded: ${p.model}`);
+    };
+    img.onerror = () => {
+      const a = document.createElement("a");
+      a.download = `${p.model}-RHUJU-Poster.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast(`Poster downloaded: ${p.model}`);
+    };
+    img.src = getProductPosterImage(p);
   }
 
   function openLegalModal(type) {
