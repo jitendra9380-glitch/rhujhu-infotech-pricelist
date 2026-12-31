@@ -1109,7 +1109,39 @@ body.customer-mode .customer-only-flex { display: flex !important; }
   transition: all 0.18s ease;
 }
 .compare-check:hover { border-color: var(--accent); color: var(--accent); }
-.compare-check.is-selected {
+.card-top-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.color-chip-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+}
+.compare-check-inline {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  transition: all 0.16s ease;
+}
+.compare-check-inline:hover { border-color: var(--accent); color: var(--accent); }
+.compare-check-inline.is-selected {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
@@ -1573,7 +1605,7 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
   animation: modalIn 0.2s ease;
 }
 .modal-dialog--sm { max-width: 480px; padding: 26px; }
-.modal-dialog--lg { max-width: 920px; }
+.modal-dialog--lg { max-width: 680px; }
 .modal-dialog--xl { max-width: 1080px; }
 @keyframes modalIn {
   from { opacity: 0; transform: translateY(12px) scale(0.98); }
@@ -1611,7 +1643,7 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
   grid-template-columns: 1fr;
 }
 @media (min-width: 780px) {
-  .detail-grid { grid-template-columns: 1.05fr 1fr; }
+  .detail-grid:not(.detail-grid--single) { grid-template-columns: 1.05fr 1fr; }
 }
 .detail-media {
   background: var(--bg-stage);
@@ -1783,8 +1815,8 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
 
 .bag-item {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 11px;
+  grid-template-columns: 1fr;
+  gap: 8px;
   padding: 11px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
