@@ -1327,6 +1327,50 @@ body.customer-mode .customer-only-flex { display: flex !important; }
   border-radius: 8px;
   padding: 10px 12px;
 }
+.card-actions-split {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.card-quick-contact {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap: 6px;
+  margin-top: 6px;
+}
+.qc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.qc-btn--call {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+}
+.qc-btn--call:hover { border-color: var(--accent); color: var(--accent); }
+.qc-btn--wa {
+  background: #22c55e;
+  border: 1px solid #16a34a;
+  color: #ffffff;
+}
+.qc-btn--wa:hover { background: #16a34a; }
+.qc-btn--icon {
+  width: 34px;
+  padding: 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+}
+.qc-btn--icon:hover { border-color: var(--accent); color: var(--accent); }
 .card-actions-3 {
   display: grid;
   grid-template-columns: 1fr auto auto auto;
