@@ -99,6 +99,15 @@
     return "Vivobook Bag (₹750)";
   }
 
+  function renderBagIconPill(p, compact) {
+    const bag = Number(p.bagExtra) || 0;
+    if (bag > 0) {
+      const tip = getBagLabel(p);
+      return `<span class="bag-pill bag-pill--with" title="With ${escapeHtml(tip)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>${compact ? "" : `<span>+₹${bag}</span>`}</span>`;
+    }
+    return `<span class="bag-pill bag-pill--without" title="Without Bag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="2" y1="3" x2="22" y2="21"/></svg>${compact ? "" : `<span>No Bag</span>`}</span>`;
+  }
+
   function getBillingWithBag(p) {
     return (Number(p.billingPrice) || 0) + (Number(p.bagExtra) || 0);
   }
@@ -932,7 +941,7 @@
                 <div class="dealer-price-lines dealer-only">
                   <div class="dp-line">
                     <span class="dp-line__lbl">BILLING PRICE :</span>
-                    <span class="dp-line__val">${fmtPlain(billingWithBag)}/- w/ Bag</span>
+                    <span class="dp-line__val">${fmtPlain(billingWithBag)}/- ${renderBagIconPill(p, true)}</span>
                   </div>
                   <div class="dp-line dp-line--act">
                     <span>ACTIVATION OFFER</span>
@@ -940,7 +949,7 @@
                   </div>
                   <div class="dp-line dp-line--nlc">
                     <span class="dp-line__lbl">NET NLC :</span>
-                    <span class="dp-line__val">${fmtPlain(p.netNlc)}/- w/ Bag</span>
+                    <span class="dp-line__val">${fmtPlain(p.netNlc)}/- ${renderBagIconPill(p, false)}</span>
                   </div>
                   <div class="dp-margin-tag">
                     <span>SRP: <span class="mono" style="text-decoration:line-through;color:var(--ink-3)">${fmtPlain(p.srp)}/-</span></span>
@@ -1002,7 +1011,7 @@
             <td class="col-num"><span class="num-srp">${fmtPlain(p.srp)}/-</span></td>
             <td class="col-num dealer-only"><span class="mono" style="font-weight:700">${fmtPlain(billingWithBag)}/-</span></td>
             <td class="col-num dealer-only"><span class="num-act">${fmtPlain(p.activationOffer)}/-</span></td>
-            <td class="col-num dealer-only"><span class="num-nlc">${fmtPlain(p.netNlc)}/-</span></td>
+            <td class="col-num dealer-only"><span class="num-nlc">${fmtPlain(p.netNlc)}/-</span> ${renderBagIconPill(p, true)}</td>
             <td class="col-num dealer-only">
               <span class="num-margin">${fmtINR(p.totalMargin)}<small>${p.totalMarginPct}%</small></span>
             </td>
@@ -1114,8 +1123,8 @@
                 <span>= ${fmtPlain(billingWithBag)}/-</span>
               </div>
               <div class="wf-row">
-                <span>BILLING PRICE (All WITH BAG)</span>
-                <strong>${fmtPlain(billingWithBag)}/-</strong>
+                <span>BILLING PRICE</span>
+                <strong style="display:inline-flex;align-items:center;gap:6px">${fmtPlain(billingWithBag)}/- ${renderBagIconPill(p, true)}</strong>
               </div>
               <div class="wf-row wf-row--green">
                 <span>ACTIVATION SUPPORT OFFER</span>
@@ -1123,8 +1132,8 @@
               </div>
               <div class="wf-divider"></div>
               <div class="wf-total">
-                <span class="wf-total__label">NET NLC (All WITH BAG)</span>
-                <span class="wf-total__val">${fmtPlain(p.netNlc)}/-</span>
+                <span class="wf-total__label">NET NLC</span>
+                <span class="wf-total__val" style="display:inline-flex;align-items:center;gap:7px">${fmtPlain(p.netNlc)}/- ${renderBagIconPill(p, false)}</span>
               </div>
               <div class="wf-margin-banner">
                 <span>Total Margin vs SRP (Valid: ${escapeHtml(p.schemeDates)})</span>
