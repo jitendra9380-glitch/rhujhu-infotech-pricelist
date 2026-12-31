@@ -2753,8 +2753,67 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
 }
 
 /* ==========================================================================
-   HAPPY NEW YEAR 2027 FESTIVE ACCENT (Desktop + Mobile)
+   HAPPY NEW YEAR 2027 + FULL-SITE GLASSMORPHIC THEME (Desktop + Mobile)
    ========================================================================== */
+body {
+  background:
+    radial-gradient(circle at 10% 6%, rgba(217, 155, 38, 0.13) 0%, transparent 38%),
+    radial-gradient(circle at 90% 12%, rgba(217, 56, 41, 0.10) 0%, transparent 40%),
+    radial-gradient(circle at 50% 82%, rgba(37, 99, 235, 0.08) 0%, transparent 46%),
+    var(--bg);
+  background-attachment: fixed;
+}
+[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 10% 6%, rgba(217, 155, 38, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 90% 12%, rgba(217, 56, 41, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 50% 82%, rgba(59, 130, 246, 0.14) 0%, transparent 48%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Frosted Glass Surfaces across Desktop & Mobile */
+.site-header,
+.hero-card,
+.kpi-card,
+.brand-tile,
+.product-card,
+.table-wrap,
+.admin-gate-card {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(14px) saturate(155%);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  border-color: rgba(255, 255, 255, 0.80);
+}
+[data-theme="dark"] .site-header,
+[data-theme="dark"] .hero-card,
+[data-theme="dark"] .kpi-card,
+[data-theme="dark"] .brand-tile,
+[data-theme="dark"] .product-card,
+[data-theme="dark"] .table-wrap,
+[data-theme="dark"] .admin-gate-card {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Happy New Year 2027 Hero Celebration */
+.hero-card {
+  border-top: 2.5px solid #d99b26;
+  background-image:
+    radial-gradient(circle at 92% 18%, rgba(217, 155, 38, 0.16) 0%, transparent 28%),
+    radial-gradient(circle at 82% 78%, rgba(217, 56, 41, 0.10) 0%, transparent 24%),
+    radial-gradient(2px 2px at 78% 22%, rgba(217, 155, 38, 0.55) 50%, transparent 51%),
+    radial-gradient(2px 2px at 86% 36%, rgba(217, 56, 41, 0.45) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 44%, rgba(16, 185, 129, 0.45) 50%, transparent 51%),
+    radial-gradient(2px 2px at 74% 62%, rgba(217, 155, 38, 0.45) 50%, transparent 51%);
+}
+.hero-title span {
+  background: linear-gradient(120deg, var(--accent) 0%, #d99b26 55%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .ny-2027-pill {
   display: inline-flex;
   align-items: center;
@@ -2787,9 +2846,6 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
   color: #fef08a;
   background: linear-gradient(120deg, rgba(180, 83, 9, 0.45) 0%, rgba(217, 155, 38, 0.35) 100%);
   border-color: rgba(250, 204, 21, 0.45);
-}
-.hero-card {
-  border-top: 2.5px solid #d99b26;
 }
 @media (max-width: 767px) {
   .ny-2027-pill {
