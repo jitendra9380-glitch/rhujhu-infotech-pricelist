@@ -179,9 +179,36 @@
       else image = "images/vivobook-15-cool-silver.jpg";
     }
 
+    const kb = /1-Zone RGB|4-Zone RGB|Per-Key RGB/i.test(raw)
+      ? "RGB Backlit KB"
+      : backlitKB
+      ? "Backlit Keyboard"
+      : /WL.*KB/i.test(raw)
+      ? "Wireless Keyboard"
+      : /Wired KB|USB KB/i.test(raw)
+      ? "Wired Keyboard"
+      : "Standard Chiclet KB";
+
+    const mouse = /WL.*Mouse|WL KB\+WL Mouse/i.test(raw)
+      ? "Wireless Mouse"
+      : /Wired Mouse|USB.*Mouse/i.test(raw)
+      ? "Wired Mouse"
+      : "Touchpad";
+
+    let gpu = "Integrated Graphics";
+    const gpuMatch = raw.match(/(RTX\s*\d{4}\s*(?:Ti|Super|S)?|GTX\s*\d{4}\s*(?:Ti|Super|S)?)/i);
+    if (gpuMatch) gpu = gpuMatch[1].replace(/\s+/g, " ").toUpperCase();
+    else if (/ultra/i.test(procClean)) gpu = "Intel Arc / Integrated";
+    else if (/ryzen/i.test(procClean)) gpu = "AMD Radeon Graphics";
+    else if (/snapdragon/i.test(procClean)) gpu = "Qualcomm Adreno GPU";
+    else if (/intel/i.test(procClean)) gpu = "Intel Graphics";
+
     return {
       processor: procClean,
       processorBrand: procBrand,
+      gpu,
+      keyboard: kb,
+      mouse,
       evo,
       ram: `${ramGB}GB ${ramType}`,
       ramGB,
