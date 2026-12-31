@@ -81,6 +81,17 @@
    *
    *   Activation Valid : 1st Jan - 15th Jan
    */
+  function getBagLabel(p) {
+    const bag = Number(p.bagExtra) || 0;
+    if (bag === 0) return "No Bag";
+    const s = `${p.segment} ${p.model}`.toUpperCase();
+    if (bag === 1300 || /ROG|STRIX|ZEPHYRUS|SCAR/.test(s)) return "ROG Bag (₹1,300)";
+    if (/TUF|^FA\d{3}|^FX\d{3}/.test(s)) return "TUF Bag (₹1,100)";
+    if (/V16|V3607/.test(s)) return "V16 Bag (₹1,100)";
+    if (bag === 1100) return "Premium Bag (₹1,100)";
+    return "Vivobook Bag (₹750)";
+  }
+
   function getBillingWithBag(p) {
     return (Number(p.billingPrice) || 0) + (Number(p.bagExtra) || 0);
   }
@@ -754,7 +765,7 @@
             </div>
             <div class="dealer-only" style="display:flex;flex-direction:column;gap:7px">
               <div class="wf-row wf-row--muted">
-                <span>Base Billing (${fmtPlain(p.billingPrice)}/-) + Bag (${fmtPlain(p.bagExtra)}/-)</span>
+                <span>Base Billing (${fmtPlain(p.billingPrice)}/-) + ${escapeHtml(getBagLabel(p))}</span>
                 <span>= ${fmtPlain(billingWithBag)}/-</span>
               </div>
               <div class="wf-row">
