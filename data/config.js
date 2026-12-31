@@ -24,13 +24,44 @@ window.PORTAL_CONFIG = {
     "jitendra9380@gmail.com"
   ],
 
-  // Contact & Lead Details (update with your exact details anytime)
-  whatsappNumber: "",
-  supportPhoneDisplay: "Coming Soon — Contact Admin",
+  // Contact & Lead Details
+  whatsappNumber: "919016173099",
+  supportPhoneDisplay: "+91 90161 73099",
   supportEmail: "jitendra9380@gmail.com",
   locationLabel: "South Gujarat Authorized ASUS Distributor • GST Billing",
   officeAddress: "2, Kalidas Nagar Society, Near Trikam Nagar, L.H. Road, Varachha Road, Surat, Gujarat - 395006",
   googleBusinessProfileUrl: "https://maps.app.goo.gl/8eZLY5auLdYzMZPJA",
+
+  contacts: [
+    {
+      role: "Laptop Orders",
+      name: "Jitendra Patil",
+      phone: "9016173099",
+      display: "+91 90161 73099",
+      whatsapp: true
+    },
+    {
+      role: "Varachha Office (Surat)",
+      name: "Sales & Dispatch",
+      phone: "9016801312",
+      display: "+91 90168 01312",
+      whatsapp: true
+    },
+    {
+      role: "Nanpura Office (Surat)",
+      name: "Branch Desk",
+      phone: "9016801311",
+      display: "+91 90168 01311",
+      whatsapp: true
+    },
+    {
+      role: "Emergency Contact",
+      name: "Chirag Vithani",
+      phone: "9227227054",
+      display: "+91 92272 27054",
+      whatsapp: true
+    }
+  ],
 
   // Distribution Brand Portfolio
   brands: [
