@@ -1709,11 +1709,11 @@
     const model = String(p.model || "").toLowerCase();
     const color = String(p.colorName || "").toLowerCase();
     const cat = String(p.category || "").toLowerCase();
-    if (cat.includes("aio") || seg.includes("aio")) return "";
-    if (p.deviceType === "Desktop") return "";
-    if (seg.includes("tuf") || model.startsWith("fa") || model.startsWith("fx")) return "";
-    if (seg.includes("v16") || model.startsWith("v3607")) return "";
-    if (seg.includes("rog") || seg.includes("strix") || seg.includes("zephyrus")) return "";
+    if (cat.includes("aio") || seg.includes("aio")) return "images/asus-aio.jpg";
+    if (p.deviceType === "Desktop") return "images/asus-desktop.jpg";
+    if (seg.includes("tuf") || model.startsWith("fa") || model.startsWith("fx")) return "images/tuf-gaming.jpg";
+    if (seg.includes("v16") || model.startsWith("v3607")) return "images/asus-v16.jpg";
+    if (seg.includes("rog") || seg.includes("strix") || seg.includes("zephyrus")) return "images/rog-strix.jpg";
     if (seg.includes("zenbook")) return "images/zenbook-14-foggy-silver.jpg";
     if (seg.includes("flip")) return "images/vivobook-flip-stylus.jpg";
     if (seg.includes("vivobook s")) {
