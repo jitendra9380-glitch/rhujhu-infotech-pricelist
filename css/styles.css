@@ -2710,8 +2710,14 @@ body.customer-mode .num-srp { font-weight: 800; font-size: 14px; color: var(--in
     margin-top: 1px;
   }
   .dp-line--nlc .dp-line__lbl { font-size: 9.5px; }
-  .dp-margin-tag,
   .dp-valid { display: none; }
+  .dp-margin-tag {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 8.5px;
+    margin-top: 2px;
+  }
   .bag-pill-icon svg { width: 11px; height: 11px; }
 
   .price-row-main { gap: 4px; }
@@ -2913,23 +2919,35 @@ html, body {
     text-overflow: ellipsis;
   }
   .header-actions {
-    gap: 5px;
+    gap: 4px;
     flex-shrink: 0;
+  }
+  .header-actions .icon-pill-btn {
+    display: inline-flex !important;
+    height: 30px;
+    padding: 0 7px;
+    font-size: 10px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .header-actions .icon-pill-btn svg {
+    width: 13px;
+    height: 13px;
   }
   .header-actions .icon-btn,
   .header-actions .header-info-btn {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
   }
   .header-actions .icon-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
   }
   .header-actions .bag-btn {
-    height: 32px;
-    padding: 0 9px;
-    gap: 5px;
-    font-size: 12px;
+    height: 30px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 11px;
   }
   .header-actions .bag-btn__count {
     min-width: 18px;
