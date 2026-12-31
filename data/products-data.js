@@ -1,5 +1,5 @@
 window.__INITIAL_PRICE_LIST__ = {
-    "generatedAt":  "2026-12-31T19:10:42+05:30",
+    "generatedAt":  "2026-12-31T21:38:15+05:30",
     "source":  null,
     "total":  1770,
     "products":  [
