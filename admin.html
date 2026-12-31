@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Stock Portal — RHUJHU Infotech</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-6" />
+  <style>
+    body { padding-bottom: 32px; }
+    .admin-gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .admin-gate-card {
+      width: 100%;
+      max-width: 380px;
+      padding: 28px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+    .admin-gate-card h1 { margin: 10px 0 6px; font-size: 20px; font-weight: 800; }
+    .admin-gate-card p { margin: 0 0 18px; font-size: 13px; color: var(--ink-3); }
+    .admin-pin-input {
+      width: 100%;
+      height: 44px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .admin-pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .admin-pin-err { font-size: 12px; font-weight: 700; color: var(--danger); margin: 0 0 10px; }
+    .admin-app[hidden] { display: none; }
+    .admin-gate[hidden] { display: none; }
+    .admin-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .stock-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    @media (min-width: 760px) {
+      .stock-summary-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin PIN Gate -->
+  <div class="admin-gate" id="adminGate">
+    <div class="admin-gate-card">
+      <span class="admin-badge">ADMIN ONLY</span>
+      <h1>RHUJHU Infotech Stock</h1>
+      <p>Enter Admin PIN to view live In-Stock &amp; Out-of-Stock quantities.</p>
+      <form id="adminPinForm">
+        <input type="password" inputmode="numeric" maxlength="10" id="adminPinInput" class="admin-pin-input" placeholder="••••" autofocus required />
+        <p class="admin-pin-err" id="adminPinErr" hidden>Incorrect PIN. Please try again.</p>
+        <button type="submit" class="btn btn-primary" style="width:100%">Unlock Stock Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="admin-app" id="adminApp" hidden>
+    <header class="site-header">
+      <div class="container header__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 40 40" fill="none">
+              <path d="M8 29V11h8.2c4.4 0 7.1 2.2 7.1 5.8 0 2.6-1.4 4.5-3.8 5.2L24.5 29h-5.1l-4.2-6.3h-2.5V29H8zm4.7-10.2h3.1c1.8 0 2.8-.9 2.8-2.2s-1-2.2-2.8-2.2h-3.1v4.4z" fill="currentColor"/>
+              <rect x="27" y="11" width="5" height="18" rx="1.5" fill="currentColor" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="brand__meta">
+            <div class="brand__title-row">
+              <span class="brand__name">RHUJHU Infotech</span>
+              <span class="admin-badge">ADMIN STOCK</span>
+            </div>
+            <span class="brand__tagline">Internal Inventory • Dealer Portal hides stock</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="index.html" class="subtle-action-btn">Dealer View ↗</a>
+          <button type="button" class="subtle-action-btn" id="adminExportBtn">Export Stock CSV</button>
+          <button type="button" class="icon-btn" id="adminThemeBtn" title="Toggle Light / Dark Theme" aria-label="Toggle theme">
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+          <button type="button" class="subtle-action-btn" id="adminLockBtn">Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" style="padding-top:18px;">
+      <div class="stock-summary-strip">
+        <button type="button" class="kpi-card" data-sf="all">
+          <span class="kpi-card__label">Total Catalog</span>
+          <span class="kpi-card__value mono" id="admTotalSkus">0</span>
+          <span class="kpi-card__sub">ASUS Laptop Models</span>
+        </button>
+        <button type="button" class="kpi-card" data-sf="in-stock">
+          <span class="kpi-card__label">In Stock Models</span>
+          <span class="kpi-card__value kpi-card__value--green mono" id="admInStockSkus">0</span>
+          <span class="kpi-card__sub">Available Ready Stock</span>
+        </button>
+        <button type="button" class="kpi-card" data-sf="in-stock">
+          <span class="kpi-card__label">Total Units</span>
+          <span class="kpi-card__value kpi-card__value--blue mono" id="admTotalUnits">0</span>
+          <span class="kpi-card__sub">Combined Qty</span>
+        </button>
+        <button type="button" class="kpi-card" data-sf="out-of-stock">
+          <span class="kpi-card__label">Out of Stock</span>
+          <span class="kpi-card__value mono" style="color:var(--danger)" id="admOutStockSkus">0</span>
+          <span class="kpi-card__sub">0 Nos Remaining</span>
+        </button>
+      </div>
+
+      <div class="filter-bar" style="margin-top:16px;margin-bottom:14px;">
+        <div class="filter-bar__filters" style="flex:1;">
+          <input type="search" id="admSearch" class="header-search__input" style="max-width:340px;height:36px;padding:0 14px;" placeholder="Search model, part no., CPU..." />
+          <select id="admStockFilter" class="filter-select">
+            <option value="all">Stock: All</option>
+            <option value="in-stock">In Stock Only</option>
+            <option value="out-of-stock">Out of Stock</option>
+          </select>
+          <select id="admSegFilter" class="filter-select">
+            <option value="all">All Series</option>
+          </select>
+          <select id="admSort" class="filter-select">
+            <option value="qty-desc">Sort: Highest Stock</option>
+            <option value="qty-asc">Sort: Lowest Stock</option>
+            <option value="nlc-asc">Net NLC: Low → High</option>
+            <option value="model-asc">Model A → Z</option>
+          </select>
+        </div>
+        <p class="results-count" id="admCount">Showing 0 models</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="rate-table">
+          <thead>
+            <tr>
+              <th>Model &amp; Part No.</th>
+              <th>Configuration</th>
+              <th>Stock Status</th>
+              <th class="col-num">Qty</th>
+              <th class="col-num">SRP</th>
+              <th class="col-num">Billing (w/ Bag)</th>
+              <th class="col-num">Activation</th>
+              <th class="col-num">Net NLC (w/ Bag)</th>
+            </tr>
+          </thead>
+          <tbody id="admTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="data/config.js?v=20261231-6"></script>
+  <script src="data/stock-map.js?v=20261231-6"></script>
+  <script src="data/products-data.js?v=20261231-6"></script>
+  <script>
+    (function () {
+      const CFG = window.PORTAL_CONFIG || {};
+      const PIN = String(CFG.adminPin || "9380");
+      const SESSION_KEY = "rhujhu_admin_unlocked";
+      const THEME_KEY = "rhujhu_theme";
+
+      document.documentElement.setAttribute("data-theme", localStorage.getItem(THEME_KEY) || "light");
+
+      const gate = document.getElementById("adminGate");
+      const app = document.getElementById("adminApp");
+      const pinErr = document.getElementById("adminPinErr");
+
+      function unlock() {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        gate.hidden = true;
+        app.hidden = false;
+        initDashboard();
+      }
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        unlock();
+      }
+
+      document.getElementById("adminPinForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (document.getElementById("adminPinInput").value.trim() === PIN) {
+          pinErr.hidden = true;
+          unlock();
+        } else {
+          pinErr.hidden = false;
+        }
+      });
+
+      document.getElementById("adminLockBtn").addEventListener("click", () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        location.reload();
+      });
+
+      document.getElementById("adminThemeBtn").addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem(THEME_KEY, next);
+      });
+
+      function esc(s) {
+        return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      }
+
+      function initDashboard() {
+        const stockMap = window.__STOCK_MAP__ || {};
+        const products = ((window.__INITIAL_PRICE_LIST__ || {}).products || []).map((p) => {
+          const q = typeof p.stockQty === "number" ? p.stockQty : Number(stockMap[String(p.model).toUpperCase()]) || 0;
+          return { ...p, stockQty: q, inStock: q > 0 };
+        });
+
+        const inStock = products.filter((p) => p.inStock);
+        const outStock = products.filter((p) => !p.inStock);
+        const totalUnits = products.reduce((s, p) => s + p.stockQty, 0);
+
+        document.getElementById("admTotalSkus").textContent = products.length;
+        document.getElementById("admInStockSkus").textContent = inStock.length;
+        document.getElementById("admTotalUnits").textContent = totalUnits;
+        document.getElementById("admOutStockSkus").textContent = outStock.length;
+
+        const segs = [...new Set(products.map((p) => p.segment))];
+        const segSel = document.getElementById("admSegFilter");
+        segSel.innerHTML = `<option value="all">All Series</option>` + segs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+
+        let currentList = [];
+
+        function render() {
+          const q = document.getElementById("admSearch").value.trim().toLowerCase();
+          const sf = document.getElementById("admStockFilter").value;
+          const seg = segSel.value;
+          const sort = document.getElementById("admSort").value;
+
+          let list = products.filter((p) => {
+            if (sf === "in-stock" && !p.inStock) return false;
+            if (sf === "out-of-stock" && p.inStock) return false;
+            if (seg !== "all" && p.segment !== seg) return false;
+            if (q) {
+              const hay = `${p.segment} ${p.model} ${p.partNumber} ${p.processor} ${p.ram} ${p.storage} ${p.colorName}`.toLowerCase();
+              return q.split(/\s+/).every((t) => hay.includes(t));
+            }
+            return true;
+          });
+
+          if (sort === "qty-desc") list.sort((a, b) => b.stockQty - a.stockQty);
+          else if (sort === "qty-asc") list.sort((a, b) => a.stockQty - b.stockQty);
+          else if (sort === "nlc-asc") list.sort((a, b) => a.netNlc - b.netNlc);
+          else if (sort === "model-asc") list.sort((a, b) => a.model.localeCompare(b.model));
+
+          currentList = list;
+          document.getElementById("admCount").innerHTML = `Showing <strong>${list.length}</strong> of ${products.length} models`;
+          document.getElementById("admTableBody").innerHTML = list.map((p) => {
+            const bBag = (Number(p.billingPrice) || 0) + (Number(p.bagExtra) || 0);
+            const badge = p.inStock
+              ? `<span class="stock-badge stock-badge--in"><span class="stock-badge__dot"></span>IN STOCK</span>`
+              : `<span class="stock-badge stock-badge--out"><span class="stock-badge__dot"></span>OUT OF STOCK</span>`;
+            return `
+              <tr>
+                <td>
+                  <span class="table-model-name">ASUS ${esc(p.segment)} | ${esc(p.model)}</span>
+                  <span class="table-model-sub">${esc(p.partNumber)} • ${esc(p.colorName)}</span>
+                </td>
+                <td>
+                  <span class="table-spec-main">${esc(p.processor)} • ${esc(p.ram)} • ${esc(p.storage)}</span>
+                  <span class="table-spec-sub">${esc(p.displayShort)}</span>
+                </td>
+                <td>${badge}</td>
+                <td class="col-num"><strong class="mono">${p.stockQty} Nos</strong></td>
+                <td class="col-num"><span class="mono">${p.srp}/-</span></td>
+                <td class="col-num"><span class="mono">${bBag}/-</span></td>
+                <td class="col-num"><span class="num-act">${p.activationOffer}/-</span></td>
+                <td class="col-num"><span class="num-nlc">${p.netNlc}/-</span></td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        document.getElementById("admSearch").addEventListener("input", render);
+        document.getElementById("admStockFilter").addEventListener("change", render);
+        segSel.addEventListener("change", render);
+        document.getElementById("admSort").addEventListener("change", render);
+        document.querySelectorAll("[data-sf]").forEach((card) => {
+          card.addEventListener("click", () => {
+            document.getElementById("admStockFilter").value = card.dataset.sf;
+            render();
+          });
+        });
+
+        document.getElementById("adminExportBtn").addEventListener("click", () => {
+          const cols = ["Segment", "Model", "Part Number", "Stock Status", "Stock Qty", "Color", "Processor", "RAM", "Storage", "SRP", "Billing (w/ Bag)", "Activation", "Net NLC (w/ Bag)"];
+          const lines = [cols.join(",")];
+          currentList.forEach((p) => {
+            const bBag = (Number(p.billingPrice) || 0) + (Number(p.bagExtra) || 0);
+            lines.push([p.segment, p.model, p.partNumber, p.inStock ? "IN STOCK" : "OUT OF STOCK", p.stockQty, p.colorName, p.processor, p.ram, p.storage, p.srp, bBag, p.activationOffer, p.netNlc].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+          });
+          const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `RHUJHU-Admin-Stock-${new Date().toISOString().slice(0, 10)}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        });
+
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
