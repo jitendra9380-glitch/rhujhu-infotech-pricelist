@@ -307,7 +307,7 @@
     }
 
     const sheetLink = document.getElementById("footerSheetLink");
-    if (CFG.googleSheetEditUrl) {
+    if (sheetLink && CFG.googleSheetEditUrl) {
       sheetLink.href = CFG.googleSheetEditUrl;
     }
 
@@ -1582,7 +1582,42 @@
     const subEl = document.getElementById("legalModalSubtitle");
     const bodyEl = document.getElementById("legalModalBody");
 
-    if (type === "contact") {
+    if (type === "about") {
+      titleEl.textContent = `About ${CFG.companyName || "RHUJU Infotech"}`;
+      subEl.textContent = "South Gujarat Authorized Distributor • ASUS Laptops & Desktops";
+      bodyEl.innerHTML = `
+        <div class="legal-prose">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+            <div class="brand__logo-wrap" style="width:64px;height:52px;">
+              <img src="images/rhuju-logo.jpg?v=20261231-12" alt="RHUJU Infotech Logo" class="brand__logo-img" />
+            </div>
+            <div>
+              <strong style="font-size:17px;color:var(--ink)">${escapeHtml(CFG.companyName || "RHUJU Infotech")}</strong>
+              <p style="margin:2px 0 0;font-size:12.5px;color:var(--accent);font-weight:700">South Gujarat Authorized ASUS Distributor</p>
+            </div>
+          </div>
+          <p><strong>RHUJU Infotech</strong> is an authorized IT hardware distributor in South Gujarat (Surat, Navsari, Valsad, Vapi, Bharuch, Ankleshwar), supplying <strong>ASUS Laptops</strong> (Vivobook, Zenbook, V16, TUF Gaming, ROG, ProArt) and <strong>ASUS Desktops &amp; All-in-One PCs</strong> with 100% GST billing and official activation support.</p>
+          <div class="contact-cards">
+            <div class="contact-row">
+              <span>Business Email</span>
+              <strong><a href="mailto:${escapeHtml(CFG.supportEmail)}" style="color:var(--accent)">${escapeHtml(CFG.supportEmail)}</a></strong>
+            </div>
+            <div class="contact-row">
+              <span>Laptop Orders (Jitendra Patil)</span>
+              <strong><a href="tel:+919016173099" style="color:var(--ink)">+91 90161 73099</a></strong>
+            </div>
+            <div class="contact-row">
+              <span>Varachha Head Office</span>
+              <strong style="text-align:right;max-width:65%;font-size:12px">${escapeHtml(CFG.officeAddress || "")}</strong>
+            </div>
+            <div class="contact-row">
+              <span>Google Business Profile</span>
+              <strong><a href="${escapeHtml(CFG.googleBusinessProfileUrl || "#")}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">View on Google Maps ↗</a></strong>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (type === "contact") {
       titleEl.textContent = `Contact ${CFG.companyName || "RHUJU Infotech"}`;
       subEl.textContent = "Laptop Orders, Branch Offices, Support Call & CN Desk";
       const contactsList = Array.isArray(CFG.contacts) ? CFG.contacts : [];
@@ -1678,6 +1713,13 @@
   function buildSitePagesIndex() {
     const contacts = Array.isArray(CFG.contacts) ? CFG.contacts : [];
     const items = [
+      {
+        title: "About Us — RHUJU Infotech",
+        sub: "South Gujarat Authorized Distributor • ASUS Laptops & Desktops",
+        badge: "About",
+        keywords: "about us rhuju infotech south gujarat surat distributor email rhuju.jitendrapatil",
+        action: () => openLegalModal("about")
+      },
       {
         title: "Contact Us — RHUJU Infotech (Surat)",
         sub: "Laptop Orders, Varachha Office, Nanpura Office, Support Call, CN Desk",
@@ -1926,6 +1968,7 @@
       localStorage.setItem(STORAGE_KEYS.theme, next);
     });
 
+    document.getElementById("openAboutBtn").addEventListener("click", () => openLegalModal("about"));
     document.getElementById("openContactBtn").addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("openPrivacyBtn").addEventListener("click", () => openLegalModal("privacy"));
     document.getElementById("openTermsBtn").addEventListener("click", () => openLegalModal("terms"));
