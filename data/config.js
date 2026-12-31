@@ -82,7 +82,7 @@ window.PORTAL_CONFIG = {
       name: "ASUS Laptops",
       category: "Vivobook • Zenbook • TUF • ROG • ProArt",
       status: "live",
-      badge: "LIVE • 360 SKUs",
+      badge: "LIVE • 1,478 SKUs",
       color: "#D93829",
       description: "Daily updated dealer price list for ASUS Consumer, Gaming (TUF/ROG) & Creator laptops."
     },
