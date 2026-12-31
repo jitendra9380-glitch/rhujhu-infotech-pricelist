@@ -95,37 +95,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="icon" type="image/jpeg" href="images/rhuju-logo.jpg?v=2" />
+  <link rel="icon" type="image/jpeg" href="images/rhuju-logo.jpg?v=20261231-12" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231-11" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-12" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <!-- Live Scheme Ticker / Announcement Bar -->
-  <div class="scheme-bar" role="banner">
-    <div class="container scheme-bar__inner">
-      <div class="scheme-bar__left">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span class="scheme-bar__pill" id="schemeCodeBadge">NB20270112</span>
-        <span class="scheme-bar__text" id="schemeHeadline">
-          <strong>New Year Deals</strong> — Activation Support Live • Valid 1st Jan – 15th Jan
-        </span>
-      </div>
-      <div class="scheme-bar__right">
-        <button type="button" class="scheme-sync-btn" id="syncBtn" title="Sync latest prices from Google Sheet">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-          <span id="syncStatusText">Snapshot Ready</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- Main Sticky Header -->
   <header class="site-header" id="siteHeader">
     <div class="container header__inner">
       <a href="#" class="brand" id="brandHome" aria-label="RHUJU Infotech Home">
         <div class="brand__logo-wrap">
-          <img src="images/rhuju-logo.jpg?v=2" alt="RHUJU Infotech Logo" class="brand__logo-img" />
+          <img src="images/rhuju-logo.jpg?v=20261231-12" width="52" height="42" fetchpriority="high" decoding="async" alt="RHUJU Infotech Logo" class="brand__logo-img" />
         </div>
         <div class="brand__meta">
           <div class="brand__title-row">
@@ -362,6 +343,10 @@
         <div class="results-row">
           <p class="results-count" id="resultsCount">Showing <strong>32</strong> models</p>
           <div class="results-actions">
+            <button type="button" class="subtle-action-btn" id="syncBtn" title="Sync latest prices from Google Sheet">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span id="syncStatusText">Sync Sheet</span>
+            </button>
             <button type="button" class="subtle-action-btn subtle-action-btn--primary" id="copyAllBroadcastBtn" title="Copy all filtered models in your exact WhatsApp dealer format">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span>Copy All (WA Format)</span>
@@ -474,7 +459,7 @@
     <div class="container footer__inner">
       <div class="footer__brand" style="display:flex;gap:14px;align-items:flex-start;">
         <div class="brand__logo-wrap" style="width:48px;height:42px;">
-          <img src="images/rhuju-logo.jpg?v=2" alt="RHUJU Infotech Logo" class="brand__logo-img" loading="lazy" />
+          <img src="images/rhuju-logo.jpg?v=20261231-12" width="48" height="42" alt="RHUJU Infotech Logo" class="brand__logo-img" loading="lazy" decoding="async" />
         </div>
         <div>
           <strong id="footerCompany">RHUJU Infotech</strong>
@@ -612,9 +597,9 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20261231-11"></script>
-  <script src="data/products-data.js?v=20261231-11"></script>
-  <script src="js/sync.js?v=20261231-11"></script>
-  <script src="js/app.js?v=20261231-11"></script>
+  <script src="data/config.js?v=20261231-12"></script>
+  <script src="data/products-data.js?v=20261231-12"></script>
+  <script src="js/sync.js?v=20261231-12"></script>
+  <script src="js/app.js?v=20261231-12"></script>
 </body>
 </html>
