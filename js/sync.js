@@ -212,6 +212,16 @@
     };
   }
 
+  function resolveBagExtra(segment, model, rawSpec, sheetBagVal) {
+    if (sheetBagVal > 0) return sheetBagVal;
+    const s = `${segment} ${model}`.toUpperCase();
+    if (/CDT|GDT|AIO|DESKTOP/.test(s)) return 0;
+    if (/ROG|STRIX|ZEPHYRUS|SCAR|^G\d{3}|^GA\d{3}|^GU\d{3}|^GX\d{3}/.test(s)) return 1300;
+    if (/TUF|^FA\d{3}|^FX\d{3}/.test(s)) return 1100;
+    if (/V16|V3607|S14|S16|S3407|S3607|FLIP|TP3407|ZENBOOK|UX\d{4}|UM\d{4}/.test(s)) return 1100;
+    return 750;
+  }
+
   function convertRowsToPayload(rows, sheetId) {
     const products = [];
     rows.forEach((row, idx) => {
@@ -222,7 +232,8 @@
       const rawSpec = (row["Specification"] || "").trim();
       const srp = parseNum(row["SRP"]);
       const billing = parseNum(row["BILLING PRICE GST INCLUDED"]);
-      const bag = parseNum(row["BAG EXTRA"] || row["BAG EXTRA "]);
+      const rawBag = parseNum(row["BAG EXTRA"] || row["BAG EXTRA "]);
+      const bag = resolveBagExtra(seg, model, rawSpec, rawBag);
       const activation = parseNum(row["ACTIVATION OFFER"]);
       const nlc = parseNum(row["NET NLC GST INCLUDED"]) || billing + bag - activation;
       const validity = (row["ACTIVATION VALID DATE"] || row["ACTIVATION VALID DATE "] || "").trim();
