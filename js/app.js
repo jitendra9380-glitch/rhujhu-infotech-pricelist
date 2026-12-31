@@ -167,35 +167,47 @@
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }
 
+  function cleanRawSpecForWa(p) {
+    if (p.rawSpec) {
+      return p.rawSpec
+        .split("/")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .join(" / ");
+    }
+    return buildShortSpecLines(p).join(" / ");
+  }
+
   function buildDealerFormatText(p, customerOnly, includeLink = Boolean(CFG.includeProductLinkInShare)) {
-    const lines = buildShortSpecLines(p);
+    const specLine = cleanRawSpecForWa(p);
     const billingWithBag = getBillingWithBag(p);
-    const header = `ASUS ${p.segment} | ${p.model}`;
+    const bagSuffix = Number(p.bagExtra) > 0 ? " All WITH BAG" : "";
+    const header = `*ASUS ${p.segment} | ${p.model}*`;
+    const pnLine = `PART NO : ${p.partNumber}`;
     const linkBlock = includeLink ? ["", `🔗 View Full Specs & Rate:\n${getProductShareUrl(p)}`] : [];
 
     if (customerOnly) {
       return [
         header,
         "",
-        lines[0],
-        lines[1],
-        lines[2],
+        pnLine,
         "",
-        `SRP : ${fmtPlain(p.srp)}/-`,
-        `Part No : ${p.partNumber}`,
+        specLine,
+        "",
+        `*SRP: ${fmtPlain(p.srp)}/-*`,
         ...linkBlock
       ].join("\n");
     }
     return [
       header,
       "",
-      lines[0],
-      lines[1],
-      lines[2],
+      pnLine,
       "",
-      `BILLING PRICE : ${fmtPlain(billingWithBag)}/- All WITH BAG`,
-      `${fmtPlain(p.activationOffer)}/- All ACTIVATION`,
-      `NET NLC : ${fmtPlain(p.netNlc)}/- All WITH BAG`,
+      specLine,
+      "",
+      `BILLING PRICE: ${fmtPlain(billingWithBag)}/-${bagSuffix}`,
+      `${fmtPlain(p.activationOffer)}/- All WINDOWS ACTIVATION`,
+      `*NET NLC: ${fmtPlain(p.netNlc)}/-${bagSuffix}*`,
       "",
       `Activation Valid : ${p.schemeDates}`,
       ...linkBlock
