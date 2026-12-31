@@ -433,6 +433,7 @@
 
   // KPI & Header Scheme Updates
   function updateKPIs() {
+    if (!document.getElementById("kpiTotalModels")) return;
     const prods = state.products;
     if (!prods.length) return;
     const maxAct = Math.max(...prods.map((p) => p.activationOffer));
