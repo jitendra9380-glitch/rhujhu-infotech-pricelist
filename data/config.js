@@ -27,21 +27,23 @@ window.PORTAL_CONFIG = {
   brands: [
     {
       id: "asus-laptops",
+      deviceType: "Laptop",
       name: "ASUS Laptops",
-      category: "Vivobook & Zenbook Series",
+      category: "Vivobook • Zenbook • TUF • ROG • ProArt",
       status: "live",
-      badge: "LIVE • 32 SKUs",
+      badge: "LIVE • 263 SKUs",
       color: "#D93829",
-      description: "Daily updated dealer price list with SRP, GST Billing, Bag Extra, Activation Support & Net NLC."
+      description: "Daily updated dealer price list for ASUS Consumer, Gaming (TUF/ROG) & Creator laptops."
     },
     {
       id: "asus-desktops",
-      name: "ASUS Desktops",
-      category: "AIO & Tower PCs",
-      status: "soon",
-      badge: "Sheet Soon",
+      deviceType: "Desktop",
+      name: "ASUS Desktops & AIO",
+      category: "Consumer • Gaming • All-in-One",
+      status: "live",
+      badge: "LIVE • 180 SKUs",
       color: "#D99B26",
-      description: "Commercial & consumer ASUS desktops and All-in-One systems. Link your Google Sheet tab to go live instantly."
+      description: "ASUS Consumer Towers (CDT), Gaming Desktops (GDT) & All-in-One (AIO) systems."
     }
   ],
 
