@@ -1555,7 +1555,7 @@
 
     if (type === "contact") {
       titleEl.textContent = `Contact ${CFG.companyName || "RHUJU Infotech"}`;
-      subEl.textContent = "Laptop Orders, Varachha & Nanpura Offices, Emergency Desk";
+      subEl.textContent = "Laptop Orders, Branch Offices, Support Call & CN Desk";
       const contactsList = Array.isArray(CFG.contacts) ? CFG.contacts : [];
       const contactRowsHtml = contactsList
         .map(
