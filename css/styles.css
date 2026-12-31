@@ -4049,6 +4049,14 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   background: #86efac !important;
   color: #052e16 !important;
 }
+
+/* Grey Series Label on Cards & Detail Modal */
+.card-segment {
+  color: #64748b !important;
+}
+[data-theme="dark"] .card-segment {
+  color: #94a3b8 !important;
+}
 @media print {
   .scheme-bar, .site-header .header-search, .header-actions, .brands-section,
   .controls-section, .benefits-section, .mobile-nav, .compare-tray,
