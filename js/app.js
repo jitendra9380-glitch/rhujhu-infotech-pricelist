@@ -2581,6 +2581,74 @@
     tryInit();
   }
 
+  function runOpeningSnowfall() {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canvas = document.createElement("canvas");
+    canvas.id = "nySnowCanvas";
+    canvas.setAttribute("aria-hidden", "true");
+    Object.assign(canvas.style, {
+      position: "fixed",
+      inset: "0",
+      width: "100%",
+      height: "100%",
+      pointerEvents: "none",
+      zIndex: "95",
+      transition: "opacity 1.2s ease",
+      opacity: "1"
+    });
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const count = window.innerWidth < 768 ? 24 : 34;
+    const flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height * 0.6 - canvas.height * 0.2,
+      r: 1.5 + Math.random() * 2.4,
+      vy: 0.9 + Math.random() * 1.3,
+      vx: (Math.random() - 0.5) * 0.6,
+      alpha: 0.55 + Math.random() * 0.35
+    }));
+
+    let rafId = 0;
+    let active = true;
+    const tick = () => {
+      if (!active) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flakes.forEach((f) => {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.02) * 0.25;
+        if (f.y > canvas.height) {
+          f.y = -6;
+          f.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.shadowColor = "rgba(217, 155, 38, 0.35)";
+        ctx.shadowBlur = 4;
+        ctx.fill();
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+
+    setTimeout(() => {
+      canvas.style.opacity = "0";
+    }, 5500);
+    setTimeout(() => {
+      active = false;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      canvas.remove();
+    }, 6800);
+  }
+
   // Boot
   initBranding();
   initGoogleSignIn();
@@ -2590,6 +2658,7 @@
   renderCatalog();
   bindEvents();
   handleDeepLink();
+  runOpeningSnowfall();
 
   if (CFG.autoSyncOnLoad) {
     syncFromSheet(false);
