@@ -271,6 +271,16 @@
       waBtn.hidden = true;
     }
 
+    const gbpBtn = document.getElementById("footerBusinessProfile");
+    if (gbpBtn) {
+      if (CFG.googleBusinessProfileUrl) {
+        gbpBtn.hidden = false;
+        gbpBtn.href = CFG.googleBusinessProfileUrl;
+      } else {
+        gbpBtn.hidden = true;
+      }
+    }
+
     const sheetLink = document.getElementById("footerSheetLink");
     if (CFG.googleSheetEditUrl) {
       sheetLink.href = CFG.googleSheetEditUrl;
@@ -1474,7 +1484,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `RHUJHU-Infotech-ASUS-PriceList-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `RHUJU-Infotech-ASUS-PriceList-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1510,6 +1520,90 @@
         toast("Sheet is private — set sharing to 'Anyone with link (Viewer)' for live sync");
       }
     }
+  }
+
+  function openLegalModal(type) {
+    const titleEl = document.getElementById("legalModalTitle");
+    const subEl = document.getElementById("legalModalSubtitle");
+    const bodyEl = document.getElementById("legalModalBody");
+
+    if (type === "contact") {
+      titleEl.textContent = `Contact ${CFG.companyName || "RHUJU Infotech"}`;
+      subEl.textContent = "Direct Dealer Inquiry, Sales Desk & Business Profile";
+      bodyEl.innerHTML = `
+        <div class="contact-cards">
+          <div class="contact-row">
+            <span>Company</span>
+            <strong>${escapeHtml(CFG.companyName || "RHUJU Infotech")}</strong>
+          </div>
+          <div class="contact-row">
+            <span>Email</span>
+            <strong>${CFG.supportEmail ? `<a href="mailto:${escapeHtml(CFG.supportEmail)}" style="color:var(--accent)">${escapeHtml(CFG.supportEmail)}</a>` : "Updating soon"}</strong>
+          </div>
+          <div class="contact-row">
+            <span>Mobile / WhatsApp</span>
+            <strong>${CFG.whatsappNumber ? `<a href="https://wa.me/${escapeHtml(CFG.whatsappNumber)}" target="_blank" rel="noopener noreferrer" style="color:var(--green-ink)">${escapeHtml(CFG.supportPhoneDisplay || CFG.whatsappNumber)}</a>` : escapeHtml(CFG.supportPhoneDisplay || "Updating soon")}</strong>
+          </div>
+          <div class="contact-row">
+            <span>Google Business Profile</span>
+            <strong>${CFG.googleBusinessProfileUrl ? `<a href="${escapeHtml(CFG.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">View on Google Maps ↗</a>` : "Link pending"}</strong>
+          </div>
+        </div>
+        <form class="lead-form" id="leadInquiryForm">
+          <strong style="font-size:13px;">Quick Dealer / Buyer Lead Inquiry</strong>
+          <input type="text" class="lead-input" id="leadName" placeholder="Your Name / Shop Name" required />
+          <input type="tel" class="lead-input" id="leadPhone" placeholder="Mobile / WhatsApp Number" required />
+          <input type="text" class="lead-input" id="leadModel" placeholder="Model / Qty Requirement (e.g. X1504VAP × 5)" />
+          <button type="submit" class="btn btn-primary">Send Inquiry</button>
+        </form>
+      `;
+      document.getElementById("leadInquiryForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("leadName").value.trim();
+        const phone = document.getElementById("leadPhone").value.trim();
+        const model = document.getElementById("leadModel").value.trim() || "General Price List Inquiry";
+        const msg = `Hi ${CFG.companyName}, New Inquiry:\nName/Shop: ${name}\nPhone: ${phone}\nRequirement: ${model}`;
+        if (CFG.whatsappNumber) {
+          window.open(`https://wa.me/${CFG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        } else if (CFG.supportEmail) {
+          window.location.href = `mailto:${CFG.supportEmail}?subject=${encodeURIComponent(`Dealer Inquiry - ${name}`)}&body=${encodeURIComponent(msg)}`;
+        } else {
+          copyText(msg, "Inquiry details copied!");
+        }
+        toast("Inquiry prepared!");
+      });
+    } else if (type === "privacy") {
+      titleEl.textContent = "Privacy Policy";
+      subEl.textContent = `${CFG.companyName || "RHUJU Infotech"} • Effective 2026`;
+      bodyEl.innerHTML = `
+        <div class="legal-prose">
+          <p><strong>${escapeHtml(CFG.companyName || "RHUJU Infotech")}</strong> respects the privacy of our B2B dealers, channel partners, and visitors using this price list portal.</p>
+          <h3>1. Information We Store Locally</h3>
+          <p>This portal uses browser <code>localStorage</code> strictly for your convenience — saving your Quote Bag items, Compare selections, Light/Dark theme preference, and Customer Display Mode toggle on your own device.</p>
+          <h3>2. Dealer Inquiries &amp; WhatsApp Sharing</h3>
+          <p>When you choose to share a quote or submit an inquiry via WhatsApp or Email, the details you enter are transmitted directly to our sales desk solely to process your hardware quotation or order request.</p>
+          <h3>3. No Third-Party Ad Tracking</h3>
+          <p>We do not sell, rent, or share dealer contact details or pricing lookups with third-party advertisers.</p>
+          <h3>4. Contact for Privacy Questions</h3>
+          <p>For any privacy questions, reach us at <strong>${escapeHtml(CFG.supportEmail || "our sales desk")}</strong>.</p>
+        </div>
+      `;
+    } else {
+      titleEl.textContent = "Terms & Conditions";
+      subEl.textContent = `${CFG.companyName || "RHUJU Infotech"} • Distribution & Pricing Terms`;
+      bodyEl.innerHTML = `
+        <div class="legal-prose">
+          <ul>
+            <li><strong>GST Inclusive Rates:</strong> All Billing Prices and Net NLC figures shown are GST inclusive unless explicitly noted otherwise.</li>
+            <li><strong>ASUS Bag Charges:</strong> Applicable bag charges (₹750 Vivobook, ₹1,100 Vivobook S/Flip/Zenbook/V16/TUF, ₹1,300 ROG) are included in the With-Bag Billing &amp; Net NLC rates.</li>
+            <li><strong>Activation Support Schemes:</strong> Activation offers (e.g. scheme codes &amp; validity windows) are subject to valid serial/IMEI activation within the specified dates and official ASUS India channel guidelines.</li>
+            <li><strong>Stock &amp; Price Validity:</strong> Daily prices and scheme support are subject to change without prior notice and depend on stock availability at the time of invoicing.</li>
+            <li><strong>Warranty:</strong> All ASUS products carry official ASUS India manufacturer warranty as per model terms.</li>
+          </ul>
+        </div>
+      `;
+    }
+    openModal("legalModal");
   }
 
   // Modal helpers
@@ -1583,6 +1677,10 @@
       localStorage.setItem(STORAGE_KEYS.theme, next);
     });
 
+    document.getElementById("openContactBtn").addEventListener("click", () => openLegalModal("contact"));
+    document.getElementById("openPrivacyBtn").addEventListener("click", () => openLegalModal("privacy"));
+    document.getElementById("openTermsBtn").addEventListener("click", () => openLegalModal("terms"));
+
     document.getElementById("openBagBtn").addEventListener("click", () => { renderBagDrawer(); openModal("bagDrawer"); });
     document.getElementById("openCompareModalBtn").addEventListener("click", openCompareModal);
     document.getElementById("clearCompareBtn").addEventListener("click", () => {
@@ -1636,7 +1734,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        ["detailModal", "compareModal", "bagDrawer", "brandModal", "filtersDrawer"].forEach((id) => {
+        ["detailModal", "compareModal", "bagDrawer", "brandModal", "filtersDrawer", "legalModal"].forEach((id) => {
           if (!document.getElementById(id).hidden) closeModal(id);
         });
       }
