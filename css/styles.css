@@ -253,16 +253,16 @@ body.customer-mode .customer-only-flex { display: flex !important; }
   white-space: nowrap;
 }
 .brand__logo-wrap {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 52px;
+  height: 44px;
+  border-radius: 10px;
   background: #ffffff;
-  border: 1.5px solid rgba(217, 155, 38, 0.45);
-  padding: 2px;
+  border: 1px solid var(--border-strong);
+  padding: 3px;
   display: grid;
   place-items: center;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(217, 56, 41, 0.14);
+  box-shadow: var(--shadow-xs);
   flex-shrink: 0;
 }
 .brand__logo-img {
@@ -276,12 +276,11 @@ body.customer-mode .customer-only-flex { display: flex !important; }
   letter-spacing: 0.06em;
   padding: 2px 7px;
   border-radius: var(--radius-pill);
-  background: var(--gold-soft);
-  color: #9a6700;
-  border: 1px solid rgba(217, 155, 38, 0.4);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(217, 56, 41, 0.25);
   display: none;
 }
-[data-theme="dark"] .brand__badge { color: #fcd34d; }
 
 /* FAQ / AEO Section */
 .faq-section { padding: 8px 0 36px; }
