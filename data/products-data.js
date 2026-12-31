@@ -1,4 +1,4 @@
-window.DEALER_PRODUCTS = {
+window.__INITIAL_PRICE_LIST__ = {
     "generatedAt":  "2026-12-31T13:13:33+05:30",
     "source":  null,
     "total":  557,
