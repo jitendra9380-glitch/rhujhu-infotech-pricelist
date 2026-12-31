@@ -13,7 +13,7 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230057FF'/%3E%3Cpath d='M10 28V12h7.2c3.8 0 6.2 2 6.2 5.1 0 2.3-1.2 4-3.3 4.6L24.4 28h-4.5l-3.7-5.6h-2.1V28H10zm4.1-9h2.7c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-2.7v4z' fill='white'/%3E%3Crect x='26' y='12' width='4' height='16' rx='1' fill='%237DD3FC'/%3E%3C/svg%3E" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231-3" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-4" />
 </head>
 <body>
   <!-- Live Scheme Ticker / Announcement Bar -->
@@ -176,12 +176,18 @@
         <!-- Filter & Sort Bar -->
         <div class="filter-bar">
           <div class="filter-bar__filters">
+            <button type="button" class="all-filters-btn" id="openFiltersBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span>All Filters</span>
+              <span class="all-filters-btn__count" id="activeFilterCount" hidden>0</span>
+            </button>
+
             <div class="select-wrap">
               <label for="cpuFilter" class="sr-only">Processor</label>
               <select id="cpuFilter" class="filter-select">
-                <option value="all">All Processors</option>
+                <option value="all">Processor: All</option>
                 <option value="Intel Core Ultra">Intel Core Ultra</option>
-                <option value="Intel Core">Intel Core (3 / 5 / 7)</option>
+                <option value="Intel Core">Intel Core (3/5/7)</option>
                 <option value="AMD Ryzen">AMD Ryzen</option>
                 <option value="Snapdragon X">Snapdragon X</option>
               </select>
@@ -190,39 +196,42 @@
             <div class="select-wrap">
               <label for="ramFilter" class="sr-only">Memory</label>
               <select id="ramFilter" class="filter-select">
-                <option value="all">All RAM</option>
+                <option value="all">RAM: All</option>
                 <option value="8">8GB RAM</option>
                 <option value="16">16GB RAM</option>
               </select>
             </div>
 
             <div class="select-wrap">
-              <label for="displayFilter" class="sr-only">Display</label>
-              <select id="displayFilter" class="filter-select">
-                <option value="all">All Displays</option>
-                <option value="oled">OLED Only</option>
-                <option value="touch">Touchscreen</option>
-                <option value="14">14.0" Compact</option>
-                <option value="15.6">15.6" Standard</option>
-                <option value="16">16.0" WUXGA</option>
+              <label for="ssdFilter" class="sr-only">SSD Storage</label>
+              <select id="ssdFilter" class="filter-select">
+                <option value="all">SSD: All</option>
+                <option value="256">256GB SSD</option>
+                <option value="512">512GB SSD</option>
+                <option value="1024">1TB SSD</option>
               </select>
             </div>
 
             <div class="select-wrap">
-              <label for="perkFilter" class="sr-only">Features &amp; Perks</label>
-              <select id="perkFilter" class="filter-select">
-                <option value="all">All Features</option>
-                <option value="super-margin">Super Margin (20%+)</option>
-                <option value="mega-activation">Activation ₹15K+</option>
-                <option value="office">Office 2024 Included</option>
-                <option value="fingerprint">Fingerprint Sensor</option>
-                <option value="backlit">Backlit Keyboard</option>
-                <option value="evo">Intel Evo Certified</option>
-                <option value="accessories">Stylus / Sleeve Box</option>
+              <label for="displayFilter" class="sr-only">Screen &amp; Display</label>
+              <select id="displayFilter" class="filter-select">
+                <option value="all">Screen: All</option>
+                <option value="14">14.0" Compact</option>
+                <option value="15.6">15.6" Standard</option>
+                <option value="16">16.0" WUXGA</option>
+                <option value="oled">OLED Display</option>
+                <option value="touch">Touchscreen</option>
               </select>
             </div>
 
-            <button type="button" class="reset-filters-btn" id="resetFiltersBtn" hidden>Reset</button>
+            <div class="select-wrap">
+              <label for="colorFilter" class="sr-only">Color</label>
+              <select id="colorFilter" class="filter-select">
+                <option value="all">Color: All</option>
+              </select>
+            </div>
+
+            <button type="button" class="reset-filters-btn" id="resetFiltersBtn" hidden>Reset All</button>
           </div>
 
           <div class="filter-bar__right">
@@ -251,6 +260,9 @@
             </div>
           </div>
         </div>
+
+        <!-- Active Filter Tags Strip -->
+        <div class="active-tags-bar" id="activeTagsBar" hidden></div>
 
         <!-- Results Status Row -->
         <div class="results-row">
@@ -423,6 +435,24 @@
     </div>
   </div>
 
+  <!-- Main All-Filters Slide-Over Drawer -->
+  <div class="drawer-backdrop drawer-backdrop--left" id="filtersDrawer" hidden aria-modal="true" role="dialog" aria-label="All Product Filters">
+    <div class="drawer-panel drawer-panel--left">
+      <div class="drawer-header">
+        <div>
+          <h2>All Filters</h2>
+          <p class="modal-subtitle">Filter by CPU, RAM, SSD, GPU, Screen, Keyboard, Mouse, Color &amp; Tags</p>
+        </div>
+        <button type="button" class="modal-close" data-close="filtersDrawer" aria-label="Close filters">&times;</button>
+      </div>
+      <div class="drawer-body filters-drawer-body" id="filtersDrawerBody"></div>
+      <div class="drawer-footer filters-drawer-footer">
+        <button type="button" class="btn btn-secondary" id="drawerResetFiltersBtn">Clear All</button>
+        <button type="button" class="btn btn-primary" id="drawerApplyFiltersBtn">Show 32 Models</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Quote / Order Bag Drawer -->
   <div class="drawer-backdrop" id="bagDrawer" hidden aria-modal="true" role="dialog" aria-label="Dealer quote bag">
     <div class="drawer-panel">
@@ -441,9 +471,9 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20261231-3"></script>
-  <script src="data/products-data.js?v=20261231-3"></script>
-  <script src="js/sync.js?v=20261231-3"></script>
-  <script src="js/app.js?v=20261231-3"></script>
+  <script src="data/config.js?v=20261231-4"></script>
+  <script src="data/products-data.js?v=20261231-4"></script>
+  <script src="js/sync.js?v=20261231-4"></script>
+  <script src="js/app.js?v=20261231-4"></script>
 </body>
 </html>
