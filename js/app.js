@@ -1555,20 +1555,33 @@
 
     if (type === "contact") {
       titleEl.textContent = `Contact ${CFG.companyName || "RHUJU Infotech"}`;
-      subEl.textContent = "Direct Dealer Inquiry, Sales Desk & Business Profile";
+      subEl.textContent = "Laptop Orders, Varachha & Nanpura Offices, Emergency Desk";
+      const contactsList = Array.isArray(CFG.contacts) ? CFG.contacts : [];
+      const contactRowsHtml = contactsList
+        .map(
+          (c) => `
+          <div class="contact-row">
+            <div>
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent)">${escapeHtml(c.role)}</div>
+              <strong>${escapeHtml(c.name)}</strong> • <span class="mono">${escapeHtml(c.display)}</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <a class="btn btn-sm btn-secondary" href="tel:+91${escapeHtml(c.phone)}">Call</a>
+              ${c.whatsapp ? `<a class="btn btn-sm btn-green" href="https://wa.me/91${escapeHtml(c.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+            </div>
+          </div>`
+        )
+        .join("");
       bodyEl.innerHTML = `
         <div class="contact-cards">
-          <div class="contact-row">
-            <span>Company</span>
-            <strong>${escapeHtml(CFG.companyName || "RHUJU Infotech")}</strong>
-          </div>
+          ${contactRowsHtml}
           <div class="contact-row">
             <span>Email</span>
             <strong>${CFG.supportEmail ? `<a href="mailto:${escapeHtml(CFG.supportEmail)}" style="color:var(--accent)">${escapeHtml(CFG.supportEmail)}</a>` : "Updating soon"}</strong>
           </div>
           <div class="contact-row">
-            <span>Mobile / WhatsApp</span>
-            <strong>${CFG.whatsappNumber ? `<a href="https://wa.me/${escapeHtml(CFG.whatsappNumber)}" target="_blank" rel="noopener noreferrer" style="color:var(--green-ink)">${escapeHtml(CFG.supportPhoneDisplay || CFG.whatsappNumber)}</a>` : escapeHtml(CFG.supportPhoneDisplay || "Updating soon")}</strong>
+            <span>Varachha Address</span>
+            <strong style="text-align:right;max-width:62%;font-size:12px">${escapeHtml(CFG.officeAddress || "")}</strong>
           </div>
           <div class="contact-row">
             <span>Google Business Profile</span>
@@ -1580,7 +1593,7 @@
           <input type="text" class="lead-input" id="leadName" placeholder="Your Name / Shop Name" required />
           <input type="tel" class="lead-input" id="leadPhone" placeholder="Mobile / WhatsApp Number" required />
           <input type="text" class="lead-input" id="leadModel" placeholder="Model / Qty Requirement (e.g. X1504VAP × 5)" />
-          <button type="submit" class="btn btn-primary">Send Inquiry</button>
+          <button type="submit" class="btn btn-primary">Send Inquiry to Jitendra Patil (WhatsApp)</button>
         </form>
       `;
       document.getElementById("leadInquiryForm").addEventListener("submit", (e) => {
