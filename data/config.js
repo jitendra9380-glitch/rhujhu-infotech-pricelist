@@ -29,6 +29,7 @@ window.PORTAL_CONFIG = {
   whatsappNumber: "919016173099",
   supportPhoneDisplay: "+91 90161 73099",
   supportEmail: "Rhuju.jitendrapatil@gmail.com",
+  secondaryEmail: "rhujuinfotech@gmail.com",
   locationLabel: "South Gujarat Authorized ASUS Distributor • GST Billing",
   officeAddress: "2, Kalidas Nagar Society, Near Trikam Nagar, L.H. Road, Varachha Road, Surat, Gujarat - 395006",
   googleBusinessProfileUrl: "https://maps.app.goo.gl/8eZLY5auLdYzMZPJA",
@@ -50,7 +51,7 @@ window.PORTAL_CONFIG = {
     },
     {
       role: "Nanpura Office (Surat)",
-      name: "Branch Desk",
+      name: "Sales & Dispatch",
       phone: "9016801311",
       display: "+91 90168 01311",
       whatsapp: true
