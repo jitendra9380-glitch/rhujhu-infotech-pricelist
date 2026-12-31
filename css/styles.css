@@ -3664,11 +3664,39 @@ html, body {
 .hero-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 52%, #dc2626 100%) !important;
-  border: 1px solid rgba(250, 204, 21, 0.35) !important;
+  background: linear-gradient(135deg, #5c0a14 0%, #b91c1c 50%, #7f1d1d 100%) !important;
+  border: 1px solid rgba(250, 204, 21, 0.42) !important;
   border-top: 3px solid #facc15 !important;
   color: #ffffff !important;
-  background-image: none !important;
+  box-shadow: 0 14px 34px rgba(127, 29, 29, 0.30) !important;
+}
+.hero-card::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  right: -15%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-card .eyebrow-tag {
+  background: rgba(15, 23, 42, 0.75) !important;
+  color: #fde047 !important;
+  border: 1px solid rgba(250, 204, 21, 0.50) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+.hero-card .customer-mode-banner {
+  background: rgba(15, 23, 42, 0.68) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(250, 204, 21, 0.55) !important;
+  color: #fef08a !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 .hero-card > * {
   position: relative;
