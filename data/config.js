@@ -12,8 +12,15 @@ window.PORTAL_CONFIG = {
   // Public site URL (GitHub Pages)
   siteBaseUrl: "https://jitendra9380-glitch.github.io/rhujhu-infotech-pricelist",
 
-  // Admin Stock Page PIN (used on admin.html)
+  // Admin Stock Page PIN (fallback) & Google Sign-In Config
   adminPin: "9380",
+  // Paste your Google OAuth 2.0 Web Client ID from Google Cloud Console here:
+  // Example: "1234567890-abcxyz.apps.googleusercontent.com"
+  googleClientId: "",
+  // Add all Admin Google Email IDs (lowercase) — only these emails see Admin Stock access
+  adminEmails: [
+    "jitendra9380@gmail.com"
+  ],
 
   // Contact & Lead Details (update with your exact details anytime)
   whatsappNumber: "",
