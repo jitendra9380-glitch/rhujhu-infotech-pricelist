@@ -4,7 +4,7 @@
  */
 window.PORTAL_CONFIG = {
   companyName: "RHUJU Infotech",
-  companyTagline: "Authorized ASUS Channel Partner • Laptops & Desktops",
+  companyTagline: "South Gujarat Authorized Distributor • ASUS Laptops & Desktops",
   brandBadge: "7TH ANNIVERSARY",
   currencySymbol: "₹",
   logoPath: "images/rhuju-logo.jpg",
@@ -19,6 +19,7 @@ window.PORTAL_CONFIG = {
   whatsappNumber: "",
   supportPhoneDisplay: "Coming Soon — Contact Admin",
   supportEmail: "jitendra9380@gmail.com",
+  locationLabel: "South Gujarat Authorized ASUS Distributor • GST Billing",
   officeAddress: "2, Kalidas Nagar Society, Near Trikam Nagar, L.H. Road, Varachha Road, Surat, Gujarat - 395006",
   googleBusinessProfileUrl: "https://maps.app.goo.gl/8eZLY5auLdYzMZPJA",
 
