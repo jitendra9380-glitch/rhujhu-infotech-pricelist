@@ -987,6 +987,22 @@
 
               <div class="price-box">
                 <div class="dealer-price-lines dealer-only">
+                  ${
+                    p.deviceType === "Accessories"
+                      ? `
+                  <div class="dp-line">
+                    <span class="dp-line__lbl">BAU SRP :</span>
+                    <span class="dp-line__val">${fmtPlain(p.srp)}/-</span>
+                  </div>
+                  <div class="dp-line dp-line--act">
+                    <span>T3 MARGIN</span>
+                    <span>${p.t3MarginPct || 0}% (${fmtPlain(p.totalMargin)}/-)</span>
+                  </div>
+                  <div class="dp-line dp-line--nlc">
+                    <span class="dp-line__lbl">T3 DBP :</span>
+                    <span class="dp-line__val">${fmtPlain(p.t3BillingPrice || p.netNlc)}/-</span>
+                  </div>`
+                      : `
                   <div class="dp-line">
                     <span class="dp-line__lbl">BILLING PRICE :</span>
                     <span class="dp-line__val">${fmtPlain(billingWithBag)}/- ${renderBagIconPill(p, true)}</span>
@@ -998,7 +1014,8 @@
                   <div class="dp-line dp-line--nlc">
                     <span class="dp-line__lbl">NET NLC :</span>
                     <span class="dp-line__val">${fmtPlain(p.netNlc)}/- ${renderBagIconPill(p, false)}</span>
-                  </div>
+                  </div>`
+                  }
                   <div class="dp-margin-tag">
                     <span>SRP: <span class="mono" style="text-decoration:line-through;color:var(--ink-3)">${fmtPlain(p.srp)}/-</span></span>
                     <span class="mono">Margin: ${fmtINR(p.totalMargin)}</span>
