@@ -21,13 +21,14 @@ window.PORTAL_CONFIG = {
   googleClientId: "",
   // Add all Admin Google Email IDs (lowercase) — only these emails see Admin Stock access
   adminEmails: [
+    "rhuju.jitendrapatil@gmail.com",
     "jitendra9380@gmail.com"
   ],
 
   // Contact & Lead Details
   whatsappNumber: "919016173099",
   supportPhoneDisplay: "+91 90161 73099",
-  supportEmail: "jitendra9380@gmail.com",
+  supportEmail: "Rhuju.jitendrapatil@gmail.com",
   locationLabel: "South Gujarat Authorized ASUS Distributor • GST Billing",
   officeAddress: "2, Kalidas Nagar Society, Near Trikam Nagar, L.H. Road, Varachha Road, Surat, Gujarat - 395006",
   googleBusinessProfileUrl: "https://maps.app.goo.gl/8eZLY5auLdYzMZPJA",
