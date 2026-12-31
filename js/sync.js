@@ -287,12 +287,17 @@
       if (spec.processorBrand.includes("Ultra")) tags.push("AI Ready");
       if (spec.accessories.length) tags.push(...spec.accessories);
 
+      const stockMap = window.__STOCK_MAP__ || {};
+      const stockQty = Number(stockMap[model.toUpperCase()]) || 0;
+
       products.push({
         id: pn || `SKU-${idx + 1}`,
         segment: seg,
         model,
         partNumber: pn,
         title: `ASUS ${seg} (${model})`,
+        stockQty,
+        inStock: stockQty > 0,
         srp,
         billingPrice: billing,
         billingDiscount,
