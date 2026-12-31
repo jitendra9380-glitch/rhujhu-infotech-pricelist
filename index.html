@@ -97,7 +97,8 @@
 
   <link rel="icon" type="image/jpeg" href="images/rhuju-logo.jpg?v=2" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231-10" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-11" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <!-- Live Scheme Ticker / Announcement Bar -->
@@ -166,6 +167,18 @@
           <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
+
+        <a href="admin.html" class="icon-pill-btn" id="adminHeaderLink" hidden title="Admin Stock Dashboard">
+          <span>Admin Stock ↗</span>
+        </a>
+
+        <div class="gsi-wrap" id="gsiButtonWrap" hidden></div>
+        <div class="user-pill" id="userSessionPill" hidden>
+          <img id="userAvatar" src="" alt="" />
+          <span id="userDisplayName"></span>
+          <span class="user-pill__role" id="userAdminBadge" hidden>ADMIN</span>
+          <button type="button" class="user-pill__out" id="signOutBtn" title="Sign out">&times;</button>
+        </div>
 
         <button type="button" class="bag-btn" id="openBagBtn" aria-label="Open quote bag">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -599,9 +612,9 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20261231-10"></script>
-  <script src="data/products-data.js?v=20261231-10"></script>
-  <script src="js/sync.js?v=20261231-10"></script>
-  <script src="js/app.js?v=20261231-10"></script>
+  <script src="data/config.js?v=20261231-11"></script>
+  <script src="data/products-data.js?v=20261231-11"></script>
+  <script src="js/sync.js?v=20261231-11"></script>
+  <script src="js/app.js?v=20261231-11"></script>
 </body>
 </html>
