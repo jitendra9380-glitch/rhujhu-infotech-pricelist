@@ -1968,6 +1968,8 @@
       localStorage.setItem(STORAGE_KEYS.theme, next);
     });
 
+    document.getElementById("headerAboutBtn")?.addEventListener("click", () => openLegalModal("about"));
+    document.getElementById("headerContactBtn")?.addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("openAboutBtn").addEventListener("click", () => openLegalModal("about"));
     document.getElementById("openContactBtn").addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("openPrivacyBtn").addEventListener("click", () => openLegalModal("privacy"));
