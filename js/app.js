@@ -15,7 +15,7 @@
   const state = {
     meta: INITIAL.meta || {},
     products: normalizeProducts(INITIAL.products || []),
-    activeBrand: "asus-laptops",
+    activeBrand: "all",
     activeSegment: "All",
     search: "",
     cpu: "all",
@@ -151,15 +151,15 @@
 
   function getProductShareUrl(p) {
     const base = (CFG.siteBaseUrl || "").trim().replace(/\/+$/, "");
-    const safeId = encodeURIComponent(p.partNumber || p.id);
+    const safeId = encodeURIComponent(p.id || p.partNumber);
     if (base) {
-      return `${base}/p/${safeId}.html`;
+      return `${base}/#p=${safeId}`;
     }
     const locBase =
       window.location.protocol.startsWith("http")
         ? `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, "")}`
         : "";
-    return locBase ? `${locBase}/p/${safeId}.html` : `#p=${safeId}`;
+    return locBase ? `${locBase}/#p=${safeId}` : `#p=${safeId}`;
   }
 
   function buildWhatsAppShareHref(text) {
@@ -326,9 +326,13 @@
     strip.innerHTML = brands
       .map((b) => {
         const isLive = b.status === "live";
-        const badgeText = isLive ? `LIVE • ${state.products.length} SKUs` : b.badge;
+        const skuCount = b.deviceType
+          ? state.products.filter((p) => p.deviceType === b.deviceType).length
+          : state.products.length;
+        const badgeText = isLive ? `LIVE • ${skuCount} SKUs` : b.badge;
+        const isActive = state.activeBrand === b.id;
         return `
-          <button type="button" class="brand-tile ${isLive ? "is-live is-active" : ""}" data-brand="${escapeHtml(b.id)}">
+          <button type="button" class="brand-tile ${isLive ? "is-live" : ""} ${isActive ? "is-active" : ""}" data-brand="${escapeHtml(b.id)}">
             <div class="brand-tile__top">
               <span class="brand-tile__name">
                 <span class="brand-tile__dot" style="background:${escapeHtml(b.color)}"></span>
@@ -347,6 +351,12 @@
         const brand = brands.find((x) => x.id === btn.dataset.brand);
         if (!brand) return;
         if (brand.status === "live") {
+          state.activeBrand = state.activeBrand === brand.id ? "all" : brand.id;
+          state.activeSegment = "All";
+          renderBrandsStrip();
+          renderBrandsStrip();
+    renderSegmentTabs();
+          renderCatalog();
           document.querySelector(".controls-section").scrollIntoView({ behavior: "smooth" });
         } else {
           openBrandModal(brand);
@@ -452,7 +462,8 @@
     el.querySelectorAll(".seg-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeSegment = btn.dataset.seg;
-        renderSegmentTabs();
+        renderBrandsStrip();
+    renderSegmentTabs();
         renderCatalog();
       });
     });
@@ -747,6 +758,8 @@
   function getFilteredProducts() {
     const q = state.search.trim().toLowerCase();
     let list = state.products.filter((p) => {
+      if (state.activeBrand === "asus-laptops" && p.deviceType !== "Laptop") return false;
+      if (state.activeBrand === "asus-desktops" && p.deviceType !== "Desktop") return false;
       if (state.activeSegment !== "All" && p.segment !== state.activeSegment) return false;
       if (state.cpu !== "all" && p.processorBrand !== state.cpu) return false;
       if (state.ram !== "all" && String(p.ramGB) !== state.ram) return false;
@@ -838,6 +851,7 @@
   }
 
   function resetFilters() {
+    state.activeBrand = "all";
     state.activeSegment = "All";
     state.search = "";
     state.cpu = "all";
@@ -864,6 +878,7 @@
     document.getElementById("colorFilter").value = "all";
     document.getElementById("sortSelect").value = "segment";
 
+    renderBrandsStrip();
     renderSegmentTabs();
     renderCatalog();
     if (!document.getElementById("filtersDrawer").hidden) renderFilterDrawer();
@@ -1511,7 +1526,8 @@
       updateKPIs();
       populateQuickFilterOptions();
       renderBrandsStrip();
-      renderSegmentTabs();
+      renderBrandsStrip();
+    renderSegmentTabs();
       renderCatalog();
       if (manual) toast(`Synced ${state.products.length} live models from Google Sheet!`);
     } else {
