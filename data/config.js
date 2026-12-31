@@ -82,7 +82,7 @@ window.PORTAL_CONFIG = {
       name: "ASUS Laptops",
       category: "Vivobook • Zenbook • TUF • ROG • ProArt",
       status: "live",
-      badge: "LIVE • 263 SKUs",
+      badge: "LIVE • 360 SKUs",
       color: "#D93829",
       description: "Daily updated dealer price list for ASUS Consumer, Gaming (TUF/ROG) & Creator laptops."
     },
@@ -92,7 +92,7 @@ window.PORTAL_CONFIG = {
       name: "ASUS Desktops & AIO",
       category: "Consumer • Gaming • All-in-One",
       status: "live",
-      badge: "LIVE • 180 SKUs",
+      badge: "LIVE • 178 SKUs",
       color: "#D99B26",
       description: "ASUS Consumer Towers (CDT), Gaming Desktops (GDT) & All-in-One (AIO) systems."
     },
