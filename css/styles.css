@@ -825,6 +825,127 @@ body.customer-mode .customer-only-flex { display: flex !important; }
 }
 .results-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 
+/* Main All-Filters Button & Active Tag Chips */
+.all-filters-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-xs);
+  background: var(--ink);
+  color: var(--bg-elev);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 0.16s ease, transform 0.14s ease;
+}
+.all-filters-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.all-filters-btn__count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+.all-filters-btn__count[hidden] { display: none; }
+
+.active-tags-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.active-tags-bar[hidden] { display: none; }
+.active-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(0, 87, 255, 0.22);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.active-tag-chip button {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Left Slide-Over Main Filter Drawer */
+.drawer-backdrop--left { justify-content: flex-start; }
+.drawer-panel--left {
+  border-left: none;
+  border-right: 1px solid var(--border);
+  max-width: 460px;
+  animation: slideInLeft 0.22s ease;
+}
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.filters-drawer-body { gap: 16px; }
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.filter-group:last-child { border-bottom: none; padding-bottom: 0; }
+.filter-group__title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+.filter-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.f-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+.f-chip:hover { border-color: var(--accent); color: var(--ink); }
+.f-chip.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.f-chip__count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.75;
+}
+.filters-drawer-footer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+
 /* Signature 10-Year Dealer Short Format Block */
 .dealer-short-block {
   padding: 9px 10px;
