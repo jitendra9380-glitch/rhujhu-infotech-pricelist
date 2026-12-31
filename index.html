@@ -104,7 +104,7 @@
 
   <link rel="icon" type="image/jpeg" href="images/rhuju-logo.jpg?v=20261231-12" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231-16" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-17" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -177,6 +177,17 @@
     </div>
   </header>
 
+  <!-- Sticky Mobile Search Bar (directly below header on phones) -->
+  <div class="mobile-top-search">
+    <div class="container">
+      <div class="mobile-search-wrap">
+        <svg class="header-search__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="mobileSearchInput" class="header-search__input" placeholder="Search model, TUF, ROG, i5, RTX, 16GB..." autocomplete="off" />
+        <button type="button" class="header-search__clear" id="mobileSearchClearBtn" hidden aria-label="Clear search">&times;</button>
+      </div>
+    </div>
+  </div>
+
   <main class="main-content">
     <!-- Hero + Compact KPI Strip -->
     <section class="hero-strip">
@@ -245,13 +256,6 @@
     <!-- Controls: Segment Tabs + Filter Toolbar -->
     <section class="controls-section">
       <div class="container">
-        <!-- Mobile Search -->
-        <div class="mobile-search-wrap">
-          <svg class="header-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="mobileSearchInput" class="header-search__input" placeholder="Search model, part no., Ryzen, Ultra 5, OLED..." autocomplete="off" />
-          <button type="button" class="header-search__clear" id="mobileSearchClearBtn" hidden aria-label="Clear search">&times;</button>
-        </div>
-
         <!-- Segment Pills -->
         <div class="segment-tabs" id="segmentTabs" role="tablist" aria-label="Product Series"></div>
 
@@ -351,16 +355,16 @@
           <p class="results-count" id="resultsCount">Showing <strong>32</strong> models</p>
           <div class="results-actions">
             <button type="button" class="subtle-action-btn" id="syncBtn" title="Sync latest prices from Google Sheet">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-              <span id="syncStatusText">Sync Sheet</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span id="syncStatusText">Sync</span>
             </button>
             <button type="button" class="subtle-action-btn subtle-action-btn--primary" id="copyAllBroadcastBtn" title="Copy all filtered models in your exact WhatsApp dealer format">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span>Copy All (WA Format)</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy WA</span>
             </button>
             <button type="button" class="subtle-action-btn" id="exportCsvBtn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Download CSV</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>CSV</span>
             </button>
           </div>
         </div>
@@ -604,9 +608,9 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20261231-16"></script>
-  <script src="data/products-data.js?v=20261231-16"></script>
-  <script src="js/sync.js?v=20261231-16"></script>
-  <script src="js/app.js?v=20261231-16"></script>
+  <script src="data/config.js?v=20261231-17"></script>
+  <script src="data/products-data.js?v=20261231-17"></script>
+  <script src="js/sync.js?v=20261231-17"></script>
+  <script src="js/app.js?v=20261231-17"></script>
 </body>
 </html>
