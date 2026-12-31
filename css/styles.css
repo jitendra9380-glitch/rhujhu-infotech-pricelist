@@ -4018,6 +4018,22 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+
+/* Light Blue "+ Add to Quote" Button with White Text (Desktop + Mobile) */
+.card-actions-split .btn-primary,
+#detailAddBagBtn.btn-primary,
+[data-add-bag].btn-primary {
+  background: #0ea5e9 !important;
+  border: 1px solid #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(14, 165, 233, 0.25);
+}
+.card-actions-split .btn-primary:hover,
+#detailAddBagBtn.btn-primary:hover,
+[data-add-bag].btn-primary:hover {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
 @media print {
   .scheme-bar, .site-header .header-search, .header-actions, .brands-section,
   .controls-section, .benefits-section, .mobile-nav, .compare-tray,
