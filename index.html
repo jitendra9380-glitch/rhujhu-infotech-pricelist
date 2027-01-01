@@ -116,7 +116,7 @@
 
   <link rel="icon" type="image/jpeg" href="images/rhuju-logo.jpg?v=20261231-12" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231-76" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-77" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -154,6 +154,9 @@
 
       <!-- Header Actions -->
       <div class="header-actions">
+        <button type="button" class="ai-finder-btn" id="openAiFinderBtn" title="AI Spec Matcher — Paste customer specs to find matching in-stock ASUS models">
+          <span>✨ AI Finder</span>
+        </button>
         <button type="button" class="icon-pill-btn" id="customerModeBtn" aria-pressed="false" title="Hide dealer prices & margins when showing screen to customers">
           <svg class="icon-eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
           <svg class="icon-eye-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
@@ -200,13 +203,14 @@
 
   <!-- Sticky Mobile Search Bar (directly below header on phones) -->
   <div class="mobile-top-search">
-    <div class="container">
+    <div class="container mobile-top-search__row">
       <div class="mobile-search-wrap">
         <svg class="header-search__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="search" id="mobileSearchInput" class="header-search__input" placeholder="Search model, TUF, ROG, i5, RTX, 16GB..." autocomplete="off" />
         <button type="button" class="header-search__clear" id="mobileSearchClearBtn" hidden aria-label="Clear search">&times;</button>
         <div class="search-dropdown" id="mobileSearchDropdown" hidden></div>
       </div>
+      <button type="button" class="ai-finder-btn ai-finder-btn--mobile" id="mobileAiFinderBtn" title="AI Spec Matcher">✨ AI</button>
     </div>
   </div>
 
@@ -630,6 +634,37 @@
     </div>
   </div>
 
+  <!-- AI Spec Matcher Modal -->
+  <div class="modal-backdrop" id="aiMatcherModal" hidden aria-modal="true" role="dialog" aria-labelledby="aiMatcherTitle">
+    <div class="modal-dialog modal-dialog--lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="aiMatcherTitle">✨ AI Spec Matcher — Instant Model Finder</h2>
+          <p class="modal-subtitle">Paste any customer requirement or specs — we match the best In-Stock ASUS models instantly</p>
+        </div>
+        <button type="button" class="modal-close" data-close="aiMatcherModal" aria-label="Close AI Matcher">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:16px 20px;">
+        <div class="ai-input-box">
+          <textarea id="aiSpecInput" class="ai-spec-textarea" rows="2" placeholder="Example: i5 16GB 512GB 15.6 FHD Office under 55000  OR  Ryzen 7 RTX 4050 Gaming  OR  All-in-One i5..."></textarea>
+          <div class="ai-input-controls">
+            <input type="number" id="aiBudgetInput" class="po-input" placeholder="Max Budget ₹ (Optional)" inputmode="numeric" />
+            <button type="button" class="btn btn-primary" id="aiFindBtn">✨ Find Best Models</button>
+          </div>
+          <div class="ai-prompt-chips">
+            <button type="button" class="ai-chip" data-ai-preset="i3 8GB 512GB Office under 40000">Student &lt; 40K</button>
+            <button type="button" class="ai-chip" data-ai-preset="i5 16GB 512GB Office">i5 + 16GB + Office</button>
+            <button type="button" class="ai-chip" data-ai-preset="RTX 4050 Gaming 16GB">RTX Gaming</button>
+            <button type="button" class="ai-chip" data-ai-preset="OLED Core Ultra Thin Light">OLED Thin &amp; Light</button>
+            <button type="button" class="ai-chip" data-ai-preset="All-in-One AIO Desktop">All-in-One PC</button>
+            <button type="button" class="ai-chip" data-ai-preset="Desktop Tower Core">Desktop Tower</button>
+          </div>
+        </div>
+        <div id="aiResultsWrap" class="ai-results-wrap"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Legal & Contact Modal (Privacy Policy / Terms / Contact Us) -->
   <div class="modal-backdrop" id="legalModal" hidden aria-modal="true" role="dialog" aria-labelledby="legalModalTitle">
     <div class="modal-dialog modal-dialog--lg">
@@ -647,10 +682,10 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20261231-76"></script>
-  <script src="data/products-data.js?v=20261231-76"></script>
-  <script src="data/stock-map.js?v=20261231-76"></script>
-  <script src="js/sync.js?v=20261231-76"></script>
-  <script src="js/app.js?v=20261231-76"></script>
+  <script src="data/config.js?v=20261231-77"></script>
+  <script src="data/products-data.js?v=20261231-77"></script>
+  <script src="data/stock-map.js?v=20261231-77"></script>
+  <script src="js/sync.js?v=20261231-77"></script>
+  <script src="js/app.js?v=20261231-77"></script>
 </body>
 </html>
