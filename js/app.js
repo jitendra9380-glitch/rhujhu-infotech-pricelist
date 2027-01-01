@@ -2083,7 +2083,7 @@
       <div class="ugc-poster-section">
         <div class="ugc-poster-toolbar">
           <span class="ugc-poster-toolbar__title">✨ Spec Poster (${escapeHtml(seriesTitle)} • ${escapeHtml(p.model)})</span>
-          <button type="button" class="btn btn-sm btn-primary" id="detailDownloadPosterBtn">⬇ Download Poster PNG</button>
+          <button type="button" class="btn btn-sm btn-primary" id="detailDownloadPosterBtn">⬇ Download Poster JPG</button>
         </div>
         <div class="ugc-poster ugc-poster--gemini ${themeCls}" id="ugcPosterCard">
           <div class="ugc-gem-head">
@@ -2209,17 +2209,17 @@
       const h = img.height * ratio;
       ctx.drawImage(img, 450 - w / 2, 385 - h / 2, w, h);
       const a = document.createElement("a");
-      a.download = `${p.model}-RHUJU-Poster.png`;
-      a.href = canvas.toDataURL("image/png");
+      a.download = `${p.model}-RHUJU-Poster.jpg`;
+      a.href = canvas.toDataURL("image/jpeg", 0.95);
       a.click();
-      toast(`Poster downloaded: ${p.model}`);
+      toast(`Poster JPG downloaded: ${p.model}`);
     };
     img.onerror = () => {
       const a = document.createElement("a");
-      a.download = `${p.model}-RHUJU-Poster.png`;
-      a.href = canvas.toDataURL("image/png");
+      a.download = `${p.model}-RHUJU-Poster.jpg`;
+      a.href = canvas.toDataURL("image/jpeg", 0.95);
       a.click();
-      toast(`Poster downloaded: ${p.model}`);
+      toast(`Poster JPG downloaded: ${p.model}`);
     };
     img.src = getProductPosterImage(p);
   }
