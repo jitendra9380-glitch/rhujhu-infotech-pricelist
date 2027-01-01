@@ -4372,11 +4372,19 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
 .ugc-gem-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 7px;
 }
 @media (max-width: 560px) {
   .ugc-gem-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .ugc-gem-pill {
+    padding: 6px 5px;
+    gap: 4px;
+  }
+  .ugc-gem-pill__txt {
+    font-size: 9.5px;
   }
 }
 .ugc-gem-pill {
