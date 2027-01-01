@@ -1353,7 +1353,7 @@
             warrantyRow
               ? `<div class="warranty-detail-card">
                   <div class="warranty-detail-card__head">
-                    <span>🛡️ <strong>ASUS Warranty Extension Offer</strong> (${escapeHtml(warrantyRow.segment)} • 1st–15th Jan)</span>
+                    <span>🛡️ <strong>ASUS Warranty Extension Offer</strong> (${escapeHtml(warrantyRow.segment)} • ${WARRANTY_EXTEND_DURATION})</span>
                     <button type="button" class="warranty-link-btn" id="detailWarrantyTcBtn">Full Table &amp; T&amp;C →</button>
                   </div>
                   <div class="warranty-detail-card__grid">
@@ -1779,6 +1779,8 @@
     }
   }
 
+  // Warranty Extension Offer is always valid for the full calendar month
+  const WARRANTY_EXTEND_DURATION = "1st Jan – 31st Jan 2027";
   const WARRANTY_EXTEND_TABLE = [
     { segment: "AIO", wep1: "-", wep1Ladp2: "-", wep2: "1,349", wep2Ladp3: "-" },
     { segment: "DT/GDT", wep1: "-", wep1Ladp2: "-", wep2: "1,499", wep2Ladp3: "-" },
@@ -2190,7 +2192,7 @@
       });
     } else if (type === "warranty") {
       titleEl.textContent = "ASUS Warranty Extension Offer";
-      subEl.textContent = "New Year Deals (1st–15th Jan) • WEP & Accidental Damage Protection (LADP)";
+      subEl.textContent = `New Year Deals (${WARRANTY_EXTEND_DURATION}) • WEP & Accidental Damage Protection (LADP)`;
       bodyEl.innerHTML = `
         <div class="legal-prose">
           <div class="warranty-highlight-box">
