@@ -1599,7 +1599,22 @@
           </div>
           ${buildMarketingPosterHtml(p)}
           ${
-            warrantyRow
+            p.deviceType === "Accessories"
+              ? `<div class="warranty-detail-card">
+                  <div class="warranty-detail-card__head">
+                    <span>🚚 <strong>ASUS Free Doorstep Replacement (Pick-Up &amp; Return)</strong></span>
+                    <a class="warranty-link-btn" href="https://www.asus.com/in/content/accessories-doorstep-replacement/" target="_blank" rel="noopener noreferrer">Official Page ↗</a>
+                  </div>
+                  <div class="warranty-detail-card__grid">
+                    <span><strong>Warranty:</strong> ${escapeHtml(p.processor || "ASUS Official Warranty")}</span>
+                    <span><strong>Toll-Free:</strong> <a href="tel:18002090365" style="color:inherit;font-weight:800;">📞 1800-209-0365</a></span>
+                    <span style="grid-column:1 / -1;"><strong>Support Timeline:</strong> Monday – Saturday, 9:00 AM – 6:00 PM (Excl. Sundays &amp; Holidays)</span>
+                  </div>
+                  <div class="warranty-detail-card__sub">
+                    <strong>How It Works:</strong> 1. Call 1800-209-0365 &amp; verify warranty → 2. Free Doorstep Pick-Up → 3. ASUS Service &amp; QC (Repair/Replace) → 4. Free Doorstep Return (Eligible: Mice, Keyboards, Adapters, Docks, Dongles &amp; Backpacks).
+                  </div>
+                </div>`
+              : warrantyRow
               ? `<div class="warranty-detail-card">
                   <div class="warranty-detail-card__head">
                     <span>🛡️ <strong>ASUS Warranty Extension Offer</strong> (${escapeHtml(warrantyRow.segment)} • ${WARRANTY_EXTEND_DURATION})</span>
@@ -2106,7 +2121,13 @@
   }
 
   function renderCardWarrantyPill(p) {
-    if (p.deviceType === "Accessories") return "";
+    if (p.deviceType === "Accessories") {
+      const wText = String(p.processor || "Official Warranty").replace(/^Warranty:\s*/i, "");
+      return `<button type="button" class="card-warranty-pill" data-open-detail="${escapeHtml(p.id)}" title="ASUS Free Doorstep Replacement (PUR) • Call 1800-209-0365 (Mon–Sat, 9 AM–6 PM)">
+        <span class="card-warranty-pill__seg">🚚 Doorstep PUR • ${escapeHtml(wText)}</span>
+        <span class="card-warranty-pill__rates">📞 1800-209-0365</span>
+      </button>`;
+    }
     const w = getWarrantyExtendForProduct(p);
     if (!w) return "";
     const parts = [];
