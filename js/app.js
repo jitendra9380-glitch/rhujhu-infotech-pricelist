@@ -1063,7 +1063,7 @@
               </div>
 
               <div class="card-top-meta">
-                <span class="card-segment">ASUS ${escapeHtml(p.segment)}</span>
+                <span class="card-segment">${escapeHtml(/^asus\b/i.test(p.segment || "") ? p.segment : `ASUS ${p.segment}`)}</span>
                 <button type="button" class="card-pn" data-copy-pn="${escapeHtml(p.partNumber)}" title="Click to copy part number">${escapeHtml(p.partNumber)}</button>
               </div>
               ${
