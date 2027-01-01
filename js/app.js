@@ -2814,7 +2814,38 @@
     start();
   }
 
+  function initUiSwitcher() {
+    const allowed = ["medusa", "tailadmin", "tabler", "bagisto", "shadcn"];
+    const labels = {
+      medusa: "1. Medusa B2B",
+      tailadmin: "2. TailAdmin",
+      tabler: "3. Tabler",
+      bagisto: "4. Bagisto",
+      shadcn: "5. Shadcn"
+    };
+    const params = new URLSearchParams(window.location.search);
+    const paramUi = (params.get("ui") || "").toLowerCase();
+    const savedUi = (localStorage.getItem("rhujhu_ui_theme") || "medusa").toLowerCase();
+    const initialUi = allowed.includes(paramUi) ? paramUi : (allowed.includes(savedUi) ? savedUi : "medusa");
+
+    const applyUi = (ui, showMsg) => {
+      const next = allowed.includes(ui) ? ui : "medusa";
+      document.documentElement.setAttribute("data-ui", next);
+      localStorage.setItem("rhujhu_ui_theme", next);
+      document.querySelectorAll("[data-ui-choice]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.uiChoice === next);
+      });
+      if (showMsg) toast(`Theme Preview: ${labels[next] || next}`);
+    };
+
+    applyUi(initialUi, false);
+    document.querySelectorAll("[data-ui-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => applyUi(btn.dataset.uiChoice, true));
+    });
+  }
+
   // Boot
+  initUiSwitcher();
   initBranding();
   initHeroSlider();
   initGoogleSignIn();
