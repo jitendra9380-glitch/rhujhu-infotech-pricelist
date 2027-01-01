@@ -2146,11 +2146,40 @@
     return "ugc-poster--consumer";
   }
 
+  const DEDICATED_GEMINI_POSTERS = {
+    "X1504VAP-BQ1321WS": "images/poster-X1504VAP-BQ1321WS.jpg",
+    "FA506NCG-HN443WS": "images/poster-FA506NCG-HN443WS.jpg",
+    "V440VAB-KBC3005WS": "images/poster-V440VAB-KBC3005WS.jpg",
+    "V501MV-03100U029W": "images/poster-V501MV-03100U029W.jpg"
+  };
+
+  function getDedicatedPosterUrl(p) {
+    const k = String(p.model || "").toUpperCase().trim();
+    return DEDICATED_GEMINI_POSTERS[k] || "";
+  }
+
   function buildMarketingPosterHtml(p) {
+    const dedicatedUrl = getDedicatedPosterUrl(p);
     const themeCls = getPosterThemeClass(p);
     const imgSrc = getProductPosterImage(p);
     const isGaming = themeCls !== "ugc-poster--consumer";
     const seriesTitle = getOfficialSeriesName(p) || `ASUS ${p.segment}`;
+    if (dedicatedUrl) {
+      return `
+        <div class="ugc-poster-section">
+          <div class="ugc-poster-toolbar">
+            <span class="ugc-poster-toolbar__title">✨ Gemini 800×1067 Spec Poster (${escapeHtml(p.model)})</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-green" id="detailSharePosterBtn">Share JPG</button>
+              <button type="button" class="btn btn-sm btn-primary" id="detailDownloadPosterBtn">⬇ Download JPG</button>
+            </div>
+          </div>
+          <div class="ugc-poster ugc-poster--dedicated" id="ugcPosterCard" style="padding:0;overflow:hidden;border-radius:16px;border:1px solid #cbd5e1;background:#fff;">
+            <img src="${escapeHtml(dedicatedUrl)}" alt="${escapeHtml(seriesTitle)} ${escapeHtml(p.model)}" style="width:100%;height:auto;display:block;" />
+          </div>
+        </div>
+      `;
+    }
     const subLine = isDesktopNoColor(p)
       ? `${p.model} | PN: ${p.partNumber}`
       : `${p.colorName} | ${p.model}`;
@@ -2206,6 +2235,38 @@
   }
 
   function downloadMarketingPosterPng(p, shareMode = false) {
+    const dedicatedUrl = getDedicatedPosterUrl(p);
+    const fileName = `${p.model}-RHUJU-Poster.jpg`;
+    if (dedicatedUrl) {
+      fetch(dedicatedUrl)
+        .then((r) => r.blob())
+        .then(async (blob) => {
+          if (shareMode && navigator.share) {
+            const file = new File([blob], fileName, { type: "image/jpeg" });
+            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({
+                  files: [file],
+                  title: `${getOfficialDisplayTitle(p)}`,
+                  text: buildDealerFormatText(p, state.customerMode)
+                });
+                return;
+              } catch (_) {}
+            }
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.download = fileName;
+          a.href = url;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast(`Poster JPG downloaded: ${p.model}`);
+        })
+        .catch(() => {
+          window.open(dedicatedUrl, "_blank", "noopener,noreferrer");
+        });
+      return;
+    }
     const canvas = document.createElement("canvas");
     canvas.width = 900;
     canvas.height = 1120;
