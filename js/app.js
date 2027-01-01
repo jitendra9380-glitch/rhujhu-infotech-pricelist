@@ -71,6 +71,13 @@
       const storageGen =
         p.storageGen ||
         (/4\.0|G4|GEN\s*4/i.test(specAll) ? "PCIe 4.0" : /3\.0|G3|GEN\s*3/i.test(specAll) ? "PCIe 3.0" : "");
+      const specNoNonTouch = specAll.replace(/non[-\s]*touch/gi, "");
+      const realTouch =
+        /\b(touch|touchscreen)\b/i.test(specNoNonTouch) ||
+        /flip/i.test(String(p.segment || "")) ||
+        /^(tp\d|ux84|ht74)/i.test(String(p.model || ""));
+      const rawTags = Array.isArray(p.tags) ? p.tags : p.tags ? [p.tags] : [];
+      const cleanTags = realTouch ? rawTags : rawTags.filter((t) => !/^touch$/i.test(String(t || "").trim()));
       return {
         ...p,
         image: String(p.image || "").replace(/\.png$/i, ".jpg"),
@@ -80,13 +87,13 @@
         storageGen,
         resShort,
         isOLED: p.isOLED != null ? p.isOLED : /OLED/i.test(specAll),
-        isTouch: p.isTouch != null ? p.isTouch : /TOUCH/i.test(specAll),
+        isTouch: realTouch,
         hasOffice: p.hasOffice != null ? p.hasOffice : /OFFICE|MSO|M365/i.test(String(p.office || "")),
         displayShort: p.displayShort || p.screenSize || "-",
         keyboard: p.keyboard || (p.backlitKB ? "Backlit KB" : "Standard KB"),
         mouse: p.mouse || "",
         bagExtra: p.bagExtra != null ? p.bagExtra : (p.bagPrice || 0),
-        tags: Array.isArray(p.tags) ? p.tags : p.tags ? [p.tags] : [],
+        tags: cleanTags,
         accessories: Array.isArray(p.accessories)
           ? p.accessories
           : p.accessories
@@ -3199,7 +3206,7 @@
 
     // Form Factor & Features
     addRule(/oled/i.test(q), Boolean(p.isOLED) || /oled/i.test(blob), 20, "OLED Display");
-    addRule(/touch/i.test(q), /touch/i.test(blob), 18, "Touchscreen");
+    addRule(/touch/i.test(q), Boolean(p.isTouch), 18, "Touchscreen");
     addRule(/flip|2-in-1|360/i.test(q), /flip/i.test(blob), 22, "Flip Convertible");
     addRule(/office|mso|student/i.test(q), Boolean(p.hasOffice) || /office/i.test(blob), 12, "MS Office 2024");
     addRule(/\baio\b|all[\s-]*in[\s-]*one/i.test(q), isAioProduct(p), 30, "All-in-One PC");
