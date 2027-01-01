@@ -179,6 +179,14 @@
     return parts.join(" ");
   }
 
+  function isDesktopNoColor(p) {
+    const dt = String(p.deviceType || "").toLowerCase();
+    const cat = String(p.category || "").toLowerCase();
+    const seg = String(p.segment || "").toLowerCase();
+    if (cat.includes("aio") || cat.includes("all-in-one") || seg.includes("aio")) return false;
+    return dt === "desktop" || cat.includes("desktop") || seg.includes("desktop");
+  }
+
   function buildShortSpecLines(p) {
     const line1Parts = [p.processor];
     if (p.evo) line1Parts.push("EVO");
@@ -196,7 +204,7 @@
     const line3Parts = [];
     line3Parts.push(p.hasOffice ? "MSO 24 + M365" : "Win 11 Home");
     if (p.accessories && p.accessories.length) line3Parts.push(p.accessories.join(" + "));
-    line3Parts.push((p.colorName || "").toUpperCase());
+    if (!isDesktopNoColor(p) && p.colorName) line3Parts.push((p.colorName || "").toUpperCase());
 
     return [line1Parts.join(" | "), line2Parts.join(" | "), line3Parts.join(" | ")];
   }
@@ -1020,10 +1028,14 @@
             <div class="card-body">
               <div class="card-top-badges">
                 <div class="badges-left">
-                  <span class="color-chip-inline">
+                  ${
+                    isDesktopNoColor(p)
+                      ? ""
+                      : `<span class="color-chip-inline">
                     <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
                     ${escapeHtml(p.colorName.toUpperCase())}
-                  </span>
+                  </span>`
+                  }
                   ${badges.join("")}
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
@@ -1233,10 +1245,14 @@
         <div class="detail-info">
           <div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
-              <span class="color-chip-inline">
+              ${
+                isDesktopNoColor(p)
+                  ? ""
+                  : `<span class="color-chip-inline">
                 <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
                 ${escapeHtml(p.colorName)}
-              </span>
+              </span>`
+              }
               ${p.tags.map((t) => `<span class="micro-badge micro-badge--blue">${escapeHtml(t)}</span>`).join("")}
             </div>
             <span class="card-segment">${escapeHtml(p.segment)}</span>
