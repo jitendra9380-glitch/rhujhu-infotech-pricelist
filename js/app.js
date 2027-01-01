@@ -93,9 +93,12 @@
       }
 
       let cleanScreen = String(p.screenSize || "").trim();
-      const scrM = rawSpec.match(/\b(13\.3|13\.4|14\.0|14|15\.6|16\.0|16|17\.3|18\.0|23\.8|27\.0)\s*(?:"|''|-?inch|\bFHD|\bWUXGA|\bWQXGA|\bTouch|\bOLED|\b4K|\b2\.5K)/i);
+      const scrM = rawSpec.match(/\b(13\.3|13\.4|14\.0|14|15\.6|16\.0|16|17\.3|18\.0|23\.8|24(?:\.0)?|27(?:\.0)?)\s*(?:"|''|-?inch|\bFHD|\bWUXGA|\bWQXGA|\bTouch|\bOLED|\b4K|\b2\.5K|\s*\/)/i);
       if (scrM) {
         cleanScreen = `${scrM[1]}"`;
+      }
+      if (String(p.deviceType || "").toLowerCase() === "desktop" && !/aio|all-in-one/i.test(`${p.category} ${p.segment}`) && !/^(v440|v470|vm240|vm441)/i.test(String(p.model || ""))) {
+        cleanScreen = "-";
       }
       let cleanColor = String(p.colorName || "").trim();
       if (/pure\s*grey/i.test(rawSpec)) cleanColor = "PURE GREY";
@@ -151,11 +154,12 @@
         mouse: p.mouse || "",
         bagExtra: p.bagExtra != null ? p.bagExtra : (p.bagPrice || 0),
         tags: cleanTags,
-        accessories: Array.isArray(p.accessories)
+        accessories: (Array.isArray(p.accessories)
           ? p.accessories
           : p.accessories
           ? [p.accessories]
           : []
+        ).filter((a) => !/^(no|no\s*bag|no\s*kit|n\/a|-|0)$/i.test(String(a || "").trim()))
       };
     });
   }
@@ -227,12 +231,22 @@
     if (p.deviceType === "Accessories") return p.storage || "";
     if (!p.storageGB) return p.storage || "512GB SSD";
     const lbl = p.storageGB >= 1024 ? `${Math.round(p.storageGB / 1024)}TB` : `${p.storageGB}GB`;
+    if (p.storageGen === "eMMC") return `${lbl} eMMC`;
     const gen = p.storageGen === "PCIe 4.0" ? "PCIE G4" : p.storageGen === "PCIe 3.0" ? "PCIE G3" : "PCIE";
     return `${lbl} ${gen} SSD`;
   }
 
   function formatDisplayShort(p) {
     if (p.deviceType === "Accessories") return p.rawSpec || p.ram || "";
+    if (isDesktopNoColor(p)) {
+      const m = String(p.rawSpec || "").match(/\b(9L|15L|20L)\b/i);
+      return m ? `${m[1].toUpperCase()} Tower Desktop` : "Tower Desktop";
+    }
+    if (isAioProduct(p)) {
+      const scr = p.screenSize && p.screenSize !== "-" ? `${p.screenSize} ` : "";
+      const touch = p.isTouch ? " Touch" : "";
+      return `${scr}${p.resShort || "FHD"}${touch} All-in-One`.trim();
+    }
     const nits = (p.brightness || "").replace(/\s+nits/i, "nits").replace(/\s+HDR/i, " HDR");
     const type = p.isOLED ? "OLED" : "AG";
     const touch = p.isTouch ? " Touch" : "";
