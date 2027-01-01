@@ -3263,9 +3263,10 @@
               ? `<span class="ai-tier-badge ai-tier-badge--best">Best Overall</span>`
               : "";
           const priceHtml = state.customerMode
-            ? `<span class="ai-price-main">Retail SRP: <strong>${fmtINR(p.srp)}</strong></span>`
-            : `<span class="ai-price-main">Net NLC: <strong>₹${fmtPlain(p.netNlc)}/-</strong></span>
-               <span class="ai-price-sub">Billing: ₹${fmtPlain(getBillingWithBag(p))}/- • Act: ₹${fmtPlain(p.activationOffer)}/-</span>`;
+            ? `<span class="ai-price-main">Retail SRP: <strong>${fmtINR(p.srp)}</strong></span>
+               <span class="ai-price-sub">MRP: ₹${fmtPlain(p.mrp || p.srp)}/-</span>`
+            : `<span class="ai-price-main">Net NLC: <strong>₹${fmtPlain(p.netNlc)}/-</strong> ${renderBagIconPill(p, false)}</span>
+               <span class="ai-price-sub">Billing: ₹${fmtPlain(getBillingWithBag(p))}/- • Act: ₹${fmtPlain(p.activationOffer)}/- • SRP: ₹${fmtPlain(p.srp)}/-</span>`;
           return `
             <div class="ai-match-card">
               <div class="ai-match-card__top">
@@ -3275,7 +3276,7 @@
                 </div>
                 <span class="card-pn mono">${escapeHtml(p.partNumber)}</span>
               </div>
-              <div class="ai-match-specs">${escapeHtml(buildShortSpecLines(p).join(" • "))}</div>
+              <div class="ai-match-specs"><strong>Specs:</strong> ${escapeHtml(buildShortSpecLines(p).join(" • "))}</div>
               ${renderFeatureSymbols(p)}
               ${reasons.length ? `<div class="ai-reason-row">${reasons.map((r) => `<span class="ai-reason-tag">${escapeHtml(r)}</span>`).join("")}</div>` : ""}
               <div class="ai-match-footer">
@@ -3283,6 +3284,7 @@
                 <div class="ai-match-actions">
                   <button type="button" class="btn btn-sm btn-primary" data-ai-add="${escapeHtml(p.id)}">+ Punch Order</button>
                   <button type="button" class="btn btn-sm btn-secondary" data-ai-detail="${escapeHtml(p.id)}">Specs</button>
+                  <a class="btn btn-sm btn-green" href="${escapeHtml(buildWhatsAppShareHref(buildDealerFormatText(p, state.customerMode)))}" target="_blank" rel="noopener noreferrer">Share</a>
                 </div>
               </div>
             </div>
