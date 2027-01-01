@@ -1471,8 +1471,7 @@
             <h2 class="detail-title" id="detailModalTitle">${escapeHtml(getOfficialDisplayTitle(p))}</h2>
             ${
               p.deviceType !== "Accessories"
-                ? `<p class="detail-official-headline">${escapeHtml(getOfficialHeadline(p))}</p>
-                   <div class="detail-official-desc"><strong>Product Description:</strong> ${escapeHtml(getOfficialDescription(p))}</div>`
+                ? `<div class="detail-official-desc"><strong>Product Description:</strong> ${escapeHtml(getOfficialDescription(p))}</div>`
                 : ""
             }
             ${
