@@ -1317,7 +1317,7 @@
 
                 <div class="customer-only" style="width:100%">
                   <div class="price-row-main">
-                    <span class="price-srp-label" style="font-size:11px">${p.deviceType === "Accessories" ? "Retail SRP" : "Retail SRP (Without Bag)"}</span>
+                    <span class="price-srp-label" style="font-size:11px">Retail SRP</span>
                     <span class="price-srp">${fmtINR(p.srp)}</span>
                   </div>
                   ${p.mrp && p.mrp > p.srp ? `<div style="font-size:10px;color:var(--ink-3);text-align:right;margin-top:2px">MRP: <span style="text-decoration:line-through">${fmtINR(p.mrp)}</span></div>` : ""}
@@ -1496,7 +1496,7 @@
 
           <div class="waterfall-card">
             <div class="wf-row">
-              <span>${p.deviceType === "Accessories" ? "BAU Retail SRP" : "Retail SRP (Without Bag)"}</span>
+              <span>${p.deviceType === "Accessories" ? "BAU Retail SRP" : "Retail SRP"}</span>
               <strong>${fmtINR(p.srp)}</strong>
             </div>
             <div class="dealer-only" style="display:flex;flex-direction:column;gap:7px">
