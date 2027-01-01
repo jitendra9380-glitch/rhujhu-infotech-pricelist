@@ -1470,11 +1470,6 @@
             <span class="card-segment">${escapeHtml(getOfficialSeriesName(p) || p.segment)}</span>
             <h2 class="detail-title" id="detailModalTitle">${escapeHtml(getOfficialDisplayTitle(p))}</h2>
             ${
-              p.deviceType !== "Accessories"
-                ? `<div class="detail-official-desc"><strong>Product Description:</strong> ${escapeHtml(getOfficialDescription(p))}</div>`
-                : ""
-            }
-            ${
               p.deviceType === "Accessories" && p.image
                 ? `<div class="detail-acc-thumb"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
                 : ""
