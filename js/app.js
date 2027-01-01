@@ -2124,86 +2124,90 @@
     const themeCls = getPosterThemeClass(p);
     const isTuf = themeCls === "ugc-poster--tuf";
     const isGaming = themeCls === "ugc-poster--gaming";
+    const seriesTitle = getOfficialSeriesName(p) || `ASUS ${p.segment}`;
+    const subLine = isDesktopNoColor(p) ? `${p.model} | PN: ${p.partNumber}` : `${p.colorName} | ${p.model}`;
 
-    // Background gradient
+    // Clean Gemini-style light geometric gradient
     const bg = ctx.createLinearGradient(0, 0, 900, 1120);
     if (isTuf) {
       bg.addColorStop(0, "#f8fafc");
+      bg.addColorStop(0.55, "#fef3c7");
       bg.addColorStop(1, "#e2e8f0");
     } else if (isGaming) {
       bg.addColorStop(0, "#eff6ff");
-      bg.addColorStop(1, "#dbeafe");
+      bg.addColorStop(0.55, "#e0e7ff");
+      bg.addColorStop(1, "#fce7f3");
     } else {
-      bg.addColorStop(0, "#0f172a");
-      bg.addColorStop(0.55, "#1d4ed8");
-      bg.addColorStop(1, "#0284c7");
+      bg.addColorStop(0, "#f8fafc");
+      bg.addColorStop(0.5, "#eff6ff");
+      bg.addColorStop(1, "#fefce8");
     }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 900, 1120);
 
-    const accent = isTuf ? "#ea580c" : isGaming ? "#0284c7" : "#facc15";
-    const inkMain = isTuf || isGaming ? "#0f172a" : "#ffffff";
-    const inkSub = isTuf || isGaming ? "#334155" : "#e0f2fe";
+    // Centered Title & Subtitle
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "800 44px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(seriesTitle, 450, 74);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 22px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(subLine, 450, 112);
 
-    // Header
-    ctx.fillStyle = inkMain;
-    ctx.font = "800 32px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("ASUS", 44, 62);
-    ctx.fillStyle = accent;
-    ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("RHUJU INFOTECH • SOUTH GUJARAT", 530, 58);
-
-    // Title
-    ctx.fillStyle = accent;
-    ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(`ASUS ${p.segment}`, 44, 120);
-    ctx.fillStyle = inkMain;
-    ctx.font = "800 40px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(p.model, 44, 168);
-    ctx.fillStyle = inkSub;
-    ctx.font = "600 18px 'JetBrains Mono', monospace";
-    ctx.fillText(`PN: ${p.partNumber}  |  ${String(p.colorName || "").toUpperCase()}`, 44, 202);
-
-    // Spec Cards
-    const specs = [
-      ["PROCESSOR", p.processor],
-      ["GRAPHICS", p.gpu && p.gpu !== "-" ? p.gpu : "Integrated Graphics"],
-      ["MEMORY", p.ram],
-      ["STORAGE", p.storage],
-      ["DISPLAY", `${p.screenSize} ${p.resolution}`],
-      ["OS & OFFICE", `${p.os || "Win 11"} • ${p.office || "-"}`]
+    // 3x3 Spec Pills
+    const badges = [
+      `⚡ ${p.processor} Processor`,
+      `🧠 ${p.ram} RAM`,
+      `💾 ${p.storage}`,
+      `🖥️ ${p.deviceType === "Desktop" && !isAioProduct(p) ? (p.gpu && p.gpu !== "-" ? p.gpu : "Tower Desktop PC") : `${formatDisplayShort(p)} Display`}`,
+      `🪟 ${p.hasOffice ? "Win 11 Home + Office Home 2024" : (p.os || "Windows 11 Home")}`,
+      `☁️ ${p.gpu && p.gpu !== "-" ? p.gpu : (p.hasOffice ? "M365 Basic (1 Yr) + 100GB Cloud" : "Privacy Shutter Webcam")}`,
+      `💻 ${isGaming ? "Dual-Fan Thermal Cooling" : (isAioProduct(p) ? "Sleek Space-Saving Stand" : (p.deviceType === "Desktop" ? "Compact Tower Chassis" : "180° Lay-Flat Hinge"))}`,
+      `🛡️ MIL-STD 810H Military-Grade`,
+      `🔋 ${p.backlitKB ? "Backlit Keyboard + Fast Charge" : (p.deviceType === "Desktop" || isAioProduct(p) ? "KB + Mouse Included" : "Fast Charge: 60% in 49 Mins")}`
     ];
-    specs.forEach((row, idx) => {
-      const col = idx % 2;
-      const r = Math.floor(idx / 2);
-      const x = 44 + col * 416;
-      const y = 620 + r * 124;
-      ctx.fillStyle = isTuf || isGaming ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.14)";
-      ctx.fillRect(x, y, 396, 106);
-      ctx.fillStyle = accent;
-      ctx.font = "800 14px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(row[0], x + 18, y + 32);
-      ctx.fillStyle = inkMain;
-      ctx.font = "700 19px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(String(row[1]).slice(0, 34), x + 18, y + 70);
+
+    ctx.textAlign = "left";
+    badges.forEach((label, idx) => {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const x = 36 + col * 282;
+      const y = 660 + row * 116;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, 266, 98, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "700 16px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+      const words = label.split(" ");
+      let line1 = "";
+      let line2 = "";
+      words.forEach((w) => {
+        if ((line1 + " " + w).trim().length <= 22 && !line2) line1 = (line1 + " " + w).trim();
+        else line2 = (line2 + " " + w).trim();
+      });
+      ctx.fillText(line1, x + 16, y + (line2 ? 42 : 55));
+      if (line2) ctx.fillText(line2.slice(0, 25), x + 16, y + 68);
     });
 
     // Footer bar
     ctx.fillStyle = "#0f172a";
-    ctx.fillRect(0, 1035, 900, 85);
+    ctx.fillRect(0, 1040, 900, 80);
     ctx.fillStyle = "#facc15";
-    ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("RHUJU INFOTECH • +91 90161 73099 • Extended Warranty Up to 3 Yrs*", 44, 1085);
+    ctx.font = "800 19px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("RHUJU INFOTECH • Authorized ASUS Distributor • +91 90161 73099", 44, 1088);
 
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(190, 230, 520, 355);
-      const ratio = Math.min(480 / img.width, 320 / img.height);
+      const ratio = Math.min(760 / img.width, 470 / img.height);
       const w = img.width * ratio;
       const h = img.height * ratio;
-      ctx.drawImage(img, 450 - w / 2, 407 - h / 2, w, h);
+      ctx.drawImage(img, 450 - w / 2, 385 - h / 2, w, h);
       const a = document.createElement("a");
       a.download = `${p.model}-RHUJU-Poster.png`;
       a.href = canvas.toDataURL("image/png");
