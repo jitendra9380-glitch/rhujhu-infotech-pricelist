@@ -1098,6 +1098,8 @@
                 </div>
               </div>
 
+              ${renderCardWarrantyPill(p)}
+
               <div class="card-actions-split">
                 <button type="button" class="btn ${qtyInBag > 0 ? "btn-in-bag" : "btn-primary"}" data-add-bag="${escapeHtml(p.id)}">
                   ${qtyInBag > 0 ? `✓ In Order (${qtyInBag})` : "+ Punch Order"}
@@ -1810,20 +1812,35 @@
     const seg = String(p.segment || "").toLowerCase();
     const model = String(p.model || "").toLowerCase();
     const cat = String(p.category || "").toLowerCase();
-    if (cat.includes("aio")) return WARRANTY_EXTEND_TABLE[0];
-    if (cat.includes("desktop")) return WARRANTY_EXTEND_TABLE[1];
-    if (seg.includes("rog") && model.includes("rc")) return WARRANTY_EXTEND_TABLE[11];
-    if (seg.includes("rog")) return WARRANTY_EXTEND_TABLE[10];
-    if (seg.includes("tuf")) return WARRANTY_EXTEND_TABLE[9];
-    if (seg.includes("proart")) return WARRANTY_EXTEND_TABLE[7];
-    if (seg.includes("zenbook")) return WARRANTY_EXTEND_TABLE[6];
+    if (cat.includes("aio") || cat.includes("all-in-one") || seg.includes("aio") || model.startsWith("v440") || model.startsWith("v470") || model.startsWith("vm240") || model.startsWith("vm441")) return WARRANTY_EXTEND_TABLE[0];
+    if (cat.includes("desktop") || seg.includes("desktop") || model.startsWith("t500") || model.startsWith("v501") || model.startsWith("vm501") || model.startsWith("t3201")) return WARRANTY_EXTEND_TABLE[1];
+    if (seg.includes("pad") || seg.includes("tab") || cat.includes("tab") || model.startsWith("ht")) return WARRANTY_EXTEND_TABLE[13];
+    if (seg.includes("chrome") || model.startsWith("cx")) return WARRANTY_EXTEND_TABLE[12];
+    if (seg.includes("ally") || model.startsWith("rc")) return WARRANTY_EXTEND_TABLE[11];
+    if (seg.includes("rog") || model.startsWith("g6") || model.startsWith("g8") || model.startsWith("ga") || model.startsWith("gu")) return WARRANTY_EXTEND_TABLE[10];
+    if (seg.includes("tuf") || model.startsWith("fa") || model.startsWith("fx")) return WARRANTY_EXTEND_TABLE[9];
+    if (seg.includes("proart") || seg.includes("pro art")) return WARRANTY_EXTEND_TABLE[7];
+    if (seg.includes("zenbook") || model.startsWith("ux") || model.startsWith("um5606") || model.startsWith("un5401")) return WARRANTY_EXTEND_TABLE[6];
     if (seg.includes("creator")) return WARRANTY_EXTEND_TABLE[5];
-    if (seg.includes("v16") || seg.includes("gaming")) return WARRANTY_EXTEND_TABLE[8];
-    if (seg.includes("vivobook s") || seg.includes("flip")) return WARRANTY_EXTEND_TABLE[4];
+    if (seg.includes("v16") || seg.includes("gaming") || model.startsWith("v3607")) return WARRANTY_EXTEND_TABLE[8];
+    if (seg.includes("vivobook s") || seg.includes("flip") || model.startsWith("s3") || model.startsWith("s5") || model.startsWith("m3607") || model.startsWith("tp")) return WARRANTY_EXTEND_TABLE[4];
     if (model.startsWith("e1404") || model.startsWith("e1504") || seg.includes("go")) return WARRANTY_EXTEND_TABLE[2];
     if (seg.includes("vivobook")) return WARRANTY_EXTEND_TABLE[3];
-    if (seg.includes("chrome")) return WARRANTY_EXTEND_TABLE[12];
     return WARRANTY_EXTEND_TABLE[3];
+  }
+
+  function renderCardWarrantyPill(p) {
+    if (p.deviceType === "Accessories") return "";
+    const w = getWarrantyExtendForProduct(p);
+    if (!w) return "";
+    const parts = [];
+    if (w.wep1 !== "-") parts.push(`1Yr: ₹${w.wep1}`);
+    if (w.wep1Ladp2 !== "-") parts.push(`+LADP: ₹${w.wep1Ladp2}`);
+    if (w.wep2 !== "-") parts.push(`2Yr: ₹${w.wep2}`);
+    return `<button type="button" class="card-warranty-pill dealer-only" data-open-warranty="1" title="View full ASUS Warranty Extension slab &amp; T&amp;C">
+      <span class="card-warranty-pill__seg">🛡️ ${escapeHtml(w.segment)}</span>
+      <span class="card-warranty-pill__rates">${escapeHtml(parts.join(" • "))}</span>
+    </button>`;
   }
 
   function getProductPosterImage(p) {
@@ -2509,6 +2526,11 @@
     document.getElementById("headerContactBtn")?.addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("heroWarrantyBtn")?.addEventListener("click", () => openLegalModal("warranty"));
     document.getElementById("openWarrantyBtn")?.addEventListener("click", () => openLegalModal("warranty"));
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-warranty]")) {
+        openLegalModal("warranty");
+      }
+    });
     document.getElementById("openAboutBtn").addEventListener("click", () => openLegalModal("about"));
     document.getElementById("openContactBtn").addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("openPrivacyBtn").addEventListener("click", () => openLegalModal("privacy"));
