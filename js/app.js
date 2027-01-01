@@ -1478,8 +1478,6 @@
             ${
               p.deviceType === "Accessories" && p.image
                 ? `<div class="detail-acc-thumb"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
-                : getProductPosterImage(p)
-                ? `<div class="detail-acc-thumb"><img src="${escapeHtml(getProductPosterImage(p))}" alt="${escapeHtml(getOfficialDisplayTitle(p))}" onerror="this.parentElement.style.display='none'" /></div>`
                 : ""
             }
             ${renderFeatureSymbols(p)}
@@ -1581,11 +1579,7 @@
               Share on WhatsApp ↗
             </a>
           </div>
-          ${
-            p.deviceType !== "Accessories"
-              ? buildMarketingPosterHtml(p)
-              : ""
-          }
+          ${buildMarketingPosterHtml(p)}
           ${
             warrantyRow
               ? `<div class="warranty-detail-card">
@@ -2163,7 +2157,8 @@
     const themeCls = getPosterThemeClass(p);
     const imgSrc = getProductPosterImage(p);
     const isGaming = themeCls !== "ugc-poster--consumer";
-    const seriesTitle = getOfficialSeriesName(p) || `ASUS ${p.segment}`;
+    const isAcc = p.deviceType === "Accessories";
+    const seriesTitle = isAcc ? `ASUS ${p.segment || "Accessory"}` : (getOfficialSeriesName(p) || `ASUS ${p.segment}`);
     if (dedicatedUrl) {
       return `
         <div class="ugc-poster-section">
@@ -2180,10 +2175,23 @@
         </div>
       `;
     }
-    const subLine = isDesktopNoColor(p)
+    const subLine = isAcc || isDesktopNoColor(p)
       ? `${p.model} | PN: ${p.partNumber}`
       : `${p.colorName} | ${p.model}`;
-    const badges = [
+    const accSpecs = String(p.rawSpec || p.ram || "Official ASUS Genuine Accessory").split(/[|/]/).map((s) => s.trim()).filter(Boolean);
+    const badges = isAcc
+      ? [
+          { icon: "🏷️", text: p.segment || "ASUS Accessory" },
+          { icon: "🔢", text: `PN: ${p.partNumber}` },
+          { icon: "⚡", text: accSpecs[0] || p.model },
+          { icon: "🔌", text: accSpecs[1] || "Genuine ASUS Part" },
+          { icon: "🎨", text: `Color: ${p.colorName || "Standard"}` },
+          { icon: "🛡️", text: p.processor || "ASUS Official Warranty" },
+          { icon: "📦", text: "100% Original Sealed" },
+          { icon: "✅", text: "Ready In-Stock (RHUJU)" },
+          { icon: "🚚", text: "Same-Day Surat Dispatch" }
+        ]
+      : [
       { icon: "⚡", text: `${p.processor} Processor` },
       { icon: "🧠", text: `${p.ram} RAM` },
       { icon: "💾", text: `${p.storage}` },
@@ -2274,8 +2282,9 @@
     const themeCls = getPosterThemeClass(p);
     const isTuf = themeCls === "ugc-poster--tuf";
     const isGaming = themeCls === "ugc-poster--gaming";
-    const seriesTitle = getOfficialSeriesName(p) || `ASUS ${p.segment}`;
-    const subLine = isDesktopNoColor(p) ? `${p.model} | PN: ${p.partNumber}` : `${p.colorName} | ${p.model}`;
+    const isAcc = p.deviceType === "Accessories";
+    const seriesTitle = isAcc ? `ASUS ${p.segment || "Accessory"}` : (getOfficialSeriesName(p) || `ASUS ${p.segment}`);
+    const subLine = isAcc || isDesktopNoColor(p) ? `${p.model} | PN: ${p.partNumber}` : `${p.colorName} | ${p.model}`;
 
     // Clean Gemini-style light geometric gradient (800x1067)
     const bg = ctx.createLinearGradient(0, 0, 800, 1067);
@@ -2304,8 +2313,21 @@
     ctx.font = "600 19px 'Roboto', 'Plus Jakarta Sans', sans-serif";
     ctx.fillText(subLine, 400, 98);
 
+    const accSpecs = String(p.rawSpec || p.ram || "Official ASUS Genuine Accessory").split(/[|/]/).map((s) => s.trim()).filter(Boolean);
     // 3x3 Spec Pills (800x1067 layout)
-    const badges = [
+    const badges = isAcc
+      ? [
+          `🏷️ ${p.segment || "ASUS Accessory"}`,
+          `🔢 PN: ${p.partNumber}`,
+          `⚡ ${accSpecs[0] || p.model}`,
+          `🔌 ${accSpecs[1] || "Genuine ASUS Part"}`,
+          `🎨 Color: ${p.colorName || "Standard"}`,
+          `🛡️ ${p.processor || "ASUS Official Warranty"}`,
+          `📦 100% Original Sealed`,
+          `✅ Ready In-Stock (RHUJU)`,
+          `🚚 Same-Day Surat Dispatch`
+        ]
+      : [
       `⚡ ${p.processor} Processor`,
       `🧠 ${p.ram} RAM`,
       `💾 ${p.storage}`,
