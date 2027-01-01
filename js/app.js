@@ -104,9 +104,10 @@
       if (/pure\s*grey/i.test(rawSpec)) cleanColor = "PURE GREY";
       else if (/mineral\s*grey/i.test(rawSpec)) cleanColor = "MINERAL GREY";
       else if (/transparent\s*silver/i.test(rawSpec)) cleanColor = "TRANSPARENT SILVER";
+      const isTrialOnly = /free\s*trial|ms\s*30d/i.test(rawSpec) && !/office\s*(?:home|2024|2021|\+|h&s)|mso/i.test(rawSpec);
       const cleanOs = isChrome ? "Chrome OS" : (p.os || "Windows 11 Home");
-      const cleanHasOffice = isChrome ? false : (p.hasOffice != null ? p.hasOffice : /OFFICE|MSO|M365/i.test(String(p.office || "")));
-      const cleanOffice = isChrome ? "-" : (p.office || "-");
+      const cleanHasOffice = isChrome || isTrialOnly ? false : (p.hasOffice != null ? p.hasOffice : /OFFICE|MSO|M365/i.test(String(p.office || "")));
+      const cleanOffice = isChrome ? "-" : (isTrialOnly ? "MS 30D Free Trial" : (p.office || "-"));
 
       let storageGB = emmcM ? Number(emmcM[1]) : 0;
       if (!storageGB && cleanStorage) {
@@ -362,11 +363,33 @@
       : /\bN\d{2,4}\b/i.test(p.processor)
       ? "Intel N-Series"
       : "Intel Core";
+    const osLabel = p.hasOffice ? "Office 24 + M365" : (p.os || "Win 11 Home");
+    if (isDesktopNoColor(p)) {
+      const towerM = String(p.rawSpec || "").match(/\b(9L|15L|20L)\b/i);
+      const chassis = towerM ? `${towerM[1].toUpperCase()} Tower` : "Tower Desktop";
+      const ssdShort = formatStorageShort(p);
+      const hasGpu = p.gpu && p.gpu !== "-" && !/uma|integrated/i.test(p.gpu);
+      return `<div class="feature-symbol-strip">
+        <span class="feat-sym">⚡ ${escapeHtml(procLabel)}</span>
+        <span class="feat-sym">💾 ${escapeHtml(ssdShort)}</span>
+        <span class="feat-sym">${hasGpu ? "🎮" : "🖥️"} ${escapeHtml(hasGpu ? p.gpu : chassis)}</span>
+        <span class="feat-sym">📦 ${escapeHtml(osLabel)}</span>
+      </div>`;
+    }
+    if (isAioProduct(p)) {
+      const scrAio = p.screenSize && p.screenSize !== "-" ? `${p.screenSize} FHD` : "FHD AIO";
+      const camLabel = p.isTouch ? "Touch" : (/5\.?0?m/i.test(p.rawSpec || "") ? "5M IR Cam" : "HD Cam");
+      return `<div class="feature-symbol-strip">
+        <span class="feat-sym">⚡ ${escapeHtml(procLabel)}</span>
+        <span class="feat-sym">🖥️ ${escapeHtml(scrAio)}</span>
+        <span class="feat-sym">${p.isTouch ? "👆" : "📷"} ${escapeHtml(camLabel)}</span>
+        <span class="feat-sym">📦 ${escapeHtml(osLabel)}</span>
+      </div>`;
+    }
     const dispLabel = p.isOLED ? "OLED" : (/144hz|165hz|240hz/i.test(p.rawSpec || "") ? "144Hz" : "FHD");
     const isGaming = /^(FA|FX|G6|G8|GA|GU|V36)/i.test(p.model || "");
     const thirdLabel = p.isTouch ? "Touch" : (isGaming ? "Cooling" : "Privacy Shutter");
     const thirdIcon = p.isTouch ? "👆" : (isGaming ? "❄️" : "📷");
-    const osLabel = p.hasOffice ? "Office 24 + M365" : (p.os || "Win 11 Home");
     return `<div class="feature-symbol-strip">
       <span class="feat-sym">⚡ ${escapeHtml(procLabel)}</span>
       <span class="feat-sym">🖥️ ${escapeHtml(dispLabel)}</span>
