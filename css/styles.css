@@ -4148,6 +4148,114 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   gap: 6px;
 }
 
+/* Model-Wise Warranty Extension Pill on Each Product Card */
+.card-warranty-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.card-warranty-pill:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+.card-warranty-pill__seg {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.card-warranty-pill__rates {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme="dark"] .card-warranty-pill {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: #86efac;
+}
+
+/* Mobile 1-Column Full-Width Dealer Card Layout (< 768px) */
+@media (max-width: 767px) {
+  .product-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 11px !important;
+  }
+  .product-card .card-body {
+    padding: 12px !important;
+  }
+  .product-card .card-title {
+    font-size: 15px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+  .dealer-short-block {
+    padding: 8px 10px !important;
+    gap: 3px !important;
+  }
+  .dealer-short-line {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-size: 11.5px !important;
+    line-height: 1.4 !important;
+  }
+  .price-box {
+    padding: 9px 10px !important;
+  }
+  .dp-line {
+    font-size: 12px !important;
+    gap: 6px !important;
+  }
+  .dp-line__lbl {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-size: 11.5px !important;
+  }
+  .dp-line__val {
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+  }
+  .dp-line--nlc .dp-line__lbl {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+  }
+  .dp-line--nlc .dp-line__val {
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+  }
+  .dp-margin-tag {
+    font-size: 11px !important;
+  }
+  .card-warranty-pill {
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  .card-warranty-pill__rates {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .card-quick-contact .qc-btn {
+    font-size: 11.5px !important;
+    padding: 0 8px !important;
+  }
+}
+
 /* ==========================================================================
    Live 5-Theme B2B Preview Switcher Bar & 5 Distinct GitHub B2B Designs
    ========================================================================== */
