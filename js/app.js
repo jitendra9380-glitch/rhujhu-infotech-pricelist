@@ -50,24 +50,51 @@
     return filtered.map((p) => {
       const rawSpec = String(p.rawSpec || "");
       const specAll = `${rawSpec} ${p.processor || ""} ${p.ram || ""} ${p.storage || ""}`;
+      const specNoGpu = rawSpec.replace(/rtx\s*\d{4}(?:\s*ti)?\s*[-:]?\s*\d+\s*gb?(?:\s*gddr\d)?/gi, "");
       const isChrome = /chrome/i.test(rawSpec) || /chrome/i.test(String(p.segment || "")) || /^cx\d/i.test(String(p.model || ""));
       let cleanProc = String(p.processor || "").trim();
       if (!cleanProc || /intel\)$/i.test(cleanProc) || /non-intel/i.test(cleanProc)) {
         const nm = rawSpec.match(/\b(N50|N100|N200|N4500)\b/i);
         cleanProc = nm ? `Intel Processor ${nm[1].toUpperCase()}` : cleanProc.replace(/[()]+/g, "").trim() || "Intel Processor";
       }
+
+      // Extract true RAM from specNoGpu (never GPU VRAM)
+      let ramGB = Number(p.ramGB) || 0;
+      let cleanRam = String(p.ram || "").trim();
+      const ramTypedM = specNoGpu.match(/(?:(LPDDR5X|LPDDR5|PDDR5X|DDR5|DDR4)\s*(8|12|16|24|32|64)\s*G(?:B)?|\b(8|12|16|24|32|64)\s*G(?:B)?(?:\s*\([^)]+\))?\s*(LPDDR5X|LPDDR5|DDR5|DDR4))/i);
+      const ramPlainM = specNoGpu.match(/(?:^|[/|])\s*(8|16|24|32|64)\s*G(?:B)?\s*(?:[/|]|$)/i);
+      if (ramTypedM) {
+        const rNum = Number(ramTypedM[2] || ramTypedM[3]);
+        const rType = String(ramTypedM[1] || ramTypedM[4] || "DDR5").toUpperCase().replace(/^PDDR5X$/, "LPDDR5X");
+        ramGB = rNum;
+        cleanRam = `${rNum}GB ${rType}`;
+      } else if (ramPlainM) {
+        ramGB = Number(ramPlainM[1]);
+        cleanRam = `${ramGB}GB RAM`;
+      } else if (!ramGB && cleanRam) {
+        const rm = cleanRam.match(/(\d+)\s*GB(?:\s*\+\s*(\d+)\s*GB|\s*\*2)?/i);
+        if (rm) ramGB = rm[2] ? Number(rm[1]) + Number(rm[2]) : /\*2/i.test(rm[0]) ? Number(rm[1]) * 2 : Number(rm[1]);
+      }
+
+      // Extract true Storage from specNoGpu (never 8GB VRAM)
       let cleanStorage = String(p.storage || "").trim();
-      const emmcM = rawSpec.match(/\b(64|128|256)\s*G(?:B)?\s*EMMC\b/i);
-      const ssdM = rawSpec.match(/\b(256|512)\s*(?:GB?|PCIE)[^/]*?(?:SSD|PCIE)|\b(1\s*TB|2\s*TB)\s*(?:PCIE|NVME|SSD)/i);
+      const emmcM = specNoGpu.match(/\b(64|128|256)\s*G(?:B)?\s*EMMC\b/i);
+      const ssdCapM = specNoGpu.match(/\b(256|512)\s*(?:G(?:B)?\s*)?(?:PCIE|NVME|SSD|G4|G3)\b|\b(1|2)\s*T(?:B)?(?:\s*(?:PCIE|NVME|SSD|G4|G3))?(?=\s*[/|]|$)/i);
+      const ssdPlainM = specNoGpu.match(/(?:^|[/|])\s*(256|512)\s*(?=[/|]|$)|(?:^|[/|])\s*(1|2)\s*T(?:B)?\s*(?=[/|]|$)/i);
       if (emmcM) {
         cleanStorage = `${emmcM[1]}GB eMMC`;
-      } else if (ssdM && (!cleanStorage || /512/.test(cleanStorage) && !/512/.test(rawSpec))) {
-        const cap = ssdM[1] ? `${ssdM[1]}GB` : ssdM[2].replace(/\s+/g, "").toUpperCase();
-        cleanStorage = `${cap} PCIe 4.0 SSD`;
+      } else if (ssdCapM) {
+        const cap = ssdCapM[1] ? `${ssdCapM[1]}GB` : `${ssdCapM[2]}TB`;
+        const gen = /4\.0|G4/i.test(specNoGpu) ? "PCIe 4.0 " : (/3\.0|G3/i.test(specNoGpu) ? "PCIe 3.0 " : "");
+        cleanStorage = `${cap} ${gen}SSD`;
+      } else if (ssdPlainM && (/^8GB/i.test(cleanStorage) || !cleanStorage)) {
+        const cap = ssdPlainM[1] ? `${ssdPlainM[1]}GB` : `${ssdPlainM[2]}TB`;
+        cleanStorage = `${cap} PCIe SSD`;
       }
+
       let cleanScreen = String(p.screenSize || "").trim();
-      const scrM = rawSpec.match(/\b(13\.3|13\.4|14\.0|14|15\.6|16\.0|16|17\.3|18\.0|23\.8|27\.0)\s*(?:"|''|-?inch|\bFHD|\bWUXGA|\bWQXGA|\bTouch|\bOLED)/i);
-      if (scrM && (!cleanScreen || cleanScreen === "-" || (cleanScreen === '15.6"' && !/15\.6/.test(rawSpec)))) {
+      const scrM = rawSpec.match(/\b(13\.3|13\.4|14\.0|14|15\.6|16\.0|16|17\.3|18\.0|23\.8|27\.0)\s*(?:"|''|-?inch|\bFHD|\bWUXGA|\bWQXGA|\bTouch|\bOLED|\b4K|\b2\.5K)/i);
+      if (scrM) {
         cleanScreen = `${scrM[1]}"`;
       }
       let cleanColor = String(p.colorName || "").trim();
@@ -78,14 +105,7 @@
       const cleanHasOffice = isChrome ? false : (p.hasOffice != null ? p.hasOffice : /OFFICE|MSO|M365/i.test(String(p.office || "")));
       const cleanOffice = isChrome ? "-" : (p.office || "-");
 
-      let ramGB = Number(p.ramGB) || 0;
-      if (!ramGB && p.ram) {
-        const rm = String(p.ram).match(/(\d+)\s*GB(?:\s*\+\s*(\d+)\s*GB|\s*\*2)?/i);
-        if (rm) {
-          ramGB = rm[2] ? Number(rm[1]) + Number(rm[2]) : /\*2/i.test(rm[0]) ? Number(rm[1]) * 2 : Number(rm[1]);
-        }
-      }
-      let storageGB = emmcM ? Number(emmcM[1]) : (Number(p.storageGB) || 0);
+      let storageGB = emmcM ? Number(emmcM[1]) : 0;
       if (!storageGB && cleanStorage) {
         const sm = String(cleanStorage).match(/(\d+)\s*(TB|GB|T|G)/i);
         if (sm) {
@@ -110,8 +130,10 @@
       return {
         ...p,
         processor: cleanProc,
+        ram: cleanRam,
         storage: cleanStorage,
         screenSize: cleanScreen,
+        displayShort: cleanScreen || p.displayShort || "-",
         colorName: cleanColor,
         os: cleanOs,
         office: cleanOffice,
@@ -1648,10 +1670,13 @@
       ["Part Number", (p) => `<span class="mono">${escapeHtml(p.partNumber)}</span>`],
       ["Segment", (p) => escapeHtml(p.segment)],
       ["Processor", (p) => escapeHtml(p.processor)],
-      ["RAM", (p) => `${escapeHtml(p.ram)} (${escapeHtml(p.ramConfig)})`],
+      ["RAM", (p) => p.ramConfig ? `${escapeHtml(p.ram)} (${escapeHtml(p.ramConfig)})` : escapeHtml(p.ram)],
       ["Storage", (p) => escapeHtml(p.storage)],
-      ["Display", (p) => `${escapeHtml(p.displayShort)}<br><small style="color:var(--ink-3)">${escapeHtml(p.brightness)} • ${escapeHtml(p.colorGamut)}</small>`],
-      ["Color", (p) => `<span class="color-dot" style="display:inline-block;vertical-align:middle;margin-right:5px;background:${escapeHtml(p.colorHex)}"></span>${escapeHtml(p.colorName)}`],
+      ["Display", (p) => {
+        const sub = [p.brightness, p.colorGamut].filter((v) => v && v !== "-").map(escapeHtml).join(" • ");
+        return `${escapeHtml(formatDisplayShort(p))}${sub ? `<br><small style="color:var(--ink-3)">${sub}</small>` : ""}`;
+      }],
+      ["Color", (p) => isDesktopNoColor(p) ? "—" : `<span class="color-dot" style="display:inline-block;vertical-align:middle;margin-right:5px;background:${escapeHtml(p.colorHex)}"></span>${escapeHtml(p.colorName)}`],
       ["Office Bundle", (p) => escapeHtml(p.office)],
       ["Features", (p) => [p.backlitKB ? "Backlit KB" : null, p.fingerprint ? "Fingerprint" : null, p.evo ? "Intel Evo" : null, ...p.accessories].filter(Boolean).join(" • ") || "Standard"],
       ["SRP", (p) => `<strong class="mono">${fmtINR(p.srp)}</strong>`],
@@ -1672,7 +1697,7 @@
                 (p) => `
               <th>
                 <div class="compare-col-head">
-                  <strong style="font-size:14px">${escapeHtml(p.model)}</strong>
+                  <strong style="font-size:14px">${escapeHtml(getOfficialDisplayTitle(p))}</strong>
                   <button type="button" class="subtle-action-btn" style="width:fit-content" data-rm-compare="${escapeHtml(p.id)}">Remove</button>
                 </div>
               </th>`
