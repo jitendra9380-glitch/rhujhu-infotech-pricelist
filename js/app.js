@@ -472,7 +472,7 @@
   function buildDealerFormatText(p, customerOnly, includeLink = Boolean(CFG.includeProductLinkInShare)) {
     const specLine = cleanRawSpecForWa(p);
     const billingWithBag = getBillingWithBag(p);
-    const bagSuffix = Number(p.bagExtra) > 0 ? " All WITH BAG" : "";
+    const bagSuffix = Number(p.bagExtra) > 0 ? " All WITH BAG" : " All";
     const header = `*${getOfficialDisplayTitle(p)}*`;
     const pnLine = `PART NO : ${p.partNumber}`;
     const linkBlock = includeLink ? ["", `🔗 View Full Specs & Rate:\n${getProductShareUrl(p)}`] : [];
