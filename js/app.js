@@ -300,6 +300,11 @@
     return /^asus\b/i.test(seg) ? seg : `ASUS ${seg}`;
   }
 
+  function getAccessoryShortCode(p) {
+    if (p.deviceType !== "Accessories") return "";
+    return String(p.model || "").trim().split(/[\s(/]+/)[0] || "";
+  }
+
   function getOfficialDisplayTitle(p) {
     if (p.deviceType === "Accessories") return p.model;
     const series = getOfficialSeriesName(p);
@@ -1286,7 +1291,10 @@
               </div>
 
               <div class="card-top-meta">
-                <span class="card-segment">${escapeHtml(/^asus\b/i.test(p.segment || "") ? p.segment : `ASUS ${p.segment}`)}</span>
+                <div>
+                  <span class="card-segment">${escapeHtml(/^asus\b/i.test(p.segment || "") ? p.segment : `ASUS ${p.segment}`)}</span>
+                  ${p.deviceType === "Accessories" && getAccessoryShortCode(p) ? `<div class="acc-short-code mono" style="font-size:12px;font-weight:800;color:var(--accent);margin-top:2px;">${escapeHtml(getAccessoryShortCode(p))}</div>` : ""}
+                </div>
                 <button type="button" class="card-pn" data-copy-pn="${escapeHtml(p.partNumber)}" title="Click to copy part number">${escapeHtml(p.partNumber)}</button>
               </div>
               ${
@@ -1298,9 +1306,9 @@
               ${renderFeatureSymbols(p)}
 
               <div class="dealer-short-block" data-open-detail="${escapeHtml(p.id)}" title="Tap for full official specs">
-                <span class="dealer-short-line">${escapeHtml(specLines[0])}</span>
-                <span class="dealer-short-line">${escapeHtml(specLines[1])}</span>
-                <span class="dealer-short-line dealer-short-color">${escapeHtml(specLines[2])}</span>
+                ${specLines[0] && specLines[0] !== "-" ? `<span class="dealer-short-line">${escapeHtml(specLines[0])}</span>` : ""}
+                ${specLines[1] && specLines[1] !== "-" ? `<span class="dealer-short-line">${escapeHtml(specLines[1])}</span>` : ""}
+                ${specLines[2] && specLines[2] !== "-" ? `<span class="dealer-short-line dealer-short-color">${escapeHtml(specLines[2])}</span>` : ""}
               </div>
 
               <div class="price-box">
