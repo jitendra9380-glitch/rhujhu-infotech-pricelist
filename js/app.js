@@ -58,8 +58,17 @@
       }
       let cleanStorage = String(p.storage || "").trim();
       const emmcM = rawSpec.match(/\b(64|128|256)\s*G(?:B)?\s*EMMC\b/i);
+      const ssdM = rawSpec.match(/\b(256|512)\s*(?:GB?|PCIE)[^/]*?(?:SSD|PCIE)|\b(1\s*TB|2\s*TB)\s*(?:PCIE|NVME|SSD)/i);
       if (emmcM) {
         cleanStorage = `${emmcM[1]}GB eMMC`;
+      } else if (ssdM && (!cleanStorage || /512/.test(cleanStorage) && !/512/.test(rawSpec))) {
+        const cap = ssdM[1] ? `${ssdM[1]}GB` : ssdM[2].replace(/\s+/g, "").toUpperCase();
+        cleanStorage = `${cap} PCIe 4.0 SSD`;
+      }
+      let cleanScreen = String(p.screenSize || "").trim();
+      const scrM = rawSpec.match(/\b(13\.3|13\.4|14\.0|14|15\.6|16\.0|16|17\.3|18\.0|23\.8|27\.0)\s*(?:"|''|-?inch|\bFHD|\bWUXGA|\bWQXGA|\bTouch|\bOLED)/i);
+      if (scrM && (!cleanScreen || cleanScreen === "-" || (cleanScreen === '15.6"' && !/15\.6/.test(rawSpec)))) {
+        cleanScreen = `${scrM[1]}"`;
       }
       let cleanColor = String(p.colorName || "").trim();
       if (/pure\s*grey/i.test(rawSpec)) cleanColor = "PURE GREY";
@@ -102,6 +111,7 @@
         ...p,
         processor: cleanProc,
         storage: cleanStorage,
+        screenSize: cleanScreen,
         colorName: cleanColor,
         os: cleanOs,
         office: cleanOffice,
