@@ -2268,8 +2268,8 @@
       return;
     }
     const canvas = document.createElement("canvas");
-    canvas.width = 900;
-    canvas.height = 1120;
+    canvas.width = 800;
+    canvas.height = 1067;
     const ctx = canvas.getContext("2d");
     const themeCls = getPosterThemeClass(p);
     const isTuf = themeCls === "ugc-poster--tuf";
@@ -2277,8 +2277,8 @@
     const seriesTitle = getOfficialSeriesName(p) || `ASUS ${p.segment}`;
     const subLine = isDesktopNoColor(p) ? `${p.model} | PN: ${p.partNumber}` : `${p.colorName} | ${p.model}`;
 
-    // Clean Gemini-style light geometric gradient
-    const bg = ctx.createLinearGradient(0, 0, 900, 1120);
+    // Clean Gemini-style light geometric gradient (800x1067)
+    const bg = ctx.createLinearGradient(0, 0, 800, 1067);
     if (isTuf) {
       bg.addColorStop(0, "#f8fafc");
       bg.addColorStop(0.55, "#fef3c7");
@@ -2293,18 +2293,18 @@
       bg.addColorStop(1, "#fefce8");
     }
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 900, 1120);
+    ctx.fillRect(0, 0, 800, 1067);
 
     // Centered Title & Subtitle
     ctx.textAlign = "center";
     ctx.fillStyle = "#0f172a";
-    ctx.font = "800 44px 'Roboto', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(seriesTitle, 450, 74);
+    ctx.font = "800 38px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(seriesTitle, 400, 64);
     ctx.fillStyle = "#475569";
-    ctx.font = "600 22px 'Roboto', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(subLine, 450, 112);
+    ctx.font = "600 19px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText(subLine, 400, 98);
 
-    // 3x3 Spec Pills
+    // 3x3 Spec Pills (800x1067 layout)
     const badges = [
       `⚡ ${p.processor} Processor`,
       `🧠 ${p.ram} RAM`,
@@ -2321,35 +2321,35 @@
     badges.forEach((label, idx) => {
       const col = idx % 3;
       const row = Math.floor(idx / 3);
-      const x = 36 + col * 282;
-      const y = 660 + row * 116;
+      const x = 28 + col * 252;
+      const y = 600 + row * 116;
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(x, y, 266, 98, 14);
+      ctx.roundRect(x, y, 238, 100, 14);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = "#1e293b";
-      ctx.font = "700 16px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+      ctx.font = "700 14.5px 'Roboto', 'Plus Jakarta Sans', sans-serif";
       const words = label.split(" ");
       let line1 = "";
       let line2 = "";
       words.forEach((w) => {
-        if ((line1 + " " + w).trim().length <= 22 && !line2) line1 = (line1 + " " + w).trim();
+        if ((line1 + " " + w).trim().length <= 21 && !line2) line1 = (line1 + " " + w).trim();
         else line2 = (line2 + " " + w).trim();
       });
-      ctx.fillText(line1, x + 16, y + (line2 ? 42 : 55));
-      if (line2) ctx.fillText(line2.slice(0, 25), x + 16, y + 68);
+      ctx.fillText(line1, x + 14, y + (line2 ? 40 : 54));
+      if (line2) ctx.fillText(line2.slice(0, 24), x + 14, y + 66);
     });
 
     // Footer bar
     ctx.fillStyle = "#0f172a";
-    ctx.fillRect(0, 1040, 900, 80);
+    ctx.fillRect(0, 995, 800, 72);
     ctx.fillStyle = "#facc15";
-    ctx.font = "800 19px 'Roboto', 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText("RHUJU INFOTECH • Authorized ASUS Distributor • +91 90161 73099", 44, 1088);
+    ctx.font = "800 17px 'Roboto', 'Plus Jakarta Sans', sans-serif";
+    ctx.fillText("RHUJU INFOTECH • Authorized ASUS Distributor • +91 90161 73099", 36, 1038);
 
     const finishExport = () => {
       const fileName = `${p.model}-RHUJU-Poster.jpg`;
@@ -2386,10 +2386,10 @@
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      const ratio = Math.min(760 / img.width, 470 / img.height);
+      const ratio = Math.min(680 / img.width, 430 / img.height);
       const w = img.width * ratio;
       const h = img.height * ratio;
-      ctx.drawImage(img, 450 - w / 2, 385 - h / 2, w, h);
+      ctx.drawImage(img, 400 - w / 2, 345 - h / 2, w, h);
       finishExport();
     };
     img.onerror = finishExport;
