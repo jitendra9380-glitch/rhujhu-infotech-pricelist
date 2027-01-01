@@ -446,7 +446,9 @@
 
   function buildWhatsAppDirectHref(p) {
     const waNum = (CFG.whatsappNumber || "919016173099").replace(/[^\d]/g, "");
-    const msg = `Hi ${CFG.companyName || "RHUJU Infotech"}, I want to enquire about:\n*ASUS ${p.segment} | ${p.model}* (PN: ${p.partNumber})\nPlease share availability & best deal.`;
+    const title = getOfficialDisplayTitle(p);
+    const specs = buildShortSpecLines(p).join(" | ");
+    const msg = `Hi ${CFG.companyName || "RHUJU Infotech"}, I want to enquire about:\n*${title}*\nPART NO : ${p.partNumber}\n${specs}\nPlease share availability & best deal.`;
     return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
   }
 
@@ -471,7 +473,7 @@
     const specLine = cleanRawSpecForWa(p);
     const billingWithBag = getBillingWithBag(p);
     const bagSuffix = Number(p.bagExtra) > 0 ? " All WITH BAG" : "";
-    const header = `*ASUS ${p.segment} | ${p.model}*`;
+    const header = `*${getOfficialDisplayTitle(p)}*`;
     const pnLine = `PART NO : ${p.partNumber}`;
     const linkBlock = includeLink ? ["", `🔗 View Full Specs & Rate:\n${getProductShareUrl(p)}`] : [];
 
