@@ -48,7 +48,27 @@
         })
       : list;
     return filtered.map((p) => {
-      const specAll = `${p.rawSpec || ""} ${p.processor || ""} ${p.ram || ""} ${p.storage || ""}`;
+      const rawSpec = String(p.rawSpec || "");
+      const specAll = `${rawSpec} ${p.processor || ""} ${p.ram || ""} ${p.storage || ""}`;
+      const isChrome = /chrome/i.test(rawSpec) || /chrome/i.test(String(p.segment || "")) || /^cx\d/i.test(String(p.model || ""));
+      let cleanProc = String(p.processor || "").trim();
+      if (!cleanProc || /intel\)$/i.test(cleanProc) || /non-intel/i.test(cleanProc)) {
+        const nm = rawSpec.match(/\b(N50|N100|N200|N4500)\b/i);
+        cleanProc = nm ? `Intel Processor ${nm[1].toUpperCase()}` : cleanProc.replace(/[()]+/g, "").trim() || "Intel Processor";
+      }
+      let cleanStorage = String(p.storage || "").trim();
+      const emmcM = rawSpec.match(/\b(64|128|256)\s*G(?:B)?\s*EMMC\b/i);
+      if (emmcM) {
+        cleanStorage = `${emmcM[1]}GB eMMC`;
+      }
+      let cleanColor = String(p.colorName || "").trim();
+      if (/pure\s*grey/i.test(rawSpec)) cleanColor = "PURE GREY";
+      else if (/mineral\s*grey/i.test(rawSpec)) cleanColor = "MINERAL GREY";
+      else if (/transparent\s*silver/i.test(rawSpec)) cleanColor = "TRANSPARENT SILVER";
+      const cleanOs = isChrome ? "Chrome OS" : (p.os || "Windows 11 Home");
+      const cleanHasOffice = isChrome ? false : (p.hasOffice != null ? p.hasOffice : /OFFICE|MSO|M365/i.test(String(p.office || "")));
+      const cleanOffice = isChrome ? "-" : (p.office || "-");
+
       let ramGB = Number(p.ramGB) || 0;
       if (!ramGB && p.ram) {
         const rm = String(p.ram).match(/(\d+)\s*GB(?:\s*\+\s*(\d+)\s*GB|\s*\*2)?/i);
@@ -56,9 +76,9 @@
           ramGB = rm[2] ? Number(rm[1]) + Number(rm[2]) : /\*2/i.test(rm[0]) ? Number(rm[1]) * 2 : Number(rm[1]);
         }
       }
-      let storageGB = Number(p.storageGB) || 0;
-      if (!storageGB && p.storage) {
-        const sm = String(p.storage).match(/(\d+)\s*(TB|GB|T|G)/i);
+      let storageGB = emmcM ? Number(emmcM[1]) : (Number(p.storageGB) || 0);
+      if (!storageGB && cleanStorage) {
+        const sm = String(cleanStorage).match(/(\d+)\s*(TB|GB|T|G)/i);
         if (sm) {
           const val = Number(sm[1]);
           storageGB = /^T/i.test(sm[2]) ? val * 1024 : val;
@@ -67,10 +87,10 @@
       const resShort = p.resShort || p.resolution || (/\b3K\b/i.test(specAll) ? "3K" : /WUXGA|FHD\+/i.test(specAll) ? "FHD+" : /WQXGA|QHD/i.test(specAll) ? "QHD+" : "FHD");
       const processorBrand =
         p.processorBrand ||
-        (/AMD|RYZEN|R[3579]-/i.test(p.processor) ? "AMD" : /SNAPDRAGON|QUALCOMM/i.test(p.processor) ? "Snapdragon" : "Intel");
-      const storageGen =
-        p.storageGen ||
-        (/4\.0|G4|GEN\s*4/i.test(specAll) ? "PCIe 4.0" : /3\.0|G3|GEN\s*3/i.test(specAll) ? "PCIe 3.0" : "");
+        (/AMD|RYZEN|R[3579]-/i.test(cleanProc) ? "AMD" : /SNAPDRAGON|QUALCOMM/i.test(cleanProc) ? "Snapdragon" : "Intel");
+      const storageGen = emmcM
+        ? "eMMC"
+        : p.storageGen || (/4\.0|G4|GEN\s*4/i.test(specAll) ? "PCIe 4.0" : /3\.0|G3|GEN\s*3/i.test(specAll) ? "PCIe 3.0" : "");
       const specNoNonTouch = specAll.replace(/non[-\s]*touch/gi, "");
       const realTouch =
         /\b(touch|touchscreen)\b/i.test(specNoNonTouch) ||
@@ -80,6 +100,11 @@
       const cleanTags = realTouch ? rawTags : rawTags.filter((t) => !/^touch$/i.test(String(t || "").trim()));
       return {
         ...p,
+        processor: cleanProc,
+        storage: cleanStorage,
+        colorName: cleanColor,
+        os: cleanOs,
+        office: cleanOffice,
         image: String(p.image || "").replace(/\.png$/i, ".jpg"),
         processorBrand,
         ramGB,
@@ -88,7 +113,7 @@
         resShort,
         isOLED: p.isOLED != null ? p.isOLED : /OLED/i.test(specAll),
         isTouch: realTouch,
-        hasOffice: p.hasOffice != null ? p.hasOffice : /OFFICE|MSO|M365/i.test(String(p.office || "")),
+        hasOffice: cleanHasOffice,
         displayShort: p.displayShort || p.screenSize || "-",
         keyboard: p.keyboard || (p.backlitKB ? "Backlit KB" : "Standard KB"),
         mouse: p.mouse || "",
@@ -287,12 +312,14 @@
       ? "AMD Ryzen"
       : /snapdragon/i.test(p.processor)
       ? "Snapdragon"
+      : /\bN\d{2,4}\b/i.test(p.processor)
+      ? "Intel N-Series"
       : "Intel Core";
     const dispLabel = p.isOLED ? "OLED" : (/144hz|165hz|240hz/i.test(p.rawSpec || "") ? "144Hz" : "FHD");
     const isGaming = /^(FA|FX|G6|G8|GA|GU|V36)/i.test(p.model || "");
     const thirdLabel = p.isTouch ? "Touch" : (isGaming ? "Cooling" : "Privacy Shutter");
     const thirdIcon = p.isTouch ? "👆" : (isGaming ? "❄️" : "📷");
-    const osLabel = p.hasOffice ? "Office 24 + M365" : "Win 11 Home";
+    const osLabel = p.hasOffice ? "Office 24 + M365" : (p.os || "Win 11 Home");
     return `<div class="feature-symbol-strip">
       <span class="feat-sym">⚡ ${escapeHtml(procLabel)}</span>
       <span class="feat-sym">🖥️ ${escapeHtml(dispLabel)}</span>
@@ -347,7 +374,7 @@
     }
 
     const line3Parts = [];
-    line3Parts.push(p.hasOffice ? "MSO 24 + M365" : "Win 11 Home");
+    line3Parts.push(p.hasOffice ? "MSO 24 + M365" : (p.os || "Win 11 Home"));
     if (p.accessories && p.accessories.length) line3Parts.push(p.accessories.join(" + "));
     if (!isDesktopNoColor(p) && p.colorName) line3Parts.push((p.colorName || "").toUpperCase());
 
