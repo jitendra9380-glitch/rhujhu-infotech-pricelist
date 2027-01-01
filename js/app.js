@@ -179,11 +179,34 @@
     return parts.join(" ");
   }
 
+  function isAioProduct(p) {
+    const cat = String(p.category || "").toLowerCase();
+    const seg = String(p.segment || "").toLowerCase();
+    const model = String(p.model || "").toLowerCase();
+    return (
+      cat.includes("aio") ||
+      cat.includes("all-in-one") ||
+      seg.includes("aio") ||
+      model.startsWith("v440") ||
+      model.startsWith("v470") ||
+      model.startsWith("vm240") ||
+      model.startsWith("vm441")
+    );
+  }
+
+  function matchesBrandFilter(p, brandId) {
+    if (brandId === "asus-laptops") return p.deviceType === "Laptop";
+    if (brandId === "asus-desktops") return p.deviceType === "Desktop" && !isAioProduct(p);
+    if (brandId === "asus-aio") return isAioProduct(p);
+    if (brandId === "asus-accessories") return p.deviceType === "Accessories";
+    return true;
+  }
+
   function isDesktopNoColor(p) {
     const dt = String(p.deviceType || "").toLowerCase();
     const cat = String(p.category || "").toLowerCase();
     const seg = String(p.segment || "").toLowerCase();
-    if (cat.includes("aio") || cat.includes("all-in-one") || seg.includes("aio")) return false;
+    if (isAioProduct(p)) return false;
     return dt === "desktop" || cat.includes("desktop") || seg.includes("desktop");
   }
 
@@ -410,8 +433,8 @@
     strip.innerHTML = brands
       .map((b) => {
         const isLive = b.status === "live";
-        const skuCount = b.deviceType
-          ? state.products.filter((p) => p.deviceType === b.deviceType).length
+        const skuCount = b.id && b.status === "live"
+          ? state.products.filter((p) => matchesBrandFilter(p, b.id)).length
           : state.products.length;
         const badgeText = isLive ? `LIVE • ${skuCount} SKUs` : b.badge;
         const isActive = state.activeBrand === b.id;
@@ -522,12 +545,7 @@
 
   // Segment Tabs
   function renderSegmentTabs() {
-    const brandProducts = state.products.filter((p) => {
-      if (state.activeBrand === "asus-laptops") return p.deviceType === "Laptop";
-      if (state.activeBrand === "asus-desktops") return p.deviceType === "Desktop";
-      if (state.activeBrand === "asus-accessories") return p.deviceType === "Accessories";
-      return true;
-    });
+    const brandProducts = state.products.filter((p) => matchesBrandFilter(p, state.activeBrand));
     const counts = {};
     brandProducts.forEach((p) => {
       counts[p.segment] = (counts[p.segment] || 0) + 1;
@@ -849,9 +867,7 @@
   function getFilteredProducts() {
     const q = state.search.trim().toLowerCase();
     let list = state.products.filter((p) => {
-      if (state.activeBrand === "asus-laptops" && p.deviceType !== "Laptop") return false;
-      if (state.activeBrand === "asus-desktops" && p.deviceType !== "Desktop") return false;
-      if (state.activeBrand === "asus-accessories" && p.deviceType !== "Accessories") return false;
+      if (!matchesBrandFilter(p, state.activeBrand)) return false;
       if (state.activeSegment !== "All" && p.segment !== state.activeSegment) return false;
       if (state.cpu !== "all" && p.processorBrand !== state.cpu) return false;
       if (state.ram !== "all" && String(p.ramGB) !== state.ram) return false;
