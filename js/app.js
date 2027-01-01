@@ -445,8 +445,10 @@
 
     const line3Parts = [];
     line3Parts.push(p.hasOffice ? "MSO 24 + M365" : (p.os || "Win 11 Home"));
-    if (p.accessories && p.accessories.length) line3Parts.push(p.accessories.join(" + "));
-    if (!isDesktopNoColor(p) && p.colorName) line3Parts.push((p.colorName || "").toUpperCase());
+    if (p.deviceType !== "Accessories" && p.accessories && p.accessories.length) line3Parts.push(p.accessories.join(" + "));
+    if (!isDesktopNoColor(p) && !(p.deviceType === "Accessories" && /^cool\s*silver$/i.test(p.colorName || "")) && p.colorName) {
+      line3Parts.push((p.colorName || "").toUpperCase());
+    }
 
     return [line1Parts.join(" | "), line2Parts.join(" | "), line3Parts.join(" | ")];
   }
@@ -1256,7 +1258,7 @@
         if (p.isOLED) badges.push(`<span class="micro-badge micro-badge--violet">OLED</span>`);
         if (p.evo) badges.push(`<span class="micro-badge micro-badge--blue">EVO</span>`);
         if (p.isTouch) badges.push(`<span class="micro-badge">Touch</span>`);
-        if (p.accessories.length) {
+        if (p.deviceType !== "Accessories" && p.accessories.length) {
           badges.push(`<span class="micro-badge micro-badge--amber">+${escapeHtml(p.accessories[0].split(" ")[0])}</span>`);
         }
 
@@ -1266,7 +1268,7 @@
               <div class="card-top-badges">
                 <div class="badges-left">
                   ${
-                    isDesktopNoColor(p)
+                    isDesktopNoColor(p) || (p.deviceType === "Accessories" && /^cool\s*silver$/i.test(p.colorName || ""))
                       ? ""
                       : `<span class="color-chip-inline">
                     <span class="color-dot" style="background:${escapeHtml(p.colorHex)}"></span>
@@ -1276,7 +1278,7 @@
                   ${badges.join("")}
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
-                  <span class="discount-ribbon dealer-only">${p.totalMarginPct}% OFF</span>
+                  ${p.deviceType === "Accessories" ? "" : `<span class="discount-ribbon dealer-only">${p.totalMarginPct}% OFF</span>`}
                   <button type="button" class="compare-check-inline ${isCompared ? "is-selected" : ""}" data-toggle-compare="${escapeHtml(p.id)}" title="${isCompared ? "Remove from compare" : "Add to compare"}" aria-label="Compare ${escapeHtml(p.model)}">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                   </button>
@@ -1309,10 +1311,6 @@
                   <div class="dp-line">
                     <span class="dp-line__lbl">BAU SRP :</span>
                     <span class="dp-line__val">${fmtPlain(p.srp)}/-</span>
-                  </div>
-                  <div class="dp-line dp-line--act">
-                    <span>T3 MARGIN</span>
-                    <span>${p.t3MarginPct || 0}% (${fmtPlain(p.totalMargin)}/-)</span>
                   </div>
                   <div class="dp-line dp-line--nlc">
                     <span class="dp-line__lbl">T3 DBP :</span>
@@ -1530,10 +1528,6 @@
               <div class="wf-row">
                 <span>T3 DBP (GST Included)</span>
                 <strong>${fmtPlain(p.t3BillingPrice || p.netNlc)}/-</strong>
-              </div>
-              <div class="wf-row wf-row--muted">
-                <span>T3 Margin</span>
-                <span>${p.t3MarginPct || 0}% (${fmtINR(p.totalMargin)})</span>
               </div>`
                   : `
               ${
