@@ -2191,7 +2191,11 @@
     "X1504VAP-BQ1321WS": "images/poster-X1504VAP-BQ1321WS.jpg",
     "FA506NCG-HN443WS": "images/poster-FA506NCG-HN443WS.jpg",
     "V440VAB-KBC3005WS": "images/poster-V440VAB-KBC3005WS.jpg",
-    "V501MV-03100U029W": "images/poster-V501MV-03100U029W.jpg"
+    "V501MV-03100U029W": "images/poster-V501MV-03100U029W.jpg",
+    "E1404FA-EB1236WS": "images/poster-E1404FA-EB1236WS.jpg",
+    "X1607AA-MB037WS": "images/poster-X1607AA-MB037WS.jpg",
+    "V3607VJ-TK227WS": "images/poster-V3607VJ-TK227WS.jpg",
+    "V470VAB-KWC3003WS": "images/poster-V470VAB-KWC3003WS.jpg"
   };
 
   function getDedicatedPosterUrl(p) {
