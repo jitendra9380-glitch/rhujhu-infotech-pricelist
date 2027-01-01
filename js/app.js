@@ -1558,8 +1558,8 @@
                 <span class="wf-total__val" style="display:inline-flex;align-items:center;gap:7px">${fmtPlain(p.netNlc)}/- ${renderBagIconPill(p, false)}</span>
               </div>
               <div class="wf-margin-banner">
-                <span>Total Margin vs SRP (Valid: ${escapeHtml(p.schemeDates)})</span>
-                <span class="mono">${fmtINR(p.totalMargin)} (${p.totalMarginPct}%)</span>
+                <span>Activation Valid Timeline</span>
+                <span class="mono">${escapeHtml(p.schemeDates)}</span>
               </div>`
               }
             </div>
@@ -1716,7 +1716,7 @@
       ["Bag Extra", (p) => `<span class="mono">+${fmtINR(p.bagExtra)}</span>`, true],
       ["Activation Offer", (p) => `<span class="mono" style="color:var(--green-ink);font-weight:700">−${fmtINR(p.activationOffer)}</span>${p.activationOffer === bestAct && items.length > 1 ? `<span class="compare-best">Best</span>` : ""}`, true],
       ["Net NLC (GST)", (p) => `<strong class="mono" style="font-size:15px">${fmtINR(p.netNlc)}</strong>${p.netNlc === lowestNlc && items.length > 1 ? `<span class="compare-best">Lowest</span>` : ""}`, true],
-      ["Margin vs SRP", (p) => `<strong class="mono" style="color:var(--accent)">${fmtINR(p.totalMargin)} (${p.totalMarginPct}%)</strong>${p.totalMargin === bestMargin && items.length > 1 ? `<span class="compare-best">Top</span>` : ""}`, true]
+      ["Activation Valid", (p) => escapeHtml(p.schemeDates), true]
     ];
 
     document.getElementById("compareModalBody").innerHTML = `
