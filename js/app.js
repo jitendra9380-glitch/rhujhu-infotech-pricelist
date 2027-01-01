@@ -1184,8 +1184,6 @@
               ${
                 p.deviceType === "Accessories" && p.image
                   ? `<div class="acc-thumb-wrap" data-open-detail="${escapeHtml(p.id)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
-                  : getProductPosterImage(p)
-                  ? `<div class="product-thumb-wrap" data-open-detail="${escapeHtml(p.id)}"><img src="${escapeHtml(getProductPosterImage(p))}" alt="${escapeHtml(getOfficialDisplayTitle(p))}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
                   : ""
               }
               <h3 class="card-title" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(getOfficialDisplayTitle(p))}</h3>
