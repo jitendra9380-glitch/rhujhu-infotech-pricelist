@@ -2676,6 +2676,22 @@
 
     document.getElementById("headerAboutBtn")?.addEventListener("click", () => openLegalModal("about"));
     document.getElementById("headerContactBtn")?.addEventListener("click", () => openLegalModal("contact"));
+    document.getElementById("openAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
+    document.getElementById("mobileAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
+    document.getElementById("aiFindBtn")?.addEventListener("click", runAiSpecMatchFromInputs);
+    document.getElementById("aiSpecInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        runAiSpecMatchFromInputs();
+      }
+    });
+    document.querySelectorAll("[data-ai-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById("aiSpecInput");
+        if (inp) inp.value = btn.dataset.aiPreset || "";
+        runAiSpecMatchFromInputs();
+      });
+    });
     document.getElementById("heroWarrantyBtn")?.addEventListener("click", () => openLegalModal("warranty"));
     document.getElementById("openWarrantyBtn")?.addEventListener("click", () => openLegalModal("warranty"));
     document.addEventListener("click", (e) => {
@@ -2986,6 +3002,193 @@
     root.addEventListener("mouseenter", stop);
     root.addEventListener("mouseleave", start);
     start();
+  }
+
+  // AI Spec Matcher — Suggest Best In-Stock ASUS Models from Partner Specs
+  function openAiMatcherModal() {
+    openModal("aiMatcherModal");
+    const inp = document.getElementById("aiSpecInput");
+    if (inp && !inp.value.trim()) {
+      inp.focus();
+    }
+    runAiSpecMatchFromInputs();
+  }
+
+  function parseAiBudgetFromText(q, explicitBudget) {
+    if (explicitBudget > 0) return explicitBudget;
+    const m = q.match(/(?:under|below|max|budget|upto|up to|<)\s*(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*(k)?/i);
+    if (m) {
+      let n = parseFloat(m[1]);
+      if (m[2] || n < 500) n *= 1000;
+      return Math.round(n);
+    }
+    const kMatch = q.match(/\b(\d{2,3})\s*k\b/i);
+    if (kMatch) return parseInt(kMatch[1], 10) * 1000;
+    return 0;
+  }
+
+  function scoreProductForAiQuery(p, q, budget) {
+    if (!q && !budget) return { score: 50, reasons: ["In-Stock RHUJU Model"] };
+    let score = 0;
+    let maxPossible = 0;
+    const reasons = [];
+    const blob = [
+      getOfficialDisplayTitle(p),
+      p.segment,
+      p.category,
+      p.processor,
+      p.processorBrand,
+      p.ram,
+      p.storage,
+      p.screenSize,
+      p.displayDetail,
+      p.rawSpec,
+      p.os,
+      p.office,
+      (p.tags || []).join(" ")
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const addRule = (matchedQuery, matchedProduct, weight, label) => {
+      if (!matchedQuery) return;
+      maxPossible += weight;
+      if (matchedProduct) {
+        score += weight;
+        reasons.push(`✓ ${label}`);
+      }
+    };
+
+    // CPU checks
+    addRule(/\bi3\b|core\s*3|100u|1315u/i.test(q), /\bi3\b|core\s*3|100u|1315u/i.test(blob), 25, "Intel Core 3 / i3");
+    addRule(/\bi5\b|core\s*5|120u|1335u|13420h/i.test(q), /\bi5\b|core\s*5|120u|1335u|13420h/i.test(blob), 25, "Intel Core 5 / i5");
+    addRule(/\bi7\b|core\s*7|13620h/i.test(q), /\bi7\b|core\s*7|13620h/i.test(blob), 25, "Intel Core 7 / i7");
+    addRule(/ultra\s*5/i.test(q), /ultra\s*5/i.test(blob), 28, "Core Ultra 5");
+    addRule(/ultra\s*7/i.test(q), /ultra\s*7/i.test(blob), 28, "Core Ultra 7");
+    addRule(/ryzen\s*3|r3\b/i.test(q), /ryzen\s*3|7320u/i.test(blob), 25, "AMD Ryzen 3");
+    addRule(/ryzen\s*5|r5\b/i.test(q), /ryzen\s*5|7520u|7535/i.test(blob), 25, "AMD Ryzen 5");
+    addRule(/ryzen\s*7|r7\b/i.test(q), /ryzen\s*7|7435/i.test(blob), 25, "AMD Ryzen 7");
+    addRule(/snapdragon/i.test(q), /snapdragon/i.test(blob), 28, "Snapdragon X");
+
+    // RAM & Storage
+    addRule(/\b8\s*gb\b/i.test(q), Number(p.ramGB) === 8, 16, "8GB RAM");
+    addRule(/\b16\s*gb\b/i.test(q), Number(p.ramGB) >= 16, 18, `${p.ramGB}GB RAM`);
+    addRule(/\b512\s*gb\b/i.test(q), Number(p.storageGB) >= 512, 16, `${p.storageGB === 1024 ? "1TB" : "512GB"} SSD`);
+    addRule(/\b1\s*tb\b/i.test(q), Number(p.storageGB) >= 1024, 18, "1TB SSD");
+
+    // GPU / Gaming
+    addRule(/rtx\s*2050/i.test(q), /2050/i.test(blob), 25, "RTX 2050");
+    addRule(/rtx\s*3050/i.test(q), /3050/i.test(blob), 25, "RTX 3050");
+    addRule(/rtx\s*4050/i.test(q), /4050/i.test(blob), 25, "RTX 4050");
+    addRule(/rtx\s*4060/i.test(q), /4060/i.test(blob), 25, "RTX 4060");
+    addRule(/rtx\s*5050|rtx\s*5060/i.test(q), /5050|5060/i.test(blob), 25, "RTX 50-Series");
+    addRule(/gaming|tuf|rog|rtx/i.test(q), /tuf|rog|gaming|rtx/i.test(blob), 20, "Gaming Series");
+
+    // Form Factor & Features
+    addRule(/oled/i.test(q), Boolean(p.isOLED) || /oled/i.test(blob), 20, "OLED Display");
+    addRule(/touch/i.test(q), /touch/i.test(blob), 18, "Touchscreen");
+    addRule(/flip|2-in-1|360/i.test(q), /flip/i.test(blob), 22, "Flip Convertible");
+    addRule(/office|mso|student/i.test(q), Boolean(p.hasOffice) || /office/i.test(blob), 12, "MS Office 2024");
+    addRule(/\baio\b|all[\s-]*in[\s-]*one/i.test(q), isAioProduct(p), 30, "All-in-One PC");
+    addRule(/desktop|tower/i.test(q), p.deviceType === "Desktop" && !isAioProduct(p), 30, "Desktop Tower");
+    addRule(/14("|inch|\s|$)/i.test(q), /14/.test(String(p.screenSize || "")), 14, '14" Display');
+    addRule(/15\.6|15("|inch|\s|$)/i.test(q), /15\.6|15/.test(String(p.screenSize || "")), 14, '15.6" Display');
+    addRule(/16("|inch|\s|$)/i.test(q), /16/.test(String(p.screenSize || "")), 14, '16" Display');
+    addRule(/thin|light|zenbook/i.test(q), /zenbook|vivobook s/i.test(blob), 15, "Thin & Light");
+
+    // Budget
+    const priceToCheck = state.customerMode ? p.srp : p.netNlc;
+    if (budget > 0) {
+      maxPossible += 22;
+      if (priceToCheck > 0 && priceToCheck <= budget) {
+        score += 22;
+        reasons.push(`✓ Within ₹${fmtPlain(budget)}`);
+      } else if (priceToCheck > 0 && priceToCheck <= budget * 1.12) {
+        score += 10;
+        reasons.push(`~ Near Budget`);
+      }
+    }
+
+    // Fallback token matching for any extra keywords (model numbers, etc.)
+    const tokens = q.split(/[\s,/|]+/).filter((t) => t.length >= 2 && !/^(under|below|max|with|and|for|laptop|pc)$/i.test(t));
+    if (maxPossible === 0 && tokens.length) {
+      tokens.forEach((t) => {
+        maxPossible += 15;
+        if (blob.includes(t.toLowerCase())) {
+          score += 15;
+          reasons.push(`✓ ${t.toUpperCase()}`);
+        }
+      });
+    }
+
+    const pct = maxPossible > 0 ? Math.min(99, Math.round((score / maxPossible) * 100)) : 0;
+    return { score: pct, reasons };
+  }
+
+  function runAiSpecMatchFromInputs() {
+    const wrap = document.getElementById("aiResultsWrap");
+    if (!wrap) return;
+    const rawQ = (document.getElementById("aiSpecInput")?.value || "").trim();
+    const explicitBudget = parseInt(document.getElementById("aiBudgetInput")?.value || "0", 10) || 0;
+    const budget = parseAiBudgetFromText(rawQ, explicitBudget);
+
+    const pool = state.products.filter((p) => p.deviceType !== "Accessories");
+    const ranked = pool
+      .map((p) => {
+        const res = scoreProductForAiQuery(p, rawQ, budget);
+        return { p, score: res.score, reasons: res.reasons };
+      })
+      .filter((x) => (rawQ || budget ? x.score >= 30 : true))
+      .sort((a, b) => b.score - a.score || (a.p.netNlc || 0) - (b.p.netNlc || 0))
+      .slice(0, 5);
+
+    if (!ranked.length) {
+      wrap.innerHTML = `<div class="bag-empty"><h3>No exact match found in current stock</h3><p>Try simpler specs like <strong>i5 16GB 512GB</strong>, <strong>Ryzen 5</strong>, <strong>RTX 4050</strong>, or increase budget.</p></div>`;
+      return;
+    }
+
+    wrap.innerHTML = `
+      <div class="ai-results-head">Top ${ranked.length} In-Stock ASUS Recommendations ${budget ? `(Budget ≤ ₹${fmtPlain(budget)})` : ""}</div>
+      ${ranked
+        .map(({ p, score, reasons }) => {
+          const title = getOfficialDisplayTitle(p);
+          const priceHtml = state.customerMode
+            ? `<span class="ai-price-main">Retail SRP: <strong>${fmtINR(p.srp)}</strong></span>`
+            : `<span class="ai-price-main">Net NLC: <strong>₹${fmtPlain(p.netNlc)}/-</strong></span>
+               <span class="ai-price-sub">Billing: ₹${fmtPlain(getBillingWithBag(p))}/- • Act: ₹${fmtPlain(p.activationOffer)}/-</span>`;
+          return `
+            <div class="ai-match-card">
+              <div class="ai-match-card__top">
+                <div>
+                  <span class="ai-match-badge">${score}% Match</span>
+                  <strong class="ai-match-title">${escapeHtml(title)}</strong>
+                </div>
+                <span class="card-pn mono">${escapeHtml(p.partNumber)}</span>
+              </div>
+              <div class="ai-match-specs">${escapeHtml(buildShortSpecLines(p).join(" • "))}</div>
+              ${reasons.length ? `<div class="ai-reason-row">${reasons.map((r) => `<span class="ai-reason-tag">${escapeHtml(r)}</span>`).join("")}</div>` : ""}
+              <div class="ai-match-footer">
+                <div class="ai-match-price">${priceHtml}</div>
+                <div class="ai-match-actions">
+                  <button type="button" class="btn btn-sm btn-primary" data-ai-add="${escapeHtml(p.id)}">+ Punch Order</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-ai-detail="${escapeHtml(p.id)}">Specs</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("")}
+    `;
+
+    wrap.querySelectorAll("[data-ai-add]").forEach((btn) => {
+      btn.addEventListener("click", () => addToBag(btn.dataset.aiAdd, 1));
+    });
+    wrap.querySelectorAll("[data-ai-detail]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        closeModal("aiMatcherModal");
+        openDetailModal(btn.dataset.aiDetail);
+      });
+    });
   }
 
   // Boot
