@@ -179,6 +179,99 @@
     return parts.join(" ");
   }
 
+  function getOfficialSeriesName(p) {
+    if (p.deviceType === "Accessories") return "";
+    const m = String(p.model || "").toUpperCase();
+    const seg = String(p.segment || "");
+    if (m.startsWith("E1404")) return "ASUS Vivobook Go 14";
+    if (m.startsWith("E1504")) return "ASUS Vivobook Go 15";
+    if (m.startsWith("X1404") || m.startsWith("M1407")) return "ASUS Vivobook 14";
+    if (m.startsWith("X1504")) return "ASUS Vivobook 15";
+    if (m.startsWith("X1605") || m.startsWith("X1607") || m.startsWith("X1652") || m.startsWith("M1605") || m.startsWith("M1607")) return "ASUS Vivobook 16";
+    if (m.startsWith("S3407")) return "ASUS Vivobook S14";
+    if (m.startsWith("S3607") || m.startsWith("S5608") || m.startsWith("S5652") || m.startsWith("M3607")) return "ASUS Vivobook S16";
+    if (m.startsWith("TP3407")) return "ASUS Vivobook 14 Flip";
+    if (m.startsWith("TP5408")) return "ASUS Vivobook 16 Flip";
+    if (m.startsWith("UX3405") || m.startsWith("UX3407") || m.startsWith("UX3480")) return "ASUS Zenbook 14";
+    if (m.startsWith("UX5406")) return "ASUS Zenbook S 14";
+    if (m.startsWith("UM5606")) return "ASUS Zenbook S 16";
+    if (m.startsWith("UX8406")) return "ASUS Zenbook DUO";
+    if (m.startsWith("UN5401")) return "ASUS Zenbook 14X";
+    if (m.startsWith("V3607")) return "ASUS Gaming V16";
+    if (m.startsWith("FA401")) return "ASUS TUF Gaming A14";
+    if (m.startsWith("FA506")) return "ASUS TUF Gaming A15";
+    if (m.startsWith("FA607") || m.startsWith("FA608")) return "ASUS TUF Gaming A16";
+    if (m.startsWith("FX607") || m.startsWith("FX608") || m.startsWith("FX610") || m.startsWith("FX688")) return "ASUS TUF Gaming F16";
+    if (m.startsWith("FX677")) return "ASUS TUF Gaming F17";
+    if (m.startsWith("G614") || m.startsWith("G615")) return "ASUS ROG Strix G16";
+    if (m.startsWith("G835")) return "ASUS ROG Strix SCAR 18";
+    if (m.startsWith("GA403") || m.startsWith("GU405")) return "ASUS ROG Zephyrus G14";
+    if (m.startsWith("GU605") || m.startsWith("GU606")) return "ASUS ROG Zephyrus G16";
+    if (m.startsWith("RC73")) return "ASUS ROG Ally X";
+    if (m.startsWith("CX1505")) return "ASUS Chromebook CX15";
+    if (m.startsWith("HT7407")) return "ASUS ProArt PZ13";
+    if (m.startsWith("V440")) return "ASUS AiO V440";
+    if (m.startsWith("V470")) return "ASUS AiO V470";
+    if (m.startsWith("VM240")) return "ASUS AiO M240";
+    if (m.startsWith("VM441")) return "ASUS AiO M441";
+    if (m.startsWith("T500")) return "ASUS Desktop T500";
+    if (m.startsWith("V501") || m.startsWith("VM501")) return "ASUS Desktop V501";
+    if (m.startsWith("T3201")) return "ASUS Desktop T3201";
+    return /^asus\b/i.test(seg) ? seg : `ASUS ${seg}`;
+  }
+
+  function getOfficialDisplayTitle(p) {
+    if (p.deviceType === "Accessories") return p.model;
+    const series = getOfficialSeriesName(p);
+    return series ? `${series} ${p.model}` : p.model;
+  }
+
+  function getOfficialHeadline(p) {
+    if (p.deviceType === "Accessories") return p.rawSpec || p.model;
+    const series = getOfficialSeriesName(p);
+    const m = String(p.model || "").toUpperCase();
+    const isGaming = /^(FA|FX|G6|G8|GA|GU|V36|RC)/.test(m);
+    const isCreator = /^(UX|UM|UN|HT)/.test(m);
+    const isAio = isAioProduct(p);
+    const isDt = p.deviceType === "Desktop" && !isAio;
+    const role = isAio
+      ? "All-in-One Desktop PC"
+      : isDt
+      ? "Tower Desktop PC"
+      : isGaming
+      ? "Gaming Laptop"
+      : isCreator
+      ? "Thin & Light Creator Laptop"
+      : m.startsWith("CX")
+      ? "Chromebook"
+      : "Everyday & Student Laptop";
+    const inch = parseFloat(String(p.screenSize || "").replace(/[^\d.]/g, "")) || 0;
+    const cm = inch ? `${(inch * 2.54).toFixed(2)} cm (${inch}")` : "";
+    const disp = [cm, p.isOLED ? "OLED" : "FHD"].filter(Boolean).join(" ");
+    const osText = p.hasOffice ? "Windows 11 Home / Office Home 2024 + M365 Basic" : (p.os || "Windows 11 Home");
+    const specBundle = [p.ram, p.storage, disp, osText].filter(Boolean).join(" / ");
+    return `${series}, ${role}, ${p.processor} (${specBundle}) ${p.model}`;
+  }
+
+  function getOfficialDescription(p) {
+    if (p.deviceType === "Accessories") return "";
+    const series = getOfficialSeriesName(p);
+    const m = String(p.model || "").toUpperCase();
+    if (isAioProduct(p)) {
+      return `Streamline your workspace with the ${series} All-in-One PC, combining a sleek space-saving NanoEdge display with reliable ${p.processor} performance for home, office, and business productivity.`;
+    }
+    if (p.deviceType === "Desktop") {
+      return `Built for dependable everyday computing and business workflows, the ${series} desktop delivers responsive ${p.processor} power, fast PCIe SSD storage, and versatile connectivity.`;
+    }
+    if (/^(FA|FX|G6|G8|GA|GU|V36)/.test(m)) {
+      return `Dominate gaming, streaming, and heavy creative workloads with the ${series}, powered by ${p.processor}, high-refresh visuals, and advanced thermal cooling engineered for sustained performance.`;
+    }
+    if (/^(UX|UM|UN|HT)/.test(m)) {
+      return `Crafted for mobility and precision, the ${series} pairs an ultraportable chassis with ${p.processor} efficiency and crisp visuals so you stay productive anywhere.`;
+    }
+    return `Elevate your daily workflow and conquer everyday tasks with the ${series} laptop, your dependable tool for seamless productivity at home, in the office, or on the go.`;
+  }
+
   function isAioProduct(p) {
     const cat = String(p.category || "").toLowerCase();
     const seg = String(p.segment || "").toLowerCase();
@@ -1071,7 +1164,7 @@
                   ? `<div class="acc-thumb-wrap" data-open-detail="${escapeHtml(p.id)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
                   : ""
               }
-              <h3 class="card-title" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(p.model)}</h3>
+              <h3 class="card-title" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(getOfficialDisplayTitle(p))}</h3>
 
               <div class="dealer-short-block" data-open-detail="${escapeHtml(p.id)}" title="Tap for full official specs">
                 <span class="dealer-short-line">${escapeHtml(specLines[0])}</span>
@@ -1271,8 +1364,14 @@
               }
               ${p.tags.map((t) => `<span class="micro-badge micro-badge--blue">${escapeHtml(t)}</span>`).join("")}
             </div>
-            <span class="card-segment">${escapeHtml(p.segment)}</span>
-            <h2 class="detail-title" id="detailModalTitle">${escapeHtml(p.model)}</h2>
+            <span class="card-segment">${escapeHtml(getOfficialSeriesName(p) || p.segment)}</span>
+            <h2 class="detail-title" id="detailModalTitle">${escapeHtml(getOfficialDisplayTitle(p))}</h2>
+            ${
+              p.deviceType !== "Accessories"
+                ? `<p class="detail-official-headline">${escapeHtml(getOfficialHeadline(p))}</p>
+                   <div class="detail-official-desc"><strong>Product Description:</strong> ${escapeHtml(getOfficialDescription(p))}</div>`
+                : ""
+            }
             ${
               p.deviceType === "Accessories" && p.image
                 ? `<div class="detail-acc-thumb"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
