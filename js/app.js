@@ -1536,7 +1536,10 @@
     `;
 
     document.getElementById("detailDownloadPosterBtn")?.addEventListener("click", () => {
-      downloadMarketingPosterPng(p);
+      downloadMarketingPosterPng(p, false);
+    });
+    document.getElementById("detailSharePosterBtn")?.addEventListener("click", () => {
+      downloadMarketingPosterPng(p, true);
     });
 
     document.getElementById("detailWarrantyTcBtn")?.addEventListener("click", () => {
@@ -2083,7 +2086,10 @@
       <div class="ugc-poster-section">
         <div class="ugc-poster-toolbar">
           <span class="ugc-poster-toolbar__title">✨ Spec Poster (${escapeHtml(seriesTitle)} • ${escapeHtml(p.model)})</span>
-          <button type="button" class="btn btn-sm btn-primary" id="detailDownloadPosterBtn">⬇ Download Poster JPG</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-green" id="detailSharePosterBtn">Share JPG</button>
+            <button type="button" class="btn btn-sm btn-primary" id="detailDownloadPosterBtn">⬇ Download JPG</button>
+          </div>
         </div>
         <div class="ugc-poster ugc-poster--gemini ${themeCls}" id="ugcPosterCard">
           <div class="ugc-gem-head">
@@ -2116,7 +2122,7 @@
     `;
   }
 
-  function downloadMarketingPosterPng(p) {
+  function downloadMarketingPosterPng(p, shareMode = false) {
     const canvas = document.createElement("canvas");
     canvas.width = 900;
     canvas.height = 1120;
@@ -2201,6 +2207,38 @@
     ctx.font = "800 19px 'Roboto', 'Plus Jakarta Sans', sans-serif";
     ctx.fillText("RHUJU INFOTECH • Authorized ASUS Distributor • +91 90161 73099", 44, 1088);
 
+    const finishExport = () => {
+      const fileName = `${p.model}-RHUJU-Poster.jpg`;
+      if (shareMode && navigator.share && canvas.toBlob) {
+        canvas.toBlob(async (blob) => {
+          if (blob) {
+            const file = new File([blob], fileName, { type: "image/jpeg" });
+            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({
+                  files: [file],
+                  title: `${seriesTitle} ${p.model}`,
+                  text: buildDealerFormatText(p, state.customerMode)
+                });
+                return;
+              } catch (_) {}
+            }
+          }
+          const a = document.createElement("a");
+          a.download = fileName;
+          a.href = canvas.toDataURL("image/jpeg", 0.86);
+          a.click();
+          toast(`Poster JPG downloaded: ${p.model}`);
+        }, "image/jpeg", 0.86);
+        return;
+      }
+      const a = document.createElement("a");
+      a.download = fileName;
+      a.href = canvas.toDataURL("image/jpeg", 0.86);
+      a.click();
+      toast(`Poster JPG downloaded: ${p.model}`);
+    };
+
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -2208,19 +2246,9 @@
       const w = img.width * ratio;
       const h = img.height * ratio;
       ctx.drawImage(img, 450 - w / 2, 385 - h / 2, w, h);
-      const a = document.createElement("a");
-      a.download = `${p.model}-RHUJU-Poster.jpg`;
-      a.href = canvas.toDataURL("image/jpeg", 0.95);
-      a.click();
-      toast(`Poster JPG downloaded: ${p.model}`);
+      finishExport();
     };
-    img.onerror = () => {
-      const a = document.createElement("a");
-      a.download = `${p.model}-RHUJU-Poster.jpg`;
-      a.href = canvas.toDataURL("image/jpeg", 0.95);
-      a.click();
-      toast(`Poster JPG downloaded: ${p.model}`);
-    };
+    img.onerror = finishExport;
     img.src = getProductPosterImage(p);
   }
 
