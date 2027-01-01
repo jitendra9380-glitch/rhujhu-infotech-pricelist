@@ -1815,9 +1815,10 @@
       </div>
       <div class="bag-footer-actions">
         <button type="button" class="btn btn-green" id="punchOrderWaBtn">Punch Order (WhatsApp)</button>
-        <button type="button" class="btn btn-primary" id="punchOrderEmailBtn">Email PO</button>
+        <button type="button" class="btn btn-primary" id="punchOrderEmailBtn">Email PO (Gmail)</button>
+        <button type="button" class="btn btn-secondary" id="punchOrderMailtoBtn">Mail App</button>
         <button type="button" class="btn btn-secondary" id="copyQuoteBtn">Copy PO</button>
-        <button type="button" class="btn btn-secondary" id="clearBagBtn">Clear</button>
+        <button type="button" class="btn btn-secondary" id="clearBagBtn" style="grid-column: 1 / -1;">Clear Order</button>
       </div>
     `;
 
@@ -1840,9 +1841,27 @@
         return;
       }
       const poText = buildPoMessage();
+      const to = CFG.supportEmail || "Rhuju.jitendrapatil@gmail.com";
+      const cc = CFG.secondaryEmail || "rhujuinfotech@gmail.com";
       const subj = `Dealer PO: ${firm} (${tQty} Units) - ${CFG.companyName}`;
-      window.location.href = `mailto:${CFG.supportEmail || "Rhuju.jitendrapatil@gmail.com"}?cc=${encodeURIComponent(CFG.secondaryEmail || "rhujuinfotech@gmail.com")}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(poText)}`;
-      toast("Opening Email PO!");
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&cc=${encodeURIComponent(cc)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(poText)}`;
+      navigator.clipboard?.writeText(poText).catch(() => {});
+      window.open(gmailUrl, "_blank", "noopener,noreferrer");
+      toast("Gmail Compose opened & PO copied!");
+    });
+    document.getElementById("punchOrderMailtoBtn").addEventListener("click", () => {
+      const firm = (document.getElementById("poFirmInput")?.value || "").trim();
+      if (!firm) {
+        toast("Please enter your Dealer / Firm Name first");
+        document.getElementById("poFirmInput")?.focus();
+        return;
+      }
+      const poText = buildPoMessage();
+      const to = CFG.supportEmail || "Rhuju.jitendrapatil@gmail.com";
+      const cc = CFG.secondaryEmail || "rhujuinfotech@gmail.com";
+      const subj = `Dealer PO: ${firm} (${tQty} Units) - ${CFG.companyName}`;
+      window.location.href = `mailto:${to}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(poText)}`;
+      toast("Opening Default Mail App!");
     });
     document.getElementById("copyQuoteBtn").addEventListener("click", () => copyText(buildPoMessage(), "Dealer PO copied!"));
     document.getElementById("clearBagBtn").addEventListener("click", () => {
