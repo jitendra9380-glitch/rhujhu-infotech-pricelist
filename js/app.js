@@ -3194,6 +3194,7 @@
                 <span class="card-pn mono">${escapeHtml(p.partNumber)}</span>
               </div>
               <div class="ai-match-specs">${escapeHtml(buildShortSpecLines(p).join(" • "))}</div>
+              ${renderFeatureSymbols(p)}
               ${reasons.length ? `<div class="ai-reason-row">${reasons.map((r) => `<span class="ai-reason-tag">${escapeHtml(r)}</span>`).join("")}</div>` : ""}
               <div class="ai-match-footer">
                 <div class="ai-match-price">${priceHtml}</div>
