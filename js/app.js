@@ -219,6 +219,7 @@
       const tip = getBagLabel(p);
       return `<span class="bag-pill bag-pill--with" title="With ${escapeHtml(tip)}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>${compact ? "" : `<span>+₹${bag}</span>`}</span>`;
     }
+    if (isAioProduct(p) || isDesktopNoColor(p) || p.deviceType === "Accessories") return "";
     return `<span class="bag-pill bag-pill--without" title="Without Bag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="2" y1="3" x2="22" y2="21"/></svg>${compact ? "" : `<span>No Bag</span>`}</span>`;
   }
 
@@ -1512,10 +1513,14 @@
                 <span>${p.t3MarginPct || 0}% (${fmtINR(p.totalMargin)})</span>
               </div>`
                   : `
-              <div class="wf-row wf-row--muted">
+              ${
+                Number(p.bagExtra) > 0 && !isAioProduct(p) && !isDesktopNoColor(p)
+                  ? `<div class="wf-row wf-row--muted">
                 <span>Base Billing (${fmtPlain(p.billingBase != null ? p.billingBase : p.billingPrice)}/-) + ${escapeHtml(getBagLabel(p))}</span>
                 <span>= ${fmtPlain(billingWithBag)}/-</span>
-              </div>
+              </div>`
+                  : ""
+              }
               <div class="wf-row">
                 <span>BILLING PRICE</span>
                 <strong style="display:inline-flex;align-items:center;gap:6px">${fmtPlain(billingWithBag)}/- ${renderBagIconPill(p, true)}</strong>
