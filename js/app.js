@@ -3035,10 +3035,52 @@
   // AI Spec Matcher & Software Advisor — Suggest Best In-Stock ASUS Models
   const AI_SOFTWARE_PROFILES = [
     {
-      name: "Adobe Photoshop & Graphic Design",
-      pattern: /photoshop|illustrator|corel|graphic|design|canva|figma|photo\s*edit/i,
+      name: "3D Game Dev / Unreal Engine / Blender / Maya / 3ds Max / AR-VR",
+      pattern: /unreal|blender|maya|3ds\s*max|3d\s*game|3d\s*model|game\s*anim|game\s*design|\bvr\b|\bar\b|ar\s*foundation|virtual\s*reality|augmented\s*reality/i,
+      need: "NVIDIA RTX 4050/4060+ GPU, Intel Core 5/7 H-Series or Ryzen 7, 16GB+ DDR5 RAM, 512GB/1TB PCIe 4.0 SSD",
+      tip: "Unreal Engine, Blender, Maya, 3ds Max & VR/AR need dedicated RTX graphics + strong thermal cooling (TUF Gaming / ROG).",
+      expandedQuery: "RTX 4050 16GB 512GB Gaming"
+    },
+    {
+      name: "2D Game Dev / Unity / Game Programming (C++, C#) & Testing",
+      pattern: /unity|2d\s*game|game\s*dev|game\s*prog|game\s*test|c\+\+|c#/i,
+      need: "Dedicated RTX 2050/3050/4050 GPU, Intel Core 5/i5 or Ryzen 5/7, 16GB RAM, 512GB SSD, 144Hz Display",
+      tip: "Unity Editor, C++/C# builds & Play Mode testing run smoothly on 16GB RAM with RTX graphics (ASUS Gaming V16 / TUF).",
+      expandedQuery: "RTX 16GB 512GB Gaming"
+    },
+    {
+      name: "AI & Machine Learning / Data Science",
+      pattern: /\bai\b|machine\s*learning|\bml\b|data\s*science|deep\s*learning|tensorflow|pytorch|jupyter/i,
+      need: "NVIDIA RTX GPU (CUDA cores) or Core Ultra NPU, 16GB+ RAM, 512GB/1TB PCIe 4.0 SSD",
+      tip: "Local ML training & Data Science notebooks benefit from RTX CUDA acceleration (TUF/ROG/V16) or Core Ultra AI PCs (Zenbook/Vivobook S).",
+      expandedQuery: "RTX 16GB 512GB Ultra"
+    },
+    {
+      name: "Android Development (Android Studio / Emulators) & iOS Cross-Platform",
+      pattern: /android|ios\s*dev|flutter|react\s*native|kotlin|xcode|emulator/i,
+      need: "Intel Core 5/Ultra 5 or Ryzen 5/7, 16GB RAM (essential for Emulators), 512GB+ PCIe 4.0 SSD",
+      tip: "Android Studio + Virtual Device Emulator + Gradle builds require 16GB RAM and fast NVMe SSD.",
+      expandedQuery: "i5 16GB 512GB"
+    },
+    {
+      name: "Web / Software / Cloud / Database / Cyber Security",
+      pattern: /web\s*dev|software\s*dev|cloud\s*comput|database|cyber\s*sec|coding|program|developer|python|java|vs\s*code|react|docker|sql|linux|kali/i,
+      need: "Intel Core 5 / Ultra 5 / Ryzen 5+, 16GB RAM (8GB min), 512GB PCIe SSD, FHD Anti-Glare",
+      tip: "16GB RAM keeps Docker containers, VMs, databases, IDEs, and 30+ browser tabs fast without lag.",
+      expandedQuery: "i5 16GB 512GB"
+    },
+    {
+      name: "UI/UX Design (Figma, Adobe XD, Balsamiq, Sketch, Zeplin)",
+      pattern: /ui\/?ux|ui\s*design|ux\s*design|figma|adobe\s*xd|prototyp|wirefram|balsamiq|product\s*design|sketch|zeplin/i,
+      need: "Intel Core 5 / Ultra 5 / Ryzen 5, 16GB RAM, 512GB SSD, Crisp FHD / OLED Display",
+      tip: "Figma, Adobe XD & Prototyping feel super responsive with 16GB RAM and high-contrast OLED/IPS displays (Vivobook S / Zenbook).",
+      expandedQuery: "i5 16GB 512GB OLED"
+    },
+    {
+      name: "Graphic & Vector Design (Photoshop, Illustrator, CorelDRAW)",
+      pattern: /photoshop|illustrator|vector\s*design|corel|graphic|canva|photo\s*edit/i,
       need: "Intel Core 5 / Ryzen 5+, 16GB RAM (8GB min), 512GB NVMe SSD, FHD / OLED Display",
-      tip: "OLED or 100% DCI-P3 models give accurate colors; 16GB RAM keeps multi-layer PSD files smooth.",
+      tip: "OLED or 100% DCI-P3 models give accurate colors; 16GB RAM keeps large PSD/AI artboards smooth.",
       expandedQuery: "i5 16GB 512GB OLED"
     },
     {
@@ -3049,17 +3091,10 @@
       expandedQuery: "RTX 4050 16GB 512GB Gaming"
     },
     {
-      name: "Coding & Software Development (VS Code / Android Studio / Web)",
-      pattern: /coding|program|developer|software|python|java|vs\s*code|android\s*studio|react|docker/i,
-      need: "Intel Core 5 / Ultra 5 / Ryzen 5+, 16GB RAM, 512GB PCIe 4.0 SSD, FHD Anti-Glare",
-      tip: "16GB RAM is ideal for running IDEs, browser tabs, emulators, and local servers together.",
-      expandedQuery: "i5 16GB 512GB"
-    },
-    {
-      name: "AutoCAD / 3D CAD / Architecture / Blender",
-      pattern: /autocad|cad\b|3d|blender|solidworks|revit|sketchup|maya|architecture/i,
+      name: "AutoCAD / Architecture",
+      pattern: /autocad|cad\b|solidworks|revit|sketchup|architecture/i,
       need: "Dedicated RTX GPU, Intel Core 5/7 H-Series or Ryzen 7, 16GB RAM, 512GB+ SSD",
-      tip: "TUF Gaming, ROG, and ASUS Gaming V16 with RTX GPUs handle 3D viewport rendering smoothly.",
+      tip: "TUF Gaming, ROG, and ASUS Gaming V16 with RTX GPUs handle 2D/3D CAD viewport rendering smoothly.",
       expandedQuery: "RTX 16GB 512GB Gaming"
     },
     {
