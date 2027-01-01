@@ -4214,6 +4214,11 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(60, 80, 224, 0.45);
 }
+.ai-finder-btn--compact {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
 .mobile-top-search__row {
   display: flex;
   align-items: center;
