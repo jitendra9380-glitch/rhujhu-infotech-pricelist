@@ -3032,7 +3032,63 @@
     start();
   }
 
-  // AI Spec Matcher — Suggest Best In-Stock ASUS Models from Partner Specs
+  // AI Spec Matcher & Software Advisor — Suggest Best In-Stock ASUS Models
+  const AI_SOFTWARE_PROFILES = [
+    {
+      name: "Adobe Photoshop & Graphic Design",
+      pattern: /photoshop|illustrator|corel|graphic|design|canva|figma|photo\s*edit/i,
+      need: "Intel Core 5 / Ryzen 5+, 16GB RAM (8GB min), 512GB NVMe SSD, FHD / OLED Display",
+      tip: "OLED or 100% DCI-P3 models give accurate colors; 16GB RAM keeps multi-layer PSD files smooth.",
+      expandedQuery: "i5 16GB 512GB OLED"
+    },
+    {
+      name: "Video Editing (Premiere Pro / After Effects / DaVinci)",
+      pattern: /video\s*edit|premiere|after\s*effects|davinci|filmora|capcut|reel/i,
+      need: "H-Series i5/i7 or Ryzen 7, Dedicated RTX GPU (3050/4050+), 16GB RAM, 512GB/1TB SSD",
+      tip: "Dedicated NVIDIA RTX GPU drastically speeds up 4K timeline playback and video rendering.",
+      expandedQuery: "RTX 4050 16GB 512GB Gaming"
+    },
+    {
+      name: "Coding & Software Development (VS Code / Android Studio / Web)",
+      pattern: /coding|program|developer|software|python|java|vs\s*code|android\s*studio|react|docker/i,
+      need: "Intel Core 5 / Ultra 5 / Ryzen 5+, 16GB RAM, 512GB PCIe 4.0 SSD, FHD Anti-Glare",
+      tip: "16GB RAM is ideal for running IDEs, browser tabs, emulators, and local servers together.",
+      expandedQuery: "i5 16GB 512GB"
+    },
+    {
+      name: "AutoCAD / 3D CAD / Architecture / Blender",
+      pattern: /autocad|cad\b|3d|blender|solidworks|revit|sketchup|maya|architecture/i,
+      need: "Dedicated RTX GPU, Intel Core 5/7 H-Series or Ryzen 7, 16GB RAM, 512GB+ SSD",
+      tip: "TUF Gaming, ROG, and ASUS Gaming V16 with RTX GPUs handle 3D viewport rendering smoothly.",
+      expandedQuery: "RTX 16GB 512GB Gaming"
+    },
+    {
+      name: "Tally / Accounting / Excel / Business Office",
+      pattern: /tally|account|excel|billing|gst|office|business|data\s*entry/i,
+      need: "Intel Core 3 / i3 or Ryzen 3+, 8GB/16GB RAM, 512GB SSD, 15.6\" Numeric Keypad + MS Office 2024",
+      tip: "15.6\" Vivobook models include a full numeric keypad + pre-loaded Office 2024 for fast billing.",
+      expandedQuery: "i3 8GB 512GB Office 15.6"
+    },
+    {
+      name: "PC Gaming & Streaming",
+      pattern: /\bgaming\b|valorant|gta|bgmi|pubg|stream|esports/i,
+      need: "NVIDIA RTX 2050/3050/4050+, 144Hz Display, 16GB RAM, Dual-Fan Thermal Cooling",
+      tip: "ASUS TUF Gaming & ROG Strix give high-TGP RTX graphics and 144Hz/165Hz smooth gameplay.",
+      expandedQuery: "RTX Gaming 16GB"
+    },
+    {
+      name: "Student / Study / Online Classes",
+      pattern: /student|study|college|school|online\s*class/i,
+      need: "Core 3 / Ryzen 3+, 8GB RAM, 512GB SSD, FHD Privacy Shutter + Office 2024",
+      tip: "Vivobook Go & Vivobook 15 give lightweight portability, Privacy Shutter, and Office 2024.",
+      expandedQuery: "i3 8GB 512GB Office"
+    }
+  ];
+
+  function detectSoftwareProfile(q) {
+    return AI_SOFTWARE_PROFILES.find((prof) => prof.pattern.test(q)) || null;
+  }
+
   function openAiMatcherModal() {
     openModal("aiMatcherModal");
     const inp = document.getElementById("aiSpecInput");
@@ -3159,27 +3215,53 @@
     const rawQ = (document.getElementById("aiSpecInput")?.value || "").trim();
     const explicitBudget = parseInt(document.getElementById("aiBudgetInput")?.value || "0", 10) || 0;
     const budget = parseAiBudgetFromText(rawQ, explicitBudget);
+    const swProfile = detectSoftwareProfile(rawQ);
+    const effectiveQ = swProfile ? `${rawQ} ${swProfile.expandedQuery}` : rawQ;
 
     const pool = state.products.filter((p) => p.deviceType !== "Accessories");
     const ranked = pool
       .map((p) => {
-        const res = scoreProductForAiQuery(p, rawQ, budget);
+        const res = scoreProductForAiQuery(p, effectiveQ, budget);
         return { p, score: res.score, reasons: res.reasons };
       })
-      .filter((x) => (rawQ || budget ? x.score >= 30 : true))
+      .filter((x) => (effectiveQ || budget ? x.score >= 30 : true))
       .sort((a, b) => b.score - a.score || (a.p.netNlc || 0) - (b.p.netNlc || 0))
-      .slice(0, 5);
+      .slice(0, 6);
 
     if (!ranked.length) {
-      wrap.innerHTML = `<div class="bag-empty"><h3>No exact match found in current stock</h3><p>Try simpler specs like <strong>i5 16GB 512GB</strong>, <strong>Ryzen 5</strong>, <strong>RTX 4050</strong>, or increase budget.</p></div>`;
+      wrap.innerHTML = `<div class="bag-empty"><h3>No exact match found in current stock</h3><p>Try typing a software name like <strong>Photoshop</strong>, <strong>Coding</strong>, <strong>AutoCAD</strong>, <strong>Tally</strong>, or specs like <strong>i5 16GB 512GB</strong>.</p></div>`;
       return;
     }
 
+    const sortedByPrice = [...ranked].sort((a, b) => (a.p.netNlc || 0) - (b.p.netNlc || 0));
+    const budgetPickId = sortedByPrice[0]?.p.id;
+    const proPickId = sortedByPrice[sortedByPrice.length - 1]?.p.id;
+
+    const guideHtml = swProfile
+      ? `<div class="ai-guide-card">
+          <div class="ai-guide-card__title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#3c50e0" aria-hidden="true"><path d="M12 2l2.1 6.4L20.5 10l-6.4 1.6L12 18l-2.1-6.4L3.5 10l6.4-1.6L12 2z"/></svg>
+            <strong>${escapeHtml(swProfile.name)} — Recommended Specs</strong>
+          </div>
+          <div class="ai-guide-card__row"><strong>What You Need:</strong> ${escapeHtml(swProfile.need)}</div>
+          <div class="ai-guide-card__tip">💡 ${escapeHtml(swProfile.tip)}</div>
+        </div>`
+      : "";
+
     wrap.innerHTML = `
+      ${guideHtml}
       <div class="ai-results-head">Top ${ranked.length} In-Stock ASUS Recommendations ${budget ? `(Budget ≤ ₹${fmtPlain(budget)})` : ""}</div>
       ${ranked
-        .map(({ p, score, reasons }) => {
+        .map(({ p, score, reasons }, idx) => {
           const title = getOfficialDisplayTitle(p);
+          const tierTag =
+            p.id === budgetPickId
+              ? `<span class="ai-tier-badge ai-tier-badge--budget">Budget-Oriented</span>`
+              : p.id === proPickId && ranked.length > 2
+              ? `<span class="ai-tier-badge ai-tier-badge--pro">Pro Performance</span>`
+              : idx === 0
+              ? `<span class="ai-tier-badge ai-tier-badge--best">Best Overall</span>`
+              : "";
           const priceHtml = state.customerMode
             ? `<span class="ai-price-main">Retail SRP: <strong>${fmtINR(p.srp)}</strong></span>`
             : `<span class="ai-price-main">Net NLC: <strong>₹${fmtPlain(p.netNlc)}/-</strong></span>
@@ -3188,7 +3270,7 @@
             <div class="ai-match-card">
               <div class="ai-match-card__top">
                 <div>
-                  <span class="ai-match-badge">${score}% Match</span>
+                  <span class="ai-match-badge">${score}% Match</span>${tierTag}
                   <strong class="ai-match-title">${escapeHtml(title)}</strong>
                 </div>
                 <span class="card-pn mono">${escapeHtml(p.partNumber)}</span>
