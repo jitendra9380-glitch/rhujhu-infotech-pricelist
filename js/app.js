@@ -272,6 +272,28 @@
     return `Elevate your daily workflow and conquer everyday tasks with the ${series} laptop, your dependable tool for seamless productivity at home, in the office, or on the go.`;
   }
 
+  function renderFeatureSymbols(p) {
+    if (p.deviceType === "Accessories") return "";
+    const procLabel = /ultra/i.test(p.processor)
+      ? "Core Ultra"
+      : /ryzen/i.test(p.processor)
+      ? "AMD Ryzen"
+      : /snapdragon/i.test(p.processor)
+      ? "Snapdragon"
+      : "Intel Core";
+    const dispLabel = p.isOLED ? "OLED" : (/144hz|165hz|240hz/i.test(p.rawSpec || "") ? "144Hz" : "FHD");
+    const isGaming = /^(FA|FX|G6|G8|GA|GU|V36)/i.test(p.model || "");
+    const thirdLabel = p.isTouch ? "Touch" : (isGaming ? "Cooling" : "Privacy Shutter");
+    const thirdIcon = p.isTouch ? "👆" : (isGaming ? "❄️" : "📷");
+    const osLabel = p.hasOffice ? "Office 24 + M365" : "Win 11 Home";
+    return `<div class="feature-symbol-strip">
+      <span class="feat-sym">⚡ ${escapeHtml(procLabel)}</span>
+      <span class="feat-sym">🖥️ ${escapeHtml(dispLabel)}</span>
+      <span class="feat-sym">${thirdIcon} ${escapeHtml(thirdLabel)}</span>
+      <span class="feat-sym">📦 ${escapeHtml(osLabel)}</span>
+    </div>`;
+  }
+
   function isAioProduct(p) {
     const cat = String(p.category || "").toLowerCase();
     const seg = String(p.segment || "").toLowerCase();
@@ -1162,9 +1184,12 @@
               ${
                 p.deviceType === "Accessories" && p.image
                   ? `<div class="acc-thumb-wrap" data-open-detail="${escapeHtml(p.id)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
+                  : getProductPosterImage(p)
+                  ? `<div class="product-thumb-wrap" data-open-detail="${escapeHtml(p.id)}"><img src="${escapeHtml(getProductPosterImage(p))}" alt="${escapeHtml(getOfficialDisplayTitle(p))}" loading="lazy" onerror="this.parentElement.style.display='none'" /></div>`
                   : ""
               }
               <h3 class="card-title" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(getOfficialDisplayTitle(p))}</h3>
+              ${renderFeatureSymbols(p)}
 
               <div class="dealer-short-block" data-open-detail="${escapeHtml(p.id)}" title="Tap for full official specs">
                 <span class="dealer-short-line">${escapeHtml(specLines[0])}</span>
@@ -1375,8 +1400,11 @@
             ${
               p.deviceType === "Accessories" && p.image
                 ? `<div class="detail-acc-thumb"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
+                : getProductPosterImage(p)
+                ? `<div class="detail-acc-thumb"><img src="${escapeHtml(getProductPosterImage(p))}" alt="${escapeHtml(getOfficialDisplayTitle(p))}" onerror="this.parentElement.style.display='none'" /></div>`
                 : ""
             }
+            ${renderFeatureSymbols(p)}
             <div class="detail-pn-row" style="margin-top:8px">
               <button type="button" class="pn-copy-btn" id="detailCopyPnBtn">
                 <span>PN: ${escapeHtml(p.partNumber)}</span>
