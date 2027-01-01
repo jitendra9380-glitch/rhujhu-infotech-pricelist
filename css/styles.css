@@ -4250,9 +4250,32 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
     overflow: visible !important;
     text-overflow: clip !important;
   }
+  .card-quick-contact {
+    grid-template-columns: 1fr 1.3fr 32px 32px !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+  }
   .card-quick-contact .qc-btn {
-    font-size: 11.5px !important;
-    padding: 0 8px !important;
+    height: 32px !important;
+    font-size: 12px !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
+    border-radius: 8px !important;
+  }
+  .card-quick-contact .qc-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+  }
+  .card-quick-contact .qc-btn--wa span {
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-weight: 700 !important;
+  }
+  .card-quick-contact .qc-btn--icon {
+    width: 32px !important;
+    padding: 0 !important;
   }
 }
 
