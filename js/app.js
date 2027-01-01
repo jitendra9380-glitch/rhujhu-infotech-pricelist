@@ -2066,88 +2066,52 @@
     const themeCls = getPosterThemeClass(p);
     const imgSrc = getProductPosterImage(p);
     const isGaming = themeCls !== "ugc-poster--consumer";
-    const tagline =
-      themeCls === "ugc-poster--tuf"
-        ? "TOUGH. RELIABLE. GAME READY."
-        : themeCls === "ugc-poster--gaming"
-        ? "GAME | CREATE | WORK | NO LIMITS"
-        : "Smart Choice for Everyday Computing!";
-    const kbLabel = p.backlitKB ? (isGaming ? "1-Zone RGB Backlit" : "Backlit Chiclet KB") : "Full-Size Chiclet KB";
-    const officeLabel = p.office && p.office !== "-" ? p.office : "Windows 11 Home";
+    const seriesTitle = getOfficialSeriesName(p) || `ASUS ${p.segment}`;
+    const subLine = isDesktopNoColor(p)
+      ? `${p.model} | PN: ${p.partNumber}`
+      : `${p.colorName} | ${p.model}`;
+    const badges = [
+      { icon: "⚡", text: `${p.processor} Processor` },
+      { icon: "🧠", text: `${p.ram} RAM` },
+      { icon: "💾", text: `${p.storage}` },
+      { icon: "🖥️", text: p.deviceType === "Desktop" && !isAioProduct(p) ? (p.gpu && p.gpu !== "-" ? p.gpu : "Tower Desktop PC") : `${formatDisplayShort(p)} Display` },
+      { icon: "🪟", text: p.hasOffice ? "Win 11 Home + Office Home 2024" : (p.os || "Windows 11 Home") },
+      { icon: "☁️", text: p.gpu && p.gpu !== "-" ? p.gpu : (p.hasOffice ? "M365 Basic (1 Yr) + 100GB Cloud" : "Privacy Shutter Webcam") },
+      { icon: "💻", text: isGaming ? "Dual-Fan Thermal Cooling" : (isAioProduct(p) ? "Sleek Space-Saving Stand" : (p.deviceType === "Desktop" ? "Compact Tower Chassis" : "180° Lay-Flat Hinge")) },
+      { icon: "🛡️", text: "MIL-STD 810H Military-Grade" },
+      { icon: "🔋", text: p.backlitKB ? "Backlit Keyboard + Fast Charge" : (p.deviceType === "Desktop" || isAioProduct(p) ? "KB + Mouse Included" : "Fast Charge: 60% in 49 Mins") }
+    ];
     return `
       <div class="ugc-poster-section">
         <div class="ugc-poster-toolbar">
-          <span class="ugc-poster-toolbar__title">✨ UGC Marketing Spec Poster (${escapeHtml(p.model)})</span>
+          <span class="ugc-poster-toolbar__title">✨ Spec Poster (${escapeHtml(seriesTitle)} • ${escapeHtml(p.model)})</span>
           <button type="button" class="btn btn-sm btn-primary" id="detailDownloadPosterBtn">⬇ Download Poster PNG</button>
         </div>
-        <div class="ugc-poster ${themeCls}" id="ugcPosterCard">
-          <div class="ugc-poster__top">
-            <div class="ugc-poster__brand">
-              <strong>ASUS</strong>
-              <span>IN SEARCH OF INCREDIBLE</span>
-            </div>
-            <div class="ugc-poster__rhuju">RHUJU INFOTECH • SOUTH GUJARAT</div>
+        <div class="ugc-poster ugc-poster--gemini ${themeCls}" id="ugcPosterCard">
+          <div class="ugc-gem-head">
+            <div class="ugc-gem-title">${escapeHtml(seriesTitle)}</div>
+            <div class="ugc-gem-sub">${escapeHtml(subLine)}</div>
           </div>
-
-          <div class="ugc-poster__hero">
-            <div class="ugc-poster__title-col">
-              <span class="ugc-poster__eyebrow">${isGaming ? "2026 - NEW LAUNCHED" : "AUTHORIZED B2B CATALOG"}</span>
-              <div class="ugc-poster__series">ASUS ${escapeHtml(p.segment)}</div>
-              <div class="ugc-poster__model-pill">${escapeHtml(p.model)}</div>
-              <div class="ugc-poster__sub">PN: ${escapeHtml(p.partNumber)} • ${escapeHtml(p.colorName.toUpperCase())}</div>
-              <div class="ugc-poster__tagline">${escapeHtml(tagline)}</div>
-            </div>
-            <div class="ugc-poster__img-box">
-              ${
-                imgSrc
-                  ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.model)}" onerror="this.style.display='none'" />`
-                  : `<div class="ugc-poster__svg-fallback">${p.deviceType === "Desktop" ? `<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>` : `<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>`}</div>`
-              }
-              <span class="ugc-poster__mil">US MIL-STD 810H</span>
-            </div>
+          <div class="ugc-gem-stage">
+            ${
+              imgSrc
+                ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(seriesTitle)}" onerror="this.style.display='none'" />`
+                : ""
+            }
           </div>
-
-          <div class="ugc-poster__specs-grid">
-            <div class="ugc-spec-tile">
-              <span class="ugc-spec-tile__k">PROCESSOR</span>
-              <strong class="ugc-spec-tile__v">${escapeHtml(p.processor)}</strong>
-            </div>
-            <div class="ugc-spec-tile">
-              <span class="ugc-spec-tile__k">GRAPHICS</span>
-              <strong class="ugc-spec-tile__v">${escapeHtml(p.gpu && p.gpu !== "-" ? p.gpu : "Integrated Graphics")}</strong>
-            </div>
-            <div class="ugc-spec-tile">
-              <span class="ugc-spec-tile__k">MEMORY (RAM)</span>
-              <strong class="ugc-spec-tile__v">${escapeHtml(p.ram)}</strong>
-            </div>
-            <div class="ugc-spec-tile">
-              <span class="ugc-spec-tile__k">STORAGE</span>
-              <strong class="ugc-spec-tile__v">${escapeHtml(p.storage)}</strong>
-            </div>
+          <div class="ugc-gem-grid">
+            ${badges
+              .map(
+                (b) => `<div class="ugc-gem-pill">
+                  <span class="ugc-gem-pill__ico">${b.icon}</span>
+                  <span class="ugc-gem-pill__txt">${escapeHtml(b.text)}</span>
+                </div>`
+              )
+              .join("")}
           </div>
-
-          <div class="ugc-poster__highlights">
-            <div class="ugc-hi-box">
-              <span>DISPLAY</span>
-              <strong>${escapeHtml(p.screenSize)} ${escapeHtml(p.resolution)}</strong>
-            </div>
-            <div class="ugc-hi-box">
-              <span>KEYBOARD</span>
-              <strong>${escapeHtml(kbLabel)}</strong>
-            </div>
-            <div class="ugc-hi-box">
-              <span>OS &amp; OFFICE</span>
-              <strong>${escapeHtml(officeLabel)}</strong>
-            </div>
-            <div class="ugc-hi-box">
-              <span>WARRANTY OFFER</span>
-              <strong>Extend Up to 3 Yrs*</strong>
-            </div>
-          </div>
-
-          <div class="ugc-poster__footer">
-            <span>${escapeHtml(p.os || "Windows 11 Home")}</span>
-            <span>RHUJU Infotech • +91 90161 73099</span>
+          <div class="ugc-gem-foot">
+            <span>RHUJU INFOTECH • Authorized ASUS Distributor</span>
+            <span>+91 90161 73099</span>
           </div>
         </div>
       </div>
