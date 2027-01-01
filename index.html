@@ -116,7 +116,7 @@
 
   <link rel="icon" type="image/jpeg" href="images/rhuju-logo.jpg?v=20261231-12" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231-79" />
+  <link rel="stylesheet" href="css/styles.css?v=20261231-80" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -653,18 +653,19 @@
       </div>
       <div class="modal-body" style="padding:16px 20px;">
         <div class="ai-input-box">
-          <textarea id="aiSpecInput" class="ai-spec-textarea" rows="2" placeholder="Example: i5 16GB 512GB 15.6 FHD Office under 55000  OR  Ryzen 7 RTX 4050 Gaming  OR  All-in-One i5..."></textarea>
+          <textarea id="aiSpecInput" class="ai-spec-textarea" rows="2" placeholder="Type software, use-case, or specs: e.g. Photoshop, Coding, Video Editing, AutoCAD, Tally, or i5 16GB under 55000..."></textarea>
           <div class="ai-input-controls">
             <input type="number" id="aiBudgetInput" class="po-input" placeholder="Max Budget ₹ (Optional)" inputmode="numeric" />
-            <button type="button" class="btn btn-primary" id="aiFindBtn">✨ Find Best Models</button>
+            <button type="button" class="btn btn-primary" id="aiFindBtn">Find Best Models</button>
           </div>
           <div class="ai-prompt-chips">
-            <button type="button" class="ai-chip" data-ai-preset="i3 8GB 512GB Office under 40000">Student &lt; 40K</button>
-            <button type="button" class="ai-chip" data-ai-preset="i5 16GB 512GB Office">i5 + 16GB + Office</button>
-            <button type="button" class="ai-chip" data-ai-preset="RTX 4050 Gaming 16GB">RTX Gaming</button>
-            <button type="button" class="ai-chip" data-ai-preset="OLED Core Ultra Thin Light">OLED Thin &amp; Light</button>
-            <button type="button" class="ai-chip" data-ai-preset="All-in-One AIO Desktop">All-in-One PC</button>
-            <button type="button" class="ai-chip" data-ai-preset="Desktop Tower Core">Desktop Tower</button>
+            <button type="button" class="ai-chip" data-ai-preset="Photoshop">🎨 Photoshop</button>
+            <button type="button" class="ai-chip" data-ai-preset="Coding Programming">💻 Coding</button>
+            <button type="button" class="ai-chip" data-ai-preset="Video Editing Premiere">🎬 Video Editing</button>
+            <button type="button" class="ai-chip" data-ai-preset="AutoCAD 3D">📐 AutoCAD / 3D</button>
+            <button type="button" class="ai-chip" data-ai-preset="Tally Office Excel">📊 Tally / Office</button>
+            <button type="button" class="ai-chip" data-ai-preset="Gaming RTX">🎮 Gaming</button>
+            <button type="button" class="ai-chip" data-ai-preset="Student under 40000">🎓 Student &lt; 40K</button>
           </div>
         </div>
         <div id="aiResultsWrap" class="ai-results-wrap"></div>
@@ -689,10 +690,10 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20261231-79"></script>
-  <script src="data/products-data.js?v=20261231-79"></script>
-  <script src="data/stock-map.js?v=20261231-79"></script>
-  <script src="js/sync.js?v=20261231-79"></script>
-  <script src="js/app.js?v=20261231-79"></script>
+  <script src="data/config.js?v=20261231-80"></script>
+  <script src="data/products-data.js?v=20261231-80"></script>
+  <script src="data/stock-map.js?v=20261231-80"></script>
+  <script src="js/sync.js?v=20261231-80"></script>
+  <script src="js/app.js?v=20261231-80"></script>
 </body>
 </html>
