@@ -1293,7 +1293,7 @@
               <div class="card-top-meta">
                 <div>
                   <span class="card-segment">${escapeHtml(/^asus\b/i.test(p.segment || "") ? p.segment : `ASUS ${p.segment}`)}</span>
-                  ${p.deviceType === "Accessories" && getAccessoryShortCode(p) ? `<div class="acc-short-code mono" style="font-size:12px;font-weight:800;color:var(--accent);margin-top:2px;">${escapeHtml(getAccessoryShortCode(p))}</div>` : ""}
+                  ${p.deviceType === "Accessories" ? `<div class="acc-short-code" style="font-size:13.5px;font-weight:800;color:var(--ink);margin-top:3px;line-height:1.25;">${escapeHtml(p.model)}</div>` : ""}
                 </div>
                 <button type="button" class="card-pn" data-copy-pn="${escapeHtml(p.partNumber)}" title="Click to copy part number">${escapeHtml(p.partNumber)}</button>
               </div>
@@ -1302,7 +1302,7 @@
                   ? `<div class="acc-thumb-wrap" data-open-detail="${escapeHtml(p.id)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.model)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none'" /></div>`
                   : ""
               }
-              <h3 class="card-title" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(getOfficialDisplayTitle(p))}</h3>
+              ${p.deviceType === "Accessories" ? "" : `<h3 class="card-title" data-open-detail="${escapeHtml(p.id)}">${escapeHtml(getOfficialDisplayTitle(p))}</h3>`}
               ${renderFeatureSymbols(p)}
 
               <div class="dealer-short-block" data-open-detail="${escapeHtml(p.id)}" title="Tap for full official specs">
