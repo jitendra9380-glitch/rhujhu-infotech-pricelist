@@ -3194,6 +3194,71 @@ html, body {
   }
 
   /* 7. Blinkit Clean Bottom Navigation */
+  /* Corporate B2B Brand Tiles — Full Unclipped Names */
+  .brand-tile__top {
+    flex-wrap: wrap;
+    gap: 3px 6px;
+  }
+  .brand-tile__name {
+    font-size: 11px !important;
+    white-space: nowrap;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .brand-tile__badge {
+    font-size: 8px !important;
+    padding: 1px 5px !important;
+  }
+
+  /* Unified Corporate Segment Pills & Bottom Nav (No Blinkit Green) */
+  .seg-pill.is-active {
+    background: #0F172A !important;
+    border-color: #0F172A !important;
+    color: #FFFFFF !important;
+  }
+  [data-theme="dark"] .seg-pill.is-active {
+    background: #D93829 !important;
+    border-color: #D93829 !important;
+    color: #FFFFFF !important;
+  }
+  .mobile-nav__item.is-active {
+    color: #D93829 !important;
+  }
+  [data-theme="dark"] .mobile-nav__item.is-active {
+    color: #F87171 !important;
+  }
+
+  /* Sleek Compact Mobile Hero & Native-App Search Integration */
+  .hero-card {
+    padding: 10px 11px !important;
+    gap: 7px !important;
+    border-radius: 14px !important;
+  }
+  .hero-card .eyebrow-date {
+    display: none !important;
+  }
+  .hero-title {
+    font-size: 16px !important;
+  }
+  .mobile-top-search {
+    background: #1E293B !important;
+    border-bottom: none !important;
+    padding: 2px 0 10px !important;
+  }
+  .mobile-search-wrap {
+    border-radius: 11px !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16) !important;
+  }
+  .results-count {
+    font-size: 10px !important;
+  }
+  .subtle-action-btn {
+    padding: 0 6px !important;
+    font-size: 9.5px !important;
+    height: 24px !important;
+  }
+
   .mobile-nav {
     background: #FFFFFF !important;
     backdrop-filter: none !important;
@@ -3204,12 +3269,6 @@ html, body {
   [data-theme="dark"] .mobile-nav {
     background: #111827 !important;
     border-top: 1px solid #1F2937 !important;
-  }
-  .mobile-nav__item.is-active {
-    color: #0C831F !important;
-  }
-  [data-theme="dark"] .mobile-nav__item.is-active {
-    color: #4ADE80 !important;
   }
 }
 
