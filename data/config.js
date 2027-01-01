@@ -89,12 +89,22 @@ window.PORTAL_CONFIG = {
     {
       id: "asus-desktops",
       deviceType: "Desktop",
-      name: "ASUS Desktops & AIO",
-      category: "Consumer • Gaming • All-in-One",
+      name: "ASUS Desktops",
+      category: "Consumer Tower • Gaming Desktop",
       status: "live",
-      badge: "LIVE • 178 SKUs",
+      badge: "LIVE • Desktop SKUs",
       color: "#D99B26",
-      description: "ASUS Consumer Towers (CDT), Gaming Desktops (GDT) & All-in-One (AIO) systems."
+      description: "ASUS Consumer Towers (CDT) & Gaming Desktops (GDT)."
+    },
+    {
+      id: "asus-aio",
+      deviceType: "AIO",
+      name: "ASUS All-in-One",
+      category: "AIO PCs • 23.8\" & 27\" FHD",
+      status: "live",
+      badge: "LIVE • AIO SKUs",
+      color: "#0EA5E9",
+      description: "ASUS All-in-One (AIO) sleek space-saving desktop PCs."
     },
     {
       id: "asus-accessories",
