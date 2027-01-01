@@ -1091,7 +1091,7 @@
 
                 <div class="customer-only" style="width:100%">
                   <div class="price-row-main">
-                    <span class="price-srp-label" style="font-size:11px">Retail SRP (Without Bag)</span>
+                    <span class="price-srp-label" style="font-size:11px">${p.deviceType === "Accessories" ? "Retail SRP" : "Retail SRP (Without Bag)"}</span>
                     <span class="price-srp">${fmtINR(p.srp)}</span>
                   </div>
                   ${p.mrp && p.mrp > p.srp ? `<div style="font-size:10px;color:var(--ink-3);text-align:right;margin-top:2px">MRP: <span style="text-decoration:line-through">${fmtINR(p.mrp)}</span></div>` : ""}
@@ -1224,7 +1224,7 @@
     const shareMsg = buildDealerFormatText(p, state.customerMode);
     const billingWithBag = getBillingWithBag(p);
 
-    const warrantyRow = getWarrantyExtendForProduct(p);
+    const warrantyRow = p.deviceType === "Accessories" ? null : getWarrantyExtendForProduct(p);
     const body = document.getElementById("detailModalBody");
     body.innerHTML = `
       <div class="detail-grid detail-grid--single">
@@ -1263,10 +1263,22 @@
 
           <div class="waterfall-card">
             <div class="wf-row">
-              <span>SRP (Suggested Retail Price)</span>
+              <span>${p.deviceType === "Accessories" ? "BAU Retail SRP" : "Retail SRP (Without Bag)"}</span>
               <strong>${fmtINR(p.srp)}</strong>
             </div>
             <div class="dealer-only" style="display:flex;flex-direction:column;gap:7px">
+              ${
+                p.deviceType === "Accessories"
+                  ? `
+              <div class="wf-row">
+                <span>T3 DBP (GST Included)</span>
+                <strong>${fmtPlain(p.t3BillingPrice || p.netNlc)}/-</strong>
+              </div>
+              <div class="wf-row wf-row--muted">
+                <span>T3 Margin</span>
+                <span>${p.t3MarginPct || 0}% (${fmtINR(p.totalMargin)})</span>
+              </div>`
+                  : `
               <div class="wf-row wf-row--muted">
                 <span>Base Billing (${fmtPlain(p.billingBase != null ? p.billingBase : p.billingPrice)}/-) + ${escapeHtml(getBagLabel(p))}</span>
                 <span>= ${fmtPlain(billingWithBag)}/-</span>
@@ -1287,11 +1299,21 @@
               <div class="wf-margin-banner">
                 <span>Total Margin vs SRP (Valid: ${escapeHtml(p.schemeDates)})</span>
                 <span class="mono">${fmtINR(p.totalMargin)} (${p.totalMarginPct}%)</span>
-              </div>
+              </div>`
+              }
             </div>
           </div>
 
-          <div class="spec-table-grid">
+          ${
+            p.deviceType === "Accessories"
+              ? `<div class="spec-table-grid">
+                  <div class="spec-item"><span class="spec-item__k">Category</span><span class="spec-item__v">${escapeHtml(p.segment)}</span></div>
+                  <div class="spec-item"><span class="spec-item__k">Product Line</span><span class="spec-item__v">${escapeHtml(p.chassis || p.ram)}</span></div>
+                  <div class="spec-item"><span class="spec-item__k">Color</span><span class="spec-item__v">${escapeHtml(p.colorName)}</span></div>
+                  <div class="spec-item"><span class="spec-item__k">Status / Type</span><span class="spec-item__v">${escapeHtml(p.storage || "Official ASUS")}</span></div>
+                  <div class="spec-item" style="grid-column:span 2"><span class="spec-item__k">Official Specification</span><span class="spec-item__v">${escapeHtml(p.rawSpec || p.model)}</span></div>
+                </div>`
+              : `<div class="spec-table-grid">
             <div class="spec-item"><span class="spec-item__k">Processor</span><span class="spec-item__v">${escapeHtml(p.processor)}</span></div>
             <div class="spec-item"><span class="spec-item__k">Memory (RAM)</span><span class="spec-item__v">${escapeHtml(p.ram)} • ${escapeHtml(p.ramConfig)}</span></div>
             <div class="spec-item"><span class="spec-item__k">Storage</span><span class="spec-item__v">${escapeHtml(p.storage)}</span></div>
@@ -1303,7 +1325,8 @@
             ${p.officialPorts ? `<div class="spec-item"><span class="spec-item__k">Ports &amp; I/O</span><span class="spec-item__v">${escapeHtml(p.officialPorts)}</span></div>` : ""}
             ${p.officialConnectivity ? `<div class="spec-item"><span class="spec-item__k">Connectivity</span><span class="spec-item__v">${escapeHtml(p.officialConnectivity)}</span></div>` : ""}
             <div class="spec-item" style="grid-column:span 2"><span class="spec-item__k">Features &amp; Box Extras</span><span class="spec-item__v">${escapeHtml(features.join(" • "))}${p.officialExtras ? ` • ${escapeHtml(p.officialExtras)}` : ""}</span></div>
-          </div>
+          </div>`
+          }
 
           <div class="detail-actions">
             <button type="button" class="btn btn-primary" id="detailAddBagBtn">
