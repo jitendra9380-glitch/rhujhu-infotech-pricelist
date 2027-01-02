@@ -3677,31 +3677,8 @@
       }
     });
 
-    const langIntroMap = {
-      hi: "हिंदी AI सलाह: आपकी ज़रूरत और बजट के हिसाब से सबसे बेहतरीन इन-स्टॉक ASUS मॉडल नीचे दिए गए हैं।",
-      gu: "ગુજરાતી AI સલાહ: તમારી જરૂરિયાત અને બજેટ મુજબ સૌથી બેસ્ટ ઇન-સ્ટોક ASUS મોડલ્સ નીચે મુજબ છે.",
-      mr: "मराठी AI सल्ला: तुमच्या गरजेनुसार आणि बजेटप्रमाणे सर्वोत्तम इन-स्टॉक ASUS मॉडेल्स खाली दिले आहेत.",
-      en: "Global IT Advisor: Top RHUJU In-Stock ASUS models matched to your specs & budget."
-    };
-
-    const guideHtml = `
-      <div class="ai-guide-card">
-        <div class="ai-guide-card__title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#3c50e0" aria-hidden="true"><path d="M12 2l2.1 6.4L20.5 10l-6.4 1.6L12 18l-2.1-6.4L3.5 10l6.4-1.6L12 2z"/></svg>
-          <strong>${escapeHtml(swProfile ? swProfile.name : "Auto-Configured Technical Requirement")}</strong>
-        </div>
-        <div class="ai-guide-card__row" style="margin-bottom:4px;"><em>${escapeHtml(langIntroMap[replyLang] || langIntroMap.en)}</em></div>
-        <div class="ai-guide-card__row"><strong>Required Config:</strong> ${escapeHtml(req.autoSpecs.join(" • "))}</div>
-        ${swProfile ? `<div class="ai-guide-card__tip">💡 ${escapeHtml(swProfile.tip)}</div>` : ""}
-      </div>
-    `;
-
-    const brandCompareHtml = `
-      <div class="ai-compare-banner">
-        <strong>🏆 Why ASUS Beats ${req.mentionedBrand || "HP / Dell / Lenovo"} Here (RHUJU Exclusive):</strong>
-        Only genuine In-Stock ASUS models are recommended. Compared to typical ${req.mentionedBrand || "HP / Dell / Lenovo"} laptops in this budget, ASUS delivers <strong>MIL-STD 810H military durability</strong>, faster <strong>OLED / 144Hz displays</strong>, <strong>Office Home 2024 + M365 Basic</strong> pre-loaded on Consumer models, superior <strong>IceCool / TUF dual-fan thermals</strong>, and direct <strong>GST-inclusive RHUJU distributor rates</strong>.
-      </div>
-    `;
+    const guideHtml = "";
+    const brandCompareHtml = "";
 
     const troubleshootHtml = req.troubleshoot
       ? `<div class="ai-troubleshoot-card"><strong>🛠️ ${escapeHtml(req.troubleshoot.title)}:</strong> ${escapeHtml(req.troubleshoot.steps)}</div>`
