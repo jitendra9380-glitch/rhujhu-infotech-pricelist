@@ -4659,6 +4659,33 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
 .ai-input-controls--voice .po-input {
   flex: 1 1 130px;
 }
+.ai-textarea-wrap {
+  position: relative;
+}
+.ai-spec-textarea--with-mic {
+  padding-right: 46px !important;
+}
+.ai-voice-icon-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #bbf7d0;
+  background: #ecfdf5;
+  color: #16a34a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+.ai-voice-icon-btn:hover {
+  background: #dcfce7;
+}
+.ai-voice-icon-btn.is-listening,
 .ai-voice-btn.is-listening {
   background: #dc2626 !important;
   color: #ffffff !important;
