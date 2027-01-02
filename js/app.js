@@ -3550,8 +3550,39 @@
     });
   }
 
+  function initMobileGreenSwitcher() {
+    const allowed = ["mint", "matcha", "emerald", "sage", "pistachio"];
+    const labels = {
+      mint: "1. Mint Leaf",
+      matcha: "2. Matcha Glass",
+      emerald: "3. Emerald Pop",
+      sage: "4. Sage Breeze",
+      pistachio: "5. Pistachio Candy"
+    };
+    const params = new URLSearchParams(window.location.search);
+    const paramMui = (params.get("mui") || "").toLowerCase();
+    const savedMui = (localStorage.getItem("rhujhu_mobile_green") || "mint").toLowerCase();
+    const initialMui = allowed.includes(paramMui) ? paramMui : (allowed.includes(savedMui) ? savedMui : "mint");
+
+    const applyMui = (mui, showMsg) => {
+      const next = allowed.includes(mui) ? mui : "mint";
+      document.documentElement.setAttribute("data-mobile-ui", next);
+      localStorage.setItem("rhujhu_mobile_green", next);
+      document.querySelectorAll("[data-mui-choice]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.muiChoice === next);
+      });
+      if (showMsg) toast(`Mobile Green Sample: ${labels[next] || next} ✨`);
+    };
+
+    applyMui(initialMui, false);
+    document.querySelectorAll("[data-mui-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => applyMui(btn.dataset.muiChoice, true));
+    });
+  }
+
   // Boot
   document.documentElement.setAttribute("data-ui", "tailadmin");
+  initMobileGreenSwitcher();
   initBranding();
   initHeroSlider();
   initGoogleSignIn();
