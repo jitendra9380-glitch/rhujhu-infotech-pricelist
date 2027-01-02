@@ -4665,15 +4665,9 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
   50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
 }
+.ai-guide-card,
 .ai-compare-banner {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #064e3b;
-  font-size: 11.5px;
-  line-height: 1.45;
-  margin-bottom: 10px;
+  display: none !important;
 }
 .ai-troubleshoot-card {
   padding: 11px 13px;
