@@ -3291,90 +3291,132 @@
     start();
   }
 
-  // AI Spec Matcher & Software Advisor — Suggest Best In-Stock ASUS Models
+  // Complete 25-Category Workload Engine — AI Spec Matcher & Software Advisor
   const AI_SOFTWARE_PROFILES = [
     {
-      name: "3D Game Dev / Unreal Engine / Blender / Maya / 3ds Max / AR-VR",
-      pattern: /unreal|blender|maya|3ds\s*max|3d\s*game|3d\s*model|game\s*anim|game\s*design|\bvr\b|\bar\b|ar\s*foundation|virtual\s*reality|augmented\s*reality/i,
-      need: "NVIDIA RTX 4050/4060+ GPU, Intel Core 5/7 H-Series or Ryzen 7, 16GB+ DDR5 RAM, 512GB/1TB PCIe 4.0 SSD",
-      tip: "Unreal Engine, Blender, Maya, 3ds Max & VR/AR need dedicated RTX graphics + strong thermal cooling (TUF Gaming / ROG).",
+      name: "AI, ML, Deep Learning & Local LLM",
+      workload: "Very High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /\bai\b|generative\s*ai|machine\s*learning|\bml\b|deep\s*learning|\bllm\b|ollama|stable\s*diffusion|comfyui|rag\s*dev|chatbot|ai\s*agent|nlp|computer\s*vision|tensorflow|pytorch|jupyter|data\s*science|big\s*data|predictive/i,
+      tip: "Very High Workload: Requires Dedicated NVIDIA RTX GPU (CUDA) + 16GB–32GB RAM + 512GB/1TB Gen4 SSD.",
+      expandedQuery: "RTX 4050 16GB 1TB Gaming"
+    },
+    {
+      name: "4K/6K/8K Video Editing, VFX & After Effects",
+      workload: "Very High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /4k|6k|8k|video\s*edit|film\s*edit|premiere|after\s*effects|davinci|vfx|visual\s*effect|motion\s*graphics|color\s*grad|wedding\s*video|green\s*screen|live\s*video|ai\s*video|obs\s*studio|streaming|broadcast|youtube|reel|shorts|podcast\s*video|filmora|capcut/i,
+      tip: "Very High Workload: Dedicated RTX GPU + H-Series CPU + 16GB+ DDR5 RAM for smooth 4K timeline & rendering.",
       expandedQuery: "RTX 4050 16GB 512GB Gaming"
     },
     {
-      name: "2D Game Dev / Unity / Game Programming (C++, C#) & Testing",
-      pattern: /unity|2d\s*game|game\s*dev|game\s*prog|game\s*test|c\+\+|c#/i,
-      need: "Dedicated RTX 2050/3050/4050 GPU, Intel Core 5/i5 or Ryzen 5/7, 16GB RAM, 512GB SSD, 144Hz Display",
-      tip: "Unity Editor, C++/C# builds & Play Mode testing run smoothly on 16GB RAM with RTX graphics (ASUS Gaming V16 / TUF).",
+      name: "3D Animation, Unreal, Blender & Architecture Rendering",
+      workload: "Very High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /unreal|blender|maya|3ds\s*max|cinema\s*4d|lumion|d5\s*render|enscape|v-?ray|twinmotion|3d\s*model|3d\s*render|3d\s*anim|3d\s*design|metaverse|character\s*design|architectural\s*vis|vr\s*gam|vr\s*dev|ar\s*dev|mr\s*dev/i,
+      tip: "Very High Workload: Needs High-End RTX GPU (4050/4060/50-Series) + 16GB–32GB DDR5 RAM + Dual-Fan Cooling.",
+      expandedQuery: "RTX 4050 16GB 1TB Gaming"
+    },
+    {
+      name: "AAA & Competitive Gaming / Esports",
+      workload: "Very High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /aaa\s*gam|cyberpunk|call\s*of\s*duty|gta|valorant|fortnite|minecraft|esports|competitive\s*gam|casual\s*gam|high-?end\s*gam|game\s*stream|game\s*record|\bgaming\b|bgmi|pubg/i,
+      tip: "Very High Workload: TUF Gaming / ROG Strix with RTX GPU + 144Hz/165Hz display + 16GB DDR5 RAM.",
       expandedQuery: "RTX 16GB 512GB Gaming"
     },
     {
-      name: "AI & Machine Learning / Data Science",
-      pattern: /\bai\b|machine\s*learning|\bml\b|data\s*science|deep\s*learning|tensorflow|pytorch|jupyter/i,
-      need: "NVIDIA RTX GPU (CUDA cores) or Core Ultra NPU, 16GB+ RAM, 512GB/1TB PCIe 4.0 SSD",
-      tip: "Local ML training & Data Science notebooks benefit from RTX CUDA acceleration (TUF/ROG/V16) or Core Ultra AI PCs (Zenbook/Vivobook S).",
-      expandedQuery: "RTX 16GB 512GB Ultra"
+      name: "GIS, Photogrammetry, HPC & Scientific Simulation",
+      workload: "Very High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /arcgis|qgis|\bgis\b|drone\s*map|photogrammetry|remote\s*sens|satellite|terrain|hpc|high\s*performance|quantum|molecular|climate\s*research|weather\s*model|radiology|dicom|medical\s*image|3d\s*dental|bioinformatics/i,
+      tip: "Very High Workload: Heavy spatial/medical/scientific computing needs Dedicated RTX GPU + 16GB+ RAM + 1TB SSD.",
+      expandedQuery: "RTX 16GB 1TB Gaming"
     },
     {
-      name: "Android Development (Android Studio / Emulators) & iOS Cross-Platform",
-      pattern: /android|ios\s*dev|flutter|react\s*native|kotlin|xcode|emulator/i,
-      need: "Intel Core 5/Ultra 5 or Ryzen 5/7, 16GB RAM (essential for Emulators), 512GB+ PCIe 4.0 SSD",
-      tip: "Android Studio + Virtual Device Emulator + Gradle builds require 16GB RAM and fast NVMe SSD.",
-      expandedQuery: "i5 16GB 512GB"
-    },
-    {
-      name: "Web / Software / Cloud / Database / Cyber Security",
-      pattern: /web\s*dev|software\s*dev|cloud\s*comput|database|cyber\s*sec|coding|program|developer|python|java|vs\s*code|react|docker|sql|linux|kali/i,
-      need: "Intel Core 5 / Ultra 5 / Ryzen 5+, 16GB RAM (8GB min), 512GB PCIe SSD, FHD Anti-Glare",
-      tip: "16GB RAM keeps Docker containers, VMs, databases, IDEs, and 30+ browser tabs fast without lag.",
-      expandedQuery: "i5 16GB 512GB"
-    },
-    {
-      name: "UI/UX Design (Figma, Adobe XD, Balsamiq, Sketch, Zeplin)",
-      pattern: /ui\/?ux|ui\s*design|ux\s*design|figma|adobe\s*xd|prototyp|wirefram|balsamiq|product\s*design|sketch|zeplin/i,
-      need: "Intel Core 5 / Ultra 5 / Ryzen 5, 16GB RAM, 512GB SSD, Crisp FHD / OLED Display",
-      tip: "Figma, Adobe XD & Prototyping feel super responsive with 16GB RAM and high-contrast OLED/IPS displays (Vivobook S / Zenbook).",
-      expandedQuery: "i5 16GB 512GB OLED"
-    },
-    {
-      name: "Graphic & Vector Design (Photoshop, Illustrator, CorelDRAW)",
-      pattern: /photoshop|illustrator|vector\s*design|corel|graphic|canva|photo\s*edit/i,
-      need: "Intel Core 5 / Ryzen 5+, 16GB RAM (8GB min), 512GB NVMe SSD, FHD / OLED Display",
-      tip: "OLED or 100% DCI-P3 models give accurate colors; 16GB RAM keeps large PSD/AI artboards smooth.",
-      expandedQuery: "i5 16GB 512GB OLED"
-    },
-    {
-      name: "Video Editing (Premiere Pro / After Effects / DaVinci)",
-      pattern: /video\s*edit|premiere|after\s*effects|davinci|filmora|capcut|reel/i,
-      need: "H-Series i5/i7 or Ryzen 7, Dedicated RTX GPU (3050/4050+), 16GB RAM, 512GB/1TB SSD",
-      tip: "Dedicated NVIDIA RTX GPU drastically speeds up 4K timeline playback and video rendering.",
-      expandedQuery: "RTX 4050 16GB 512GB Gaming"
-    },
-    {
-      name: "AutoCAD / Architecture",
-      pattern: /autocad|cad\b|solidworks|revit|sketchup|architecture/i,
-      need: "Dedicated RTX GPU, Intel Core 5/7 H-Series or Ryzen 7, 16GB RAM, 512GB+ SSD",
-      tip: "TUF Gaming, ROG, and ASUS Gaming V16 with RTX GPUs handle 2D/3D CAD viewport rendering smoothly.",
+      name: "Engineering CAD, SolidWorks, CATIA, Revit & ANSYS",
+      workload: "High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /solidworks|catia|creo|inventor|fusion\s*360|revit|sketchup|staad|etabs|ansys|matlab|autocad\s*3d|bim\s*model|structural|mechanical|civil\s*eng|mep|cnc\s*design|industrial\s*design|3d\s*house|architecture/i,
+      tip: "High Workload: Powerful H-Series CPU + Dedicated RTX GPU + 16GB+ RAM for smooth 3D CAD/BIM viewports.",
       expandedQuery: "RTX 16GB 512GB Gaming"
     },
     {
-      name: "Tally / Accounting / Excel / Business Office",
-      pattern: /tally|account|excel|billing|gst|office|business|data\s*entry/i,
-      need: "Intel Core 3 / i3 or Ryzen 3+, 8GB/16GB RAM, 512GB SSD, 15.6\" Numeric Keypad + MS Office 2024",
-      tip: "15.6\" Vivobook models include a full numeric keypad + pre-loaded Office 2024 for fast billing.",
+      name: "Mobile App Development (Android Studio / Flutter / Kotlin)",
+      workload: "High",
+      needsGpu: false,
+      needs16GB: true,
+      pattern: /android\s*studio|android\s*dev|ios\s*dev|flutter|react\s*native|kotlin|swift|mobile\s*app|mobile\s*game|cross-?platform|emulator/i,
+      tip: "High Workload: 16GB–32GB RAM + Fast Multi-Core CPU + 512GB/1TB Gen4 SSD for Android emulators & Gradle builds.",
+      expandedQuery: "i5 16GB 512GB"
+    },
+    {
+      name: "Unity / 2D Game Dev & Testing",
+      workload: "High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /unity|2d\s*game|game\s*design|game\s*test|game\s*dev|game\s*backend/i,
+      tip: "High Workload: Dedicated RTX 2050/3050/4050 GPU + 16GB RAM + 144Hz screen.",
+      expandedQuery: "RTX 16GB 512GB Gaming"
+    },
+    {
+      name: "Photoshop, Illustrator, Lightroom & Pro Studio",
+      workload: "Medium-High",
+      needsGpu: true,
+      needs16GB: true,
+      pattern: /photoshop|illustrator|coreldraw|indesign|lightroom|capture\s*one|procreate|krita|raw\s*image|batch\s*photo|wedding\s*photo|portrait\s*retouch|album\s*design|graphic\s*design|jewellery|fashion\s*design|interior\s*design|product\s*design/i,
+      tip: "Medium-High Workload: 16GB RAM + Dedicated GPU or OLED 100% DCI-P3 display recommended for crisp color work.",
+      expandedQuery: "i5 16GB 512GB OLED"
+    },
+    {
+      name: "Programming, Full Stack, Cyber Security & Cloud/DevOps",
+      workload: "Medium-High",
+      needsGpu: false,
+      needs16GB: true,
+      pattern: /programming|coding|full\s*stack|frontend|backend|software\s*dev|python|java\b|c\+\+|\.net|react|angular|vue|node\.?js|api\s*dev|saas|qa\b|automation\s*test|cyber\s*sec|ethical\s*hack|penetration|kali\s*linux|vmware|hyper-?v|docker|kubernetes|devops|aws|azure|google\s*cloud|jenkins|terraform|ansible|embedded|arduino|raspberry|robotics|iot|pcb\s*design|firmware|plc|scada/i,
+      tip: "Medium-High Workload: Core 5/7 or Ryzen 5/7 + 16GB+ RAM + Virtualization support for Docker, VMs & IDEs.",
+      expandedQuery: "i5 16GB 512GB"
+    },
+    {
+      name: "AutoCAD 2D, Music Production, BI & Enterprise DB",
+      workload: "Medium",
+      needsGpu: false,
+      needs16GB: true,
+      pattern: /autocad\s*2d|autocad|floor\s*plan|2d\s*design|fl\s*studio|ableton|logic\s*pro|cubase|pro\s*tools|audacity|music\s*prod|audio\s*edit|sound\s*eng|audio\s*mix|dj\s*prod|power\s*bi|tableau|fabric|sql|mysql|postgresql|mongodb|oracle|sap\b|erp|crm|salesforce|dynamics\s*365|wordpress|shopify|php|web\s*design/i,
+      tip: "Medium Workload: Mid-Range Core 5 / Ryzen 5 + 16GB RAM + 512GB NVMe SSD for smooth multitasking.",
+      expandedQuery: "i5 16GB 512GB"
+    },
+    {
+      name: "UI/UX Design (Figma, XD, Sketch) & Analytics",
+      workload: "Basic-Medium",
+      needsGpu: false,
+      needs16GB: false,
+      pattern: /ui\/?ux|figma|adobe\s*xd|sketch|canva|typography|logo|branding|presentation|web\s*analytics|google\s*analytics|digital\s*market|seo|sem|google\s*ads|meta\s*ads|social\s*media|amazon\s*seller|flipkart|meesho|e-?commerce/i,
+      tip: "Basic-Medium Workload: Crisp FHD/OLED Display + Core 5/Ryzen 5 + 8GB–16GB RAM.",
+      expandedQuery: "i5 8GB 512GB"
+    },
+    {
+      name: "Tally, GST, Accounting, Trading & Business Operations",
+      workload: "Basic-Medium",
+      needsGpu: false,
+      needs16GB: false,
+      pattern: /tally|busy\s*account|marg\s*erp|zoho\s*books|quickbooks|gst|e-?invoice|e-?way|account|audit|tax|banking|financial|stock\s*market|trading|forex|crypto|advanced\s*excel|vba|power\s*query|legal|court|law\s*firm|business\s*owner|ceo|director|sales\s*exec|manager|distributor|dealer|wholesale|retail|hospital|clinic|emr/i,
+      tip: "Basic-Medium Workload: 15.6\" Numeric Keypad + Core 3/5 + 8GB/16GB RAM + 512GB SSD + MS Office 2024.",
       expandedQuery: "i3 8GB 512GB Office 15.6"
     },
     {
-      name: "PC Gaming & Streaming",
-      pattern: /\bgaming\b|valorant|gta|bgmi|pubg|stream|esports/i,
-      need: "NVIDIA RTX 2050/3050/4050+, 144Hz Display, 16GB RAM, Dual-Fan Thermal Cooling",
-      tip: "ASUS TUF Gaming & ROG Strix give high-TGP RTX graphics and 144Hz/165Hz smooth gameplay.",
-      expandedQuery: "RTX Gaming 16GB"
-    },
-    {
-      name: "Student / Study / Online Classes",
-      pattern: /student|study|college|school|online\s*class/i,
-      need: "Core 3 / Ryzen 3+, 8GB RAM, 512GB SSD, FHD Privacy Shutter + Office 2024",
-      tip: "Vivobook Go & Vivobook 15 give lightweight portability, Privacy Shutter, and Office 2024.",
+      name: "MS Office, Education, Home & General Use",
+      workload: "Basic",
+      needsGpu: false,
+      needs16GB: false,
+      pattern: /ms\s*office|microsoft\s*office|word|excel|powerpoint|outlook|google\s*workspace|data\s*entry|documentation|pdf|teams|zoom|home\s*use|personal|browsing|ott|movies|shopping|homework|college|school|student|study|online\s*class|work\s*from\s*home|wfh|remote\s*work|travel/i,
+      tip: "Basic Workload: Entry-Level Core 3 / Ryzen 3 + 8GB RAM + 512GB SSD + Office Home 2024.",
       expandedQuery: "i3 8GB 512GB Office"
     }
   ];
@@ -3648,11 +3690,11 @@
     rec.start();
   }
 
-  function analyzeGlobalItRequirement(rawQ, budget) {
+  function analyzeGlobalItRequirement(rawQ, budget, swProfile) {
     const q = String(rawQ || "");
-    const needsGpu = /video\s*edit|premiere|after\s*effects|davinci|blender|unreal|maya|3ds\s*max|autocad|solidworks|revit|3d|gaming|rtx|cuda|stable\s*diffusion|comfyui|ollama|llm|ai\s*&?\s*ml|machine\s*learning|\bvr\b|\bar\b/i.test(q);
-    const needs16GB = needsGpu || /android\s*studio|docker|kubernetes|intellij|pycharm|virtual\s*box|vmware|kali|flutter|react\s*native|data\s*science|coding|program|developer|software\s*dev|web\s*dev|figma|photoshop|illustrator/i.test(q);
-    const needsMultiCore = /python|docker|android|coding|video\s*edit|compile|blender|unreal|ml|data\s*science|cyber|cloud/i.test(q);
+    const needsGpu = Boolean(swProfile?.needsGpu) || /video\s*edit|premiere|after\s*effects|davinci|blender|unreal|maya|3ds\s*max|autocad|solidworks|revit|3d|gaming|rtx|cuda|stable\s*diffusion|comfyui|ollama|llm|ai\s*&?\s*ml|machine\s*learning|\bvr\b|\bar\b|lumion|d5|enscape|v-?ray/i.test(q);
+    const needs16GB = needsGpu || Boolean(swProfile?.needs16GB) || /android\s*studio|docker|kubernetes|intellij|pycharm|virtual\s*box|vmware|kali|flutter|react\s*native|data\s*science|coding|program|developer|software\s*dev|web\s*dev|figma|photoshop|illustrator/i.test(q);
+    const needsMultiCore = needsGpu || needs16GB || /python|docker|android|coding|video\s*edit|compile|blender|unreal|ml|data\s*science|cyber|cloud/i.test(q);
     const mentionedBrandM = q.match(/\b(hp|dell|lenovo|acer|msi|apple|macbook|samsung|surface|thinkpad)\b/i);
     const troubleshootRules = [
       { re: /slow|hang|lag|freeze/i, title: "Slow Laptop / Lag Fix", steps: "1. Check Task Manager startup apps & disable heavy background tools. 2. Ensure at least 15–20% SSD free space. 3. Upgrade RAM to 16GB DDR5 or NVMe Gen 4 SSD. 4. Update Windows & MyASUS BIOS/drivers." },
@@ -3707,7 +3749,7 @@
       if (shouldSpeak === true) speakAiReply(gText, replyLang);
     }
     const swProfile = detectSoftwareProfile(normQ);
-    const req = analyzeGlobalItRequirement(normQ, budget);
+    const req = analyzeGlobalItRequirement(normQ, budget, swProfile);
     const effectiveQ = swProfile ? `${normQ} ${swProfile.expandedQuery}` : normQ;
 
     const pool = state.products.filter((p) => p.deviceType !== "Accessories");
