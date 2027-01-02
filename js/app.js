@@ -3530,7 +3530,7 @@
       try { aiVoiceRec.stop(); } catch (_) {}
       aiVoiceRec = null;
       btn?.classList.remove("is-listening");
-      if (btn) btn.textContent = "🎙️ Speak";
+      if (btn) btn.title = "Speak requirement";
       return;
     }
     const rec = new SpeechRec();
@@ -3539,7 +3539,7 @@
     rec.maxAlternatives = 1;
     aiVoiceRec = rec;
     btn?.classList.add("is-listening");
-    if (btn) btn.textContent = "⏹ Listening...";
+    if (btn) btn.title = "Listening... tap to stop";
     rec.onresult = (ev) => {
       let transcript = "";
       let isFinal = false;
@@ -3561,7 +3561,7 @@
     rec.onend = () => {
       aiVoiceRec = null;
       btn?.classList.remove("is-listening");
-      if (btn) btn.textContent = "🎙️ Speak";
+      if (btn) btn.title = "Speak requirement";
     };
     rec.start();
   }
