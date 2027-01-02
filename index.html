@@ -118,44 +118,33 @@
 
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#16a34a" />
-  <link rel="stylesheet" href="css/styles.css?v=20270102-131" />
+  <link rel="stylesheet" href="css/styles.css?v=20270102-132" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <!-- Smooth PPT-Style App Opening Intro (10s Welcome Wallpaper) -->
+  <!-- Enterprise Pan-India IT Distribution Welcome Wallpaper (15s) -->
   <div class="app-splash" id="appSplash" aria-hidden="true">
+    <div class="app-splash__grid-bg"></div>
     <div class="app-splash__card">
+      <div class="app-splash__top-pill">PAN-INDIA IT DISTRIBUTION NETWORK</div>
       <img src="images/rhuju-logo.jpg" alt="RHUJU Infotech" class="app-splash__logo" />
       <div class="app-splash__title">RHUJU INFOTECH</div>
-      <div class="app-splash__sub">South Gujarat Authorized Distributor</div>
-      <div class="app-splash__brands">
-        <span class="splash-brand-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#00539b" aria-hidden="true"><path d="M2 16l4.5-8h3L5 16H2zm6.5 0L13 8h3l-4.5 8h-3zm6.5 0L19.5 8H22l-4.5 8H15z"/></svg>
-          ASUS
-        </span>
-        <span class="splash-brand-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#dc2626" aria-hidden="true"><path d="M4 5h16v3l-10 8h10v3H4v-3l10-8H4V5z"/></svg>
-          ZEBRONICS
-        </span>
-        <span class="splash-brand-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#0d47a1" aria-hidden="true"><path d="M6 4h7a4 4 0 0 1 2.6 7A4.2 4.2 0 0 1 13.5 19H6V4zm3 3v3.5h3.5a1.75 1.75 0 0 0 0-3.5H9zm0 6.5V16h4a1.75 1.75 0 0 0 0-3.5H9z"/></svg>
-          BROTHER PRINTER
-        </span>
-        <span class="splash-brand-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#ea580c" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 9.3-8 10-4.5-.7-8-5-8-10V6l8-4zm-1 13l5-5-1.4-1.4L11 12.2l-1.6-1.6L8 12l3 3z"/></svg>
-          QUICK HEAL
-        </span>
-        <span class="splash-brand-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#0284c7" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 9.3-8 10-4.5-.7-8-5-8-10V6l8-4zm-4 6h8v2.5h-5v1.5h4.5v2.2H11v1.5h5V18H8V8z"/></svg>
-          eScan ANTIVIRUS
-        </span>
+      <div class="app-splash__sub">South Gujarat &amp; Pan-India Authorized Distributor</div>
+      <div class="app-splash__brands-grid">
+        <div class="splash-logo-tile"><img src="images/brands/asus.png" alt="ASUS" /></div>
+        <div class="splash-logo-tile"><img src="images/brands/zebronics.jpg" alt="Zebronics" /></div>
+        <div class="splash-logo-tile"><img src="images/brands/brother.png" alt="Brother" /></div>
+        <div class="splash-logo-tile"><img src="images/brands/quickheal.png" alt="Quick Heal" /></div>
+        <div class="splash-logo-tile splash-logo-tile--dark"><img src="images/brands/escan.png" alt="eScan" /></div>
+        <div class="splash-logo-tile"><img src="images/brands/seqrite.png" alt="Seqrite" /></div>
       </div>
       <div class="app-splash__badge">✨ Happy New Year 2027</div>
       <div class="app-splash__addresses">
-        <div><strong>Varachha (HO):</strong> 2, Kalidas Nagar Society, Near Trikam Nagar, L.H. Road, Varachha Road, Surat - 395006</div>
-        <div><strong>Nanpura Branch:</strong> Ground Floor, 1180-81, Shirin House, Kalapesi Street, Nanpura, Surat - 395001</div>
-        <div><strong>Order &amp; Support:</strong> +91 90161 73099</div>
+        <div><strong>📍 Varachha (HO):</strong> 2, Kalidas Nagar Society, Near Trikam Nagar, L.H. Road, Surat - 395006</div>
+        <div><strong>📍 Nanpura Branch:</strong> Ground Floor, 1180-81, Shirin House, Kalapesi Street, Nanpura, Surat - 395001</div>
+        <div><strong>📞 Order &amp; Support:</strong> +91 90161 73099 • GST Billing &amp; Pan-India Dispatch</div>
       </div>
+      <div class="app-splash__progress"><div class="app-splash__progress-bar"></div></div>
       <button type="button" class="app-splash__skip" id="appSplashSkipBtn">Enter Portal →</button>
     </div>
   </div>
@@ -816,11 +805,11 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20270102-131"></script>
-  <script src="data/products-data.js?v=20270102-131"></script>
-  <script src="data/stock-map.js?v=20270102-131"></script>
-  <script src="js/sync.js?v=20270102-131"></script>
-  <script src="js/app.js?v=20270102-131"></script>
+  <script src="data/config.js?v=20270102-132"></script>
+  <script src="data/products-data.js?v=20270102-132"></script>
+  <script src="data/stock-map.js?v=20270102-132"></script>
+  <script src="js/sync.js?v=20270102-132"></script>
+  <script src="js/app.js?v=20270102-132"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
