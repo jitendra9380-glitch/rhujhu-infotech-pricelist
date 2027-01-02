@@ -2933,6 +2933,23 @@
     document.getElementById("openAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
     document.getElementById("mobileAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
     document.getElementById("aiVoiceBtn")?.addEventListener("click", toggleAiVoiceInput);
+    document.getElementById("aiBackspaceBtn")?.addEventListener("click", () => {
+      const inp = document.getElementById("aiSpecInput");
+      if (!inp) return;
+      const v = inp.value.trimEnd();
+      if (!v) return;
+      const lastSpace = v.lastIndexOf(" ");
+      inp.value = lastSpace > 0 ? v.slice(0, lastSpace) : "";
+      inp.focus();
+      runAiSpecMatchFromInputs();
+    });
+    document.getElementById("aiClearBtn")?.addEventListener("click", () => {
+      const inp = document.getElementById("aiSpecInput");
+      if (!inp) return;
+      inp.value = "";
+      inp.focus();
+      runAiSpecMatchFromInputs();
+    });
     let aiInputTimer = null;
     const triggerAiAutoSearch = () => {
       clearTimeout(aiInputTimer);
@@ -3373,8 +3390,29 @@
       .replace(/[\u0AE6-\u0AEF]/g, (d) => String(d.charCodeAt(0) - 0x0AE6));
   }
 
+  function cleanAndNormalizeAiPrompt(raw) {
+    let s = normalizeIndicDigits(raw).trim();
+    const typoFixes = [
+      [/\bvido\b|\bvidio\b/gi, "video"],
+      [/\bedeting\b|\beditting\b/gi, "editing"],
+      [/\bcodding\b|\bcoading\b/gi, "coding"],
+      [/\bphotoshp\b|\bphotoshap\b/gi, "photoshop"],
+      [/\bvivobok\b/gi, "vivobook"],
+      [/\bzenbok\b/gi, "zenbook"],
+      [/\bryzn\b/gi, "ryzen"],
+      [/\bintal\b/gi, "intel"],
+      [/\bgrafics\b|\bgraphix\b/gi, "graphics"],
+      [/\bhajar\b/gi, "hazar"],
+      [/\blak\b|\blac\b/gi, "lakh"]
+    ];
+    typoFixes.forEach(([re, rep]) => {
+      s = s.replace(re, rep);
+    });
+    return s.replace(/\s+/g, " ").trim();
+  }
+
   function normalizeMultilingualAiQuery(raw) {
-    let q = normalizeIndicDigits(raw);
+    let q = cleanAndNormalizeAiPrompt(raw);
     const dict = [
       [/ગેમિંગ|રમવા|गेमिंग|गेम|खेळण्यासाठी|खेळायला/gi, " gaming rtx 16gb "],
       [/કોડિંગ|પ્રોગ્રામિંગ|ડેવલપર|कोडिंग|प्रोग्रामिंग|डेवलपर/gi, " coding programming 16gb 512gb "],
@@ -3610,6 +3648,7 @@
     const wrap = document.getElementById("aiResultsWrap");
     if (!wrap) return;
     const rawQ = (document.getElementById("aiSpecInput")?.value || "").trim();
+    const cleanedQ = cleanAndNormalizeAiPrompt(rawQ);
     const normQ = normalizeMultilingualAiQuery(rawQ);
     const replyLang = detectAiReplyLang(rawQ);
     const explicitBudget = parseInt(document.getElementById("aiBudgetInput")?.value || "0", 10) || 0;
@@ -3691,7 +3730,30 @@
       }
     });
 
-    const guideHtml = "";
+    const langNameMap = {
+      hi: "हिंदी (Hindi)",
+      gu: "ગુજરાતી (Gujarati)",
+      mr: "मराठी (Marathi)",
+      en: "English"
+    };
+    const chapterSummaryHtml = `
+      <div class="ai-chapters-card">
+        <div class="ai-chapter-row">
+          <span class="ai-chapter-tag">Chapter 1 • Requirement (${escapeHtml(langNameMap[replyLang] || "English")})</span>
+          <span>${escapeHtml(cleanedQ || "All In-Stock ASUS Models")}${budget > 0 ? ` • Budget ≤ ₹${fmtPlain(budget)}` : ""}</span>
+        </div>
+        <div class="ai-chapter-row">
+          <span class="ai-chapter-tag">Chapter 2 • Recommended Config</span>
+          <span>${escapeHtml(req.autoSpecs.join(" • "))}</span>
+        </div>
+        <div class="ai-chapter-row">
+          <span class="ai-chapter-tag">Chapter 3 • Top 3 ASUS Matches &amp; Quote</span>
+          <span>${escapeHtml(swProfile ? swProfile.tip : "Ranked by suitability score & your selected budget order.")}</span>
+        </div>
+      </div>
+    `;
+
+    const guideHtml = chapterSummaryHtml;
     const brandCompareHtml = "";
 
     const troubleshootHtml = req.troubleshoot
