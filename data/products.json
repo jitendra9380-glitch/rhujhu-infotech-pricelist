@@ -96986,9 +96986,9 @@
                      {
                          "id":  "acc-90xb07kn-mto070-1702",
                          "cat":  "ACC",
-                         "deviceType":  "Accessories",
-                         "segment":  "Battery",
-                         "chassis":  "Asus",
+                         "deviceType":  "Laptop",
+                         "segment":  "ASUS Pen",
+                         "chassis":  "ASUS Pen 2.0",
                          "model":  "SA203H ACTIVE STYLUS/IN",
                          "partNumber":  "90XB07KN-MTO070",
                          "processor":  "Warranty: 1Y",
@@ -97010,9 +97010,9 @@
                          "colorName":  "Cool Silver",
                          "colorHex":  "#94a3b8",
                          "accessories":  [
-                                             "Asus"
+
                                          ],
-                         "bagName":  "No Bag (Accessory)",
+                         "bagName":  "No Bag",
                          "bagPrice":  0,
                          "bagExtra":  0,
                          "srp":  5499,
