@@ -2231,7 +2231,10 @@
     "M1605NAQ-IN2541WS": "images/poster-M1605NAQ-IN2541WS.jpg",
     "S3407AA-SF058WS": "images/poster-S3407AA-SF058WS.jpg",
     "S3607AA-SH086WS": "images/poster-S3607AA-SH086WS.jpg",
-    "M1407KA-LY132WS": "images/poster-M1407KA-LY132WS.jpg"
+    "M1407KA-LY132WS": "images/poster-M1407KA-LY132WS.jpg",
+    "E1504FA-BQ2113WS": "images/poster-E1504FA-BQ2113WS.jpg",
+    "E1504FA-BQ2117WS": "images/poster-E1504FA-BQ2117WS.jpg",
+    "E1504FA-BQ5489WS": "images/poster-E1504FA-BQ5489WS.jpg"
   };
 
   function getDedicatedPosterUrl(p) {
