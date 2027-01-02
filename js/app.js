@@ -4042,11 +4042,15 @@
     }
   }
 
-  // Boot
+  // Boot (10s Welcome Wallpaper + Skip button)
   const splashEl = document.getElementById("appSplash");
   if (splashEl) {
-    setTimeout(() => splashEl.classList.add("is-done"), 1450);
-    setTimeout(() => splashEl.remove(), 1950);
+    const closeSplash = () => {
+      splashEl.classList.add("is-done");
+      setTimeout(() => splashEl.remove(), 480);
+    };
+    document.getElementById("appSplashSkipBtn")?.addEventListener("click", closeSplash);
+    setTimeout(closeSplash, 10000);
   }
   document.documentElement.setAttribute("data-ui", "tailadmin");
   initMobileGreenSwitcher();
