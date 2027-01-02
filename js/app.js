@@ -32,7 +32,7 @@
     priceTier: [],
     sort: "segment",
     view: "grid",
-    customerMode: localStorage.getItem(STORAGE_KEYS.privacy) === "1",
+    customerMode: localStorage.getItem("rhuju_dealer_unlocked") !== "1" || localStorage.getItem(STORAGE_KEYS.privacy) === "1",
     compareIds: loadJson(STORAGE_KEYS.compare, []),
     bag: loadJson(STORAGE_KEYS.bag, {}),
     isLiveSynced: false
@@ -645,14 +645,23 @@
   }
 
   function toggleCustomerMode() {
-    state.customerMode = !state.customerMode;
-    localStorage.setItem(STORAGE_KEYS.privacy, state.customerMode ? "1" : "0");
+    if (state.customerMode) {
+      // Unlocking Dealer View requires password 1356
+      const modal = document.getElementById("dealerPinModal");
+      const inp = document.getElementById("dealerPinInput");
+      const err = document.getElementById("dealerPinError");
+      if (modal && inp) {
+        if (err) err.hidden = true;
+        inp.value = "";
+        openModal("dealerPinModal");
+        setTimeout(() => inp.focus(), 80);
+        return;
+      }
+    }
+    state.customerMode = true;
+    localStorage.setItem(STORAGE_KEYS.privacy, "1");
     applyCustomerMode();
-    toast(
-      state.customerMode
-        ? "Customer Mode ON — Dealer prices hidden"
-        : "Dealer View ON — All prices & margins visible"
-    );
+    toast("Customer Mode ON — Dealer prices hidden");
   }
 
   // Render Brand Portfolio Strip
@@ -2923,6 +2932,27 @@
     document.getElementById("viewGridBtn").addEventListener("click", () => setView("grid"));
     document.getElementById("viewTableBtn").addEventListener("click", () => setView("table"));
     document.getElementById("customerModeBtn").addEventListener("click", toggleCustomerMode);
+    document.getElementById("dealerPinForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("dealerPinInput");
+      const err = document.getElementById("dealerPinError");
+      const val = (inp?.value || "").trim();
+      if (val === "1356") {
+        localStorage.setItem("rhuju_dealer_unlocked", "1");
+        localStorage.setItem(STORAGE_KEYS.privacy, "0");
+        state.customerMode = false;
+        if (err) err.hidden = true;
+        closeModal("dealerPinModal");
+        applyCustomerMode();
+        toast("Dealer View Unlocked — All prices & margins visible");
+      } else {
+        if (err) err.hidden = false;
+        if (inp) {
+          inp.value = "";
+          inp.focus();
+        }
+      }
+    });
     document.getElementById("printBtn").addEventListener("click", () => window.print());
     document.getElementById("exportCsvBtn").addEventListener("click", exportFilteredCsv);
     document.getElementById("copyAllBroadcastBtn").addEventListener("click", copyAllBroadcast);
