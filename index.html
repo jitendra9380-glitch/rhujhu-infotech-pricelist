@@ -226,6 +226,16 @@
         <span>AI Adviser</span>
       </button>
     </div>
+    <div class="container mobile-quick-chips" id="mobileQuickChips" aria-label="Quick category shortcuts">
+      <button type="button" class="mq-chip is-active" data-mq="ALL">All Stock</button>
+      <button type="button" class="mq-chip" data-mq="OFFERS">🔥 Activation Offers</button>
+      <button type="button" class="mq-chip" data-mq="Laptop">💻 Laptops</button>
+      <button type="button" class="mq-chip" data-mq="Gaming">🎮 Gaming</button>
+      <button type="button" class="mq-chip" data-mq="All-in-One">🖥️ AiO</button>
+      <button type="button" class="mq-chip" data-mq="Desktop">🖥️ Desktop</button>
+      <button type="button" class="mq-chip" data-mq="Accessories">🔌 Accessories</button>
+      <button type="button" class="mq-chip" data-mq="WARRANTY">🛡️ Warranty ₹99+</button>
+    </div>
   </div>
 
   <main class="main-content">
@@ -562,6 +572,12 @@
       <button type="button" class="btn btn-primary btn-sm" id="openCompareModalBtn">Compare Specs →</button>
     </div>
   </div>
+
+  <!-- Mobile Floating PO Summary Bar -->
+  <button type="button" class="mobile-floating-po" id="mobileFloatingPoBar" hidden>
+    <span class="mobile-floating-po__info" id="mobileFloatingPoText">🛒 0 Units • ₹0</span>
+    <span class="mobile-floating-po__cta">Punch PO →</span>
+  </button>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Quick navigation">
