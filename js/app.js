@@ -2918,6 +2918,7 @@
     document.getElementById("openAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
     document.getElementById("mobileAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
     document.getElementById("aiFindBtn")?.addEventListener("click", runAiSpecMatchFromInputs);
+    document.getElementById("aiVoiceBtn")?.addEventListener("click", toggleAiVoiceInput);
     document.getElementById("aiSpecInput")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -3455,6 +3456,82 @@
     return { score: pct, reasons };
   }
 
+  let aiVoiceRec = null;
+  function toggleAiVoiceInput() {
+    const btn = document.getElementById("aiVoiceBtn");
+    const inp = document.getElementById("aiSpecInput");
+    const langSel = document.getElementById("aiVoiceLangSelect");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      toast("Voice input not supported in this browser — please type your specs");
+      return;
+    }
+    if (aiVoiceRec) {
+      try { aiVoiceRec.stop(); } catch (_) {}
+      aiVoiceRec = null;
+      btn?.classList.remove("is-listening");
+      if (btn) btn.textContent = "🎙️ Speak";
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = langSel?.value || "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    aiVoiceRec = rec;
+    btn?.classList.add("is-listening");
+    if (btn) btn.textContent = "⏹ Listening...";
+    rec.onresult = (ev) => {
+      const transcript = ev.results?.[0]?.[0]?.transcript || "";
+      if (inp && transcript) {
+        inp.value = transcript;
+        runAiSpecMatchFromInputs();
+        toast("Voice captured & analyzed!");
+      }
+    };
+    rec.onerror = () => {
+      toast("Could not hear voice clearly — try again");
+    };
+    rec.onend = () => {
+      aiVoiceRec = null;
+      btn?.classList.remove("is-listening");
+      if (btn) btn.textContent = "🎙️ Speak";
+    };
+    rec.start();
+  }
+
+  function analyzeGlobalItRequirement(rawQ, budget) {
+    const q = String(rawQ || "");
+    const needsGpu = /video\s*edit|premiere|after\s*effects|davinci|blender|unreal|maya|3ds\s*max|autocad|solidworks|revit|3d|gaming|rtx|cuda|stable\s*diffusion|comfyui|ollama|llm|ai\s*&?\s*ml|machine\s*learning|\bvr\b|\bar\b/i.test(q);
+    const needs16GB = needsGpu || /android\s*studio|docker|kubernetes|intellij|pycharm|virtual\s*box|vmware|kali|flutter|react\s*native|data\s*science|coding|program|developer|software\s*dev|web\s*dev|figma|photoshop|illustrator/i.test(q);
+    const needsMultiCore = /python|docker|android|coding|video\s*edit|compile|blender|unreal|ml|data\s*science|cyber|cloud/i.test(q);
+    const mentionedBrandM = q.match(/\b(hp|dell|lenovo|acer|msi|apple|macbook|samsung|surface|thinkpad)\b/i);
+    const troubleshootRules = [
+      { re: /slow|hang|lag|freeze/i, title: "Slow Laptop / Lag Fix", steps: "1. Check Task Manager startup apps & disable heavy background tools. 2. Ensure at least 15–20% SSD free space. 3. Upgrade RAM to 16GB DDR5 or NVMe Gen 4 SSD. 4. Update Windows & MyASUS BIOS/drivers." },
+      { re: /overheat|heat|fan\s*loud|thermal/i, title: "Overheating / Thermal Fix", steps: "1. Use on a hard flat desk (avoid bed/pillow vents). 2. Clean dust from fan vents. 3. Switch MyASUS / Armoury Crate Fan Profile to Balanced/Performance. 4. Keep BIOS updated." },
+      { re: /battery|drain|backup/i, title: "Battery Drain Fix", steps: "1. Enable Battery Saver & reduce screen brightness to 60–70%. 2. Close background Chrome/Docker tasks. 3. Use MyASUS Battery Care Mode (80% charge limit for longevity)." },
+      { re: /wifi|wi-fi|bluetooth|network/i, title: "Wi-Fi / Bluetooth Fix", steps: "1. Run Windows Network Troubleshooter. 2. Toggle Airplane mode or restart router. 3. Reinstall Wi-Fi/BT driver via MyASUS System Update." },
+      { re: /printer|scanner|print/i, title: "Printer / Peripheral Advice", steps: "Laser/InkTank printers (HP/Brother/Canon/Epson) connect via USB/Wi-Fi. For high-volume GST office billing, choose Duplex Wi-Fi InkTank or Monochrome Laser." }
+    ];
+    const troubleshoot = troubleshootRules.find((t) => t.re.test(q)) || null;
+
+    const autoSpecs = [];
+    if (needsMultiCore) autoSpecs.push("CPU: Intel Core 5/i5 H-Series / Core Ultra 5 or AMD Ryzen 5/7");
+    else autoSpecs.push("CPU: Intel Core 3 / Ryzen 3 or Core 5");
+    autoSpecs.push(needs16GB ? "RAM: 16GB+ DDR5/LPDDR5 (Essential for multitasking/containers)" : "RAM: 8GB–16GB DDR5");
+    autoSpecs.push(needsGpu ? "GPU: Dedicated NVIDIA RTX 3050 / 4050+ (VRAM 4GB–8GB)" : "GPU: Integrated Intel / Radeon Graphics");
+    autoSpecs.push(needsGpu || needs16GB ? "SSD: 512GB–1TB PCIe 4.0 NVMe SSD" : "SSD: 512GB PCIe NVMe SSD");
+    if (budget > 0) autoSpecs.push(`Budget Target: ≤ ₹${fmtPlain(budget)} (GST Inclusive)`);
+
+    return {
+      needsGpu,
+      needs16GB,
+      needsMultiCore,
+      mentionedBrand: mentionedBrandM ? mentionedBrandM[1].toUpperCase() : "",
+      troubleshoot,
+      autoSpecs
+    };
+  }
+
   function runAiSpecMatchFromInputs() {
     const wrap = document.getElementById("aiResultsWrap");
     if (!wrap) return;
@@ -3462,68 +3539,158 @@
     const explicitBudget = parseInt(document.getElementById("aiBudgetInput")?.value || "0", 10) || 0;
     const budget = parseAiBudgetFromText(rawQ, explicitBudget);
     const swProfile = detectSoftwareProfile(rawQ);
+    const req = analyzeGlobalItRequirement(rawQ, budget);
     const effectiveQ = swProfile ? `${rawQ} ${swProfile.expandedQuery}` : rawQ;
 
     const pool = state.products.filter((p) => p.deviceType !== "Accessories");
     const ranked = pool
       .map((p) => {
         const res = scoreProductForAiQuery(p, effectiveQ, budget);
-        return { p, score: res.score, reasons: res.reasons };
+        let score100 = res.score || 60;
+        const hasDedicatedGpu = p.gpu && p.gpu !== "-" && !/uma|integrated/i.test(p.gpu);
+        const ramNum = Number(p.ramGB) || 8;
+        const storNum = Number(p.storageGB) || 512;
+
+        // Workload-weighted adjustments & critical requirement guards (Section 15)
+        if (req.needs16GB && ramNum >= 16) score100 += 12;
+        if (req.needs16GB && ramNum < 16) score100 -= 22;
+        if (req.needsGpu && hasDedicatedGpu) score100 += 18;
+        if (req.needsGpu && !hasDedicatedGpu) score100 -= 28;
+        if (/h\b|hx|hs|ultra/i.test(p.processor || "") && req.needsMultiCore) score100 += 8;
+        if (storNum >= 1024) score100 += 4;
+        if (p.isOLED && /photoshop|figma|ui|video|oled/i.test(rawQ)) score100 += 8;
+        if (budget > 0) {
+          const pr = state.customerMode ? p.srp : p.netNlc;
+          if (pr > 0 && pr <= budget) score100 += 10;
+          else if (pr > budget * 1.18) score100 -= 25;
+        }
+        score100 = Math.max(25, Math.min(99, Math.round(score100)));
+        return { p, score: score100, reasons: res.reasons, hasDedicatedGpu };
       })
-      .filter((x) => (effectiveQ || budget ? x.score >= 30 : true))
-      .sort((a, b) => b.score - a.score || (a.p.netNlc || 0) - (b.p.netNlc || 0))
-      .slice(0, 6);
+      .filter((x) => (effectiveQ || budget ? x.score >= 35 : true))
+      .sort((a, b) => b.score - a.score || (a.p.netNlc || 0) - (b.p.netNlc || 0));
 
     if (!ranked.length) {
-      wrap.innerHTML = `<div class="bag-empty"><h3>No exact match found in current stock</h3><p>Try typing a software name like <strong>Photoshop</strong>, <strong>Coding</strong>, <strong>AutoCAD</strong>, <strong>Tally</strong>, or specs like <strong>i5 16GB 512GB</strong>.</p></div>`;
+      wrap.innerHTML = `<div class="bag-empty"><h3>No exact match found in current stock</h3><p>Try typing a software name like <strong>Photoshop</strong>, <strong>Python + Docker + Video Editing</strong>, <strong>AutoCAD</strong>, or increase budget.</p></div>`;
       return;
     }
 
-    const sortedByPrice = [...ranked].sort((a, b) => (a.p.netNlc || 0) - (b.p.netNlc || 0));
-    const budgetPickId = sortedByPrice[0]?.p.id;
-    const proPickId = sortedByPrice[sortedByPrice.length - 1]?.p.id;
+    // Pick 3 Strategic Options (Section 23: Best Budget, Best Value for Money, Best Performance)
+    const topCandidates = ranked.slice(0, 10);
+    const byPriceAsc = [...topCandidates].sort((a, b) => (a.p.netNlc || 0) - (b.p.netNlc || 0));
+    const optBudget = byPriceAsc[0];
+    const optPerf = ranked[0];
+    const optValue =
+      topCandidates.find((x) => x.p.id !== optBudget.p.id && x.p.id !== optPerf.p.id) ||
+      topCandidates[Math.min(1, topCandidates.length - 1)];
 
-    const guideHtml = swProfile
-      ? `<div class="ai-guide-card">
-          <div class="ai-guide-card__title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="#3c50e0" aria-hidden="true"><path d="M12 2l2.1 6.4L20.5 10l-6.4 1.6L12 18l-2.1-6.4L3.5 10l6.4-1.6L12 2z"/></svg>
-            <strong>${escapeHtml(swProfile.name)} — Recommended Specs</strong>
-          </div>
-          <div class="ai-guide-card__row"><strong>What You Need:</strong> ${escapeHtml(swProfile.need)}</div>
-          <div class="ai-guide-card__tip">💡 ${escapeHtml(swProfile.tip)}</div>
-        </div>`
+    const threeOptions = [];
+    const seen = new Set();
+    [
+      { item: optBudget, label: "OPTION 1: BEST BUDGET", cls: "ai-tier-badge--budget" },
+      { item: optValue, label: "OPTION 2: BEST VALUE FOR MONEY", cls: "ai-tier-badge--best" },
+      { item: optPerf, label: "OPTION 3: BEST PERFORMANCE", cls: "ai-tier-badge--pro" }
+    ].forEach((entry) => {
+      if (entry.item && !seen.has(entry.item.p.id)) {
+        seen.add(entry.item.p.id);
+        threeOptions.push(entry);
+      }
+    });
+    ranked.forEach((x) => {
+      if (threeOptions.length < 3 && !seen.has(x.p.id)) {
+        seen.add(x.p.id);
+        threeOptions.push({ item: x, label: `OPTION ${threeOptions.length + 1}: RECOMMENDED`, cls: "ai-tier-badge--best" });
+      }
+    });
+
+    const guideHtml = `
+      <div class="ai-guide-card">
+        <div class="ai-guide-card__title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#3c50e0" aria-hidden="true"><path d="M12 2l2.1 6.4L20.5 10l-6.4 1.6L12 18l-2.1-6.4L3.5 10l6.4-1.6L12 2z"/></svg>
+          <strong>${escapeHtml(swProfile ? swProfile.name : "Auto-Configured Technical Requirement")}</strong>
+        </div>
+        <div class="ai-guide-card__row"><strong>Required Config:</strong> ${escapeHtml(req.autoSpecs.join(" • "))}</div>
+        ${swProfile ? `<div class="ai-guide-card__tip">💡 ${escapeHtml(swProfile.tip)}</div>` : ""}
+      </div>
+    `;
+
+    const brandCompareHtml = `
+      <div class="ai-compare-banner">
+        <strong>🏆 Why ASUS Beats ${req.mentionedBrand || "HP / Dell / Lenovo"} Here (RHUJU Exclusive):</strong>
+        Only genuine In-Stock ASUS models are recommended. Compared to typical ${req.mentionedBrand || "HP / Dell / Lenovo"} laptops in this budget, ASUS delivers <strong>MIL-STD 810H military durability</strong>, faster <strong>OLED / 144Hz displays</strong>, <strong>Office Home 2024 + M365 Basic</strong> pre-loaded on Consumer models, superior <strong>IceCool / TUF dual-fan thermals</strong>, and direct <strong>GST-inclusive RHUJU distributor rates</strong>.
+      </div>
+    `;
+
+    const troubleshootHtml = req.troubleshoot
+      ? `<div class="ai-troubleshoot-card"><strong>🛠️ ${escapeHtml(req.troubleshoot.title)}:</strong> ${escapeHtml(req.troubleshoot.steps)}</div>`
       : "";
 
+    const buildFinalQuotationText = () => {
+      const lines = [
+        `*${CFG.companyName || "RHUJU INFOTECH"} — AI IT ADVISER QUOTATION*`,
+        rawQ ? `Requirement: ${rawQ}` : "Requirement: General ASUS Recommendation",
+        `Recommended Spec: ${req.autoSpecs.join(" | ")}`,
+        ""
+      ];
+      threeOptions.forEach(({ item: { p, score }, label }) => {
+        const priceLine = state.customerMode
+          ? `Retail SRP: ₹${fmtPlain(p.srp)}/- (GST Incl.)`
+          : `Net NLC: ₹${fmtPlain(p.netNlc)}/- | Billing: ₹${fmtPlain(getBillingWithBag(p))}/- | Act: ₹${fmtPlain(p.activationOffer)}/- | SRP: ₹${fmtPlain(p.srp)}/-`;
+        lines.push(
+          `*${label}* (${score}/100 Score)`,
+          `*${getOfficialDisplayTitle(p)}* (PN: ${p.partNumber})`,
+          `${buildShortSpecLines(p).join(" | ")}`,
+          priceLine,
+          "────────────────────"
+        );
+      });
+      lines.push(`Authorized South Gujarat ASUS Distributor • Call/WA: +91 90161 73099`);
+      return lines.join("\n");
+    };
+
     wrap.innerHTML = `
+      ${troubleshootHtml}
       ${guideHtml}
-      <div class="ai-results-head">Top ${ranked.length} In-Stock ASUS Recommendations ${budget ? `(Budget ≤ ₹${fmtPlain(budget)})` : ""}</div>
-      ${ranked
-        .map(({ p, score, reasons }, idx) => {
+      ${brandCompareHtml}
+      <div class="ai-quote-toolbar">
+        <span class="ai-results-head" style="margin:0;">3-Option ASUS Recommendation (In-Stock Only)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-secondary" id="aiCopyQuoteBtn">Copy Final Quotation</button>
+          <a class="btn btn-sm btn-green" id="aiWaQuoteBtn" href="${escapeHtml(buildWhatsAppShareHref(buildFinalQuotationText()))}" target="_blank" rel="noopener noreferrer">WhatsApp Quotation ↗</a>
+        </div>
+      </div>
+      ${threeOptions
+        .map(({ item: { p, score, reasons, hasDedicatedGpu }, label, cls }) => {
           const title = getOfficialDisplayTitle(p);
-          const tierTag =
-            p.id === budgetPickId
-              ? `<span class="ai-tier-badge ai-tier-badge--budget">Budget-Oriented</span>`
-              : p.id === proPickId && ranked.length > 2
-              ? `<span class="ai-tier-badge ai-tier-badge--pro">Pro Performance</span>`
-              : idx === 0
-              ? `<span class="ai-tier-badge ai-tier-badge--best">Best Overall</span>`
-              : "";
+          const upg = p.ramConfig && /dual|2\s*slot|up/i.test(p.ramConfig) ? "RAM & SSD Upgradeable" : "M.2 NVMe SSD Slot";
+          const adv = [
+            hasDedicatedGpu ? `Dedicated ${p.gpu} for rendering/AI` : "Efficient integrated graphics & battery",
+            p.isOLED ? "Vibrant OLED Color Accuracy" : (p.hasOffice ? "Office 2024 + M365 Included" : "MIL-STD 810H Build"),
+            `In-Stock Ready Dispatch (GST Included)`
+          ].join(" • ");
+          const dis = hasDedicatedGpu ? "Heavier gaming chassis (~2.2 kg)" : (Number(p.ramGB) < 16 && req.needs16GB ? "8GB RAM — upgrade to 16GB for heavy Docker/VM" : "Integrated GPU (not for heavy 3D/AAA gaming)");
+          const verdict = score >= 80 ? "Highly recommended — matches all core workload specs cleanly." : "Solid reliable option within budget; check RAM/GPU note above.";
           const priceHtml = state.customerMode
-            ? `<span class="ai-price-main">Retail SRP: <strong>${fmtINR(p.srp)}</strong></span>
-               <span class="ai-price-sub">MRP: ₹${fmtPlain(p.mrp || p.srp)}/-</span>`
+            ? `<span class="ai-price-main">Retail SRP: <strong>${fmtINR(p.srp)}</strong> (GST Incl.)</span>`
             : `<span class="ai-price-main">Net NLC: <strong>₹${fmtPlain(p.netNlc)}/-</strong> ${renderBagIconPill(p, false)}</span>
                <span class="ai-price-sub">Billing: ₹${fmtPlain(getBillingWithBag(p))}/- • Act: ₹${fmtPlain(p.activationOffer)}/- • SRP: ₹${fmtPlain(p.srp)}/-</span>`;
           return `
             <div class="ai-match-card">
               <div class="ai-match-card__top">
                 <div>
-                  <span class="ai-match-badge">${score}% Match</span>${tierTag}
+                  <span class="ai-tier-badge ${cls}">${label}</span>
+                  <span class="ai-match-badge">Score: ${score}/100</span>
                   <strong class="ai-match-title">${escapeHtml(title)}</strong>
                 </div>
                 <span class="card-pn mono">${escapeHtml(p.partNumber)}</span>
               </div>
               <div class="ai-match-specs"><strong>Specs:</strong> ${escapeHtml(buildShortSpecLines(p).join(" • "))}</div>
               ${renderFeatureSymbols(p)}
+              <div class="ai-verdict-line">
+                <strong>Pros:</strong> ${escapeHtml(adv)}<br/>
+                <strong>Watch-out:</strong> ${escapeHtml(dis)} • <strong>Upgrade:</strong> ${escapeHtml(upg)}<br/>
+                <strong>Verdict:</strong> ${escapeHtml(verdict)}
+              </div>
               ${reasons.length ? `<div class="ai-reason-row">${reasons.map((r) => `<span class="ai-reason-tag">${escapeHtml(r)}</span>`).join("")}</div>` : ""}
               <div class="ai-match-footer">
                 <div class="ai-match-price">${priceHtml}</div>
@@ -3539,6 +3706,9 @@
         .join("")}
     `;
 
+    document.getElementById("aiCopyQuoteBtn")?.addEventListener("click", () => {
+      copyText(buildFinalQuotationText(), "3-Option AI Quotation copied!");
+    });
     wrap.querySelectorAll("[data-ai-add]").forEach((btn) => {
       btn.addEventListener("click", () => addToBag(btn.dataset.aiAdd, 1));
     });
