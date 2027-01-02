@@ -3584,19 +3584,12 @@
     } catch (_) {}
   }
 
-  function renderAiChatExchange(userText, botText) {
+  function renderAiChatExchange() {
     const thread = document.getElementById("aiChatThread");
-    if (!thread) return;
-    if (!userText && !botText) {
+    if (thread) {
       thread.hidden = true;
       thread.innerHTML = "";
-      return;
     }
-    thread.hidden = false;
-    thread.innerHTML = `
-      ${userText ? `<div class="ai-bubble ai-bubble--user">${escapeHtml(userText)}</div>` : ""}
-      ${botText ? `<div class="ai-bubble ai-bubble--bot">${escapeHtml(botText)}</div>` : ""}
-    `;
   }
 
   function toggleAiVoiceInput() {
@@ -3790,30 +3783,7 @@
       }
     });
 
-    const langNameMap = {
-      hi: "हिंदी (Hindi)",
-      gu: "ગુજરાતી (Gujarati)",
-      mr: "मराठी (Marathi)",
-      en: "English"
-    };
-    const chapterSummaryHtml = `
-      <div class="ai-chapters-card">
-        <div class="ai-chapter-row">
-          <span class="ai-chapter-tag">Chapter 1 • Requirement (${escapeHtml(langNameMap[replyLang] || "English")})</span>
-          <span>${escapeHtml(cleanedQ || "All In-Stock ASUS Models")}${budget > 0 ? ` • Budget ≤ ₹${fmtPlain(budget)}` : ""}</span>
-        </div>
-        <div class="ai-chapter-row">
-          <span class="ai-chapter-tag">Chapter 2 • Recommended Config</span>
-          <span>${escapeHtml(req.autoSpecs.join(" • "))}</span>
-        </div>
-        <div class="ai-chapter-row">
-          <span class="ai-chapter-tag">Chapter 3 • Top 3 ASUS Matches &amp; Quote</span>
-          <span>${escapeHtml(swProfile ? swProfile.tip : "Ranked by suitability score & your selected budget order.")}</span>
-        </div>
-      </div>
-    `;
-
-    const guideHtml = chapterSummaryHtml;
+    const guideHtml = "";
     const brandCompareHtml = "";
 
     if (cleanedQ && !/^(hi|hello|hey|namaste|namaskar|kem\s*cho|kaise\s*ho)$/i.test(cleanedQ) && threeOptions.length) {
