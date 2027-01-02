@@ -102294,10 +102294,10 @@ window.__INITIAL_PRICE_LIST__ = {
                      },
                      {
                          "id":  "p-90nc0011-m00050-1789",
-                         "cat":  "Pad",
-                         "deviceType":  "Laptop",
-                         "segment":  "Asus Pad",
-                         "chassis":  "Asus Pad",
+                         "cat":  "PAD",
+                         "deviceType":  "Accessories",
+                         "segment":  "Tab / ASUS Pad",
+                         "chassis":  "ASUS Pad",
                          "model":  "T3201M5A-TL004DW",
                          "partNumber":  "90NC0011-M00050",
                          "processor":  "MediaTek D8300",
@@ -102321,7 +102321,7 @@ window.__INITIAL_PRICE_LIST__ = {
                          "colorName":  "Original",
                          "colorHex":  "#334155",
                          "accessories":  [
-                                             "No Bag"
+
                                          ],
                          "bagName":  "No Bag",
                          "bagPrice":  0,
@@ -102352,10 +102352,10 @@ window.__INITIAL_PRICE_LIST__ = {
                      },
                      {
                          "id":  "p-90nc0011-m00060-1790",
-                         "cat":  "Pad",
-                         "deviceType":  "Laptop",
-                         "segment":  "Asus Pad",
-                         "chassis":  "Asus Pad",
+                         "cat":  "PAD",
+                         "deviceType":  "Accessories",
+                         "segment":  "Tab / ASUS Pad",
+                         "chassis":  "ASUS Pad",
                          "model":  "T3201M5A-TL005DW",
                          "partNumber":  "90NC0011-M00060",
                          "processor":  "MediaTek D8300",
@@ -102379,7 +102379,7 @@ window.__INITIAL_PRICE_LIST__ = {
                          "colorName":  "Original",
                          "colorHex":  "#334155",
                          "accessories":  [
-                                             "No Bag"
+
                                          ],
                          "bagName":  "No Bag",
                          "bagPrice":  0,
