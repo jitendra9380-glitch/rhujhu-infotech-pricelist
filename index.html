@@ -118,7 +118,7 @@
 
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#16a34a" />
-  <link rel="stylesheet" href="css/styles.css?v=20270102-126" />
+  <link rel="stylesheet" href="css/styles.css?v=20270102-127" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -591,16 +591,16 @@
     <div class="modal-dialog" style="max-width:360px;">
       <div class="modal-header">
         <div>
-          <h2 id="dealerPinTitle">🔐 Dealer Access</h2>
-          <p class="modal-subtitle">Enter Dealer Password to view Net NLC &amp; Margins</p>
+          <h2 id="dealerPinTitle">🔐 Dealer OTP</h2>
+          <p class="modal-subtitle">Enter Dealer OTP to open Dealer Price Mode</p>
         </div>
         <button type="button" class="modal-close" data-close="dealerPinModal" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body" style="padding:16px 20px;">
         <form id="dealerPinForm" style="display:flex;flex-direction:column;gap:10px;">
-          <input type="password" id="dealerPinInput" class="po-input" inputmode="numeric" maxlength="12" placeholder="Enter Password" autocomplete="off" style="font-size:16px;text-align:center;letter-spacing:0.2em;" required />
-          <p id="dealerPinError" style="color:#dc2626;font-size:12px;margin:0;" hidden>Incorrect password. Please try again.</p>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Dealer View</button>
+          <input type="password" id="dealerPinInput" class="po-input" inputmode="numeric" maxlength="12" placeholder="Enter OTP" autocomplete="off" style="font-size:16px;text-align:center;letter-spacing:0.2em;" required />
+          <p id="dealerPinError" style="color:#dc2626;font-size:12px;margin:0;" hidden>Incorrect OTP. Please try again.</p>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Verify OTP &amp; Open Dealer Mode</button>
         </form>
       </div>
     </div>
@@ -775,11 +775,11 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20270102-126"></script>
-  <script src="data/products-data.js?v=20270102-126"></script>
-  <script src="data/stock-map.js?v=20270102-126"></script>
-  <script src="js/sync.js?v=20270102-126"></script>
-  <script src="js/app.js?v=20270102-126"></script>
+  <script src="data/config.js?v=20270102-127"></script>
+  <script src="data/products-data.js?v=20270102-127"></script>
+  <script src="data/stock-map.js?v=20270102-127"></script>
+  <script src="js/sync.js?v=20270102-127"></script>
+  <script src="js/app.js?v=20270102-127"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
