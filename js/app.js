@@ -3907,11 +3907,6 @@
               </div>
               <div class="ai-match-specs"><strong>Specs:</strong> ${escapeHtml(buildShortSpecLines(p).join(" • "))}</div>
               ${renderFeatureSymbols(p)}
-              <div class="ai-verdict-line">
-                <strong>Pros:</strong> ${escapeHtml(adv)}<br/>
-                <strong>Watch-out:</strong> ${escapeHtml(dis)} • <strong>Upgrade:</strong> ${escapeHtml(upg)}<br/>
-                <strong>Verdict:</strong> ${escapeHtml(verdict)}
-              </div>
               ${reasons.length ? `<div class="ai-reason-row">${reasons.map((r) => `<span class="ai-reason-tag">${escapeHtml(r)}</span>`).join("")}</div>` : ""}
               <div class="ai-match-footer">
                 <div class="ai-match-price">${priceHtml}</div>
