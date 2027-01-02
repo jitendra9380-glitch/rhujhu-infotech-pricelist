@@ -3807,49 +3807,9 @@
       btn.addEventListener("click", () => applyMui(btn.dataset.muiChoice, true));
     });
 
-    // World-class B2B mobile quick-intent chips & floating PO bar
+    // World-class B2B mobile floating PO bar
     const poBar = document.getElementById("mobileFloatingPoBar");
     if (poBar) poBar.addEventListener("click", () => openDrawer("bagDrawer"));
-
-    const mqWrap = document.getElementById("mobileQuickChips");
-    if (mqWrap) {
-      mqWrap.addEventListener("click", (ev) => {
-        const btn = ev.target.closest("[data-mq]");
-        if (!btn) return;
-        const val = btn.dataset.mq;
-        if (val === "WARRANTY") {
-          document.getElementById("heroWarrantyBtn")?.click();
-          return;
-        }
-        mqWrap.querySelectorAll(".mq-chip").forEach((c) => c.classList.toggle("is-active", c === btn));
-        if (val === "ALL") {
-          state.deviceType = "ALL";
-          state.onlyOffers = false;
-        } else if (val === "OFFERS") {
-          state.deviceType = "ALL";
-          state.onlyOffers = true;
-        } else if (val === "Gaming") {
-          state.deviceType = "Laptop";
-          state.onlyOffers = false;
-          state.segment = "ALL";
-          const searchInp = document.getElementById("searchInput");
-          if (searchInp) searchInp.value = "Gaming";
-          state.search = "Gaming";
-        } else {
-          state.deviceType = val;
-          state.onlyOffers = false;
-          state.segment = "ALL";
-          const searchInp = document.getElementById("searchInput");
-          if (searchInp && state.search === "Gaming") {
-            searchInp.value = "";
-            state.search = "";
-          }
-        }
-        renderSegmentTabs();
-        renderCatalog();
-        document.getElementById("catalogSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
   }
 
   // Boot
