@@ -2933,6 +2933,14 @@
     document.getElementById("openAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
     document.getElementById("mobileAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
     document.getElementById("aiVoiceBtn")?.addEventListener("click", toggleAiVoiceInput);
+    document.getElementById("aiMuteBtn")?.addEventListener("click", () => {
+      aiVoiceMuted = !aiVoiceMuted;
+      const mb = document.getElementById("aiMuteBtn");
+      if (mb) mb.textContent = aiVoiceMuted ? "🔇" : "🔊";
+      if (aiVoiceMuted && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    });
     document.getElementById("aiBackspaceBtn")?.addEventListener("click", () => {
       const inp = document.getElementById("aiSpecInput");
       if (!inp) return;
@@ -3562,10 +3570,39 @@
   }
 
   let aiVoiceRec = null;
+  let aiVoiceMuted = false;
+
+  function speakAiReply(text, langCode) {
+    if (aiVoiceMuted || !window.speechSynthesis || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const map = { hi: "hi-IN", gu: "gu-IN", mr: "mr-IN", en: "en-IN" };
+      u.lang = map[langCode] || "en-IN";
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function renderAiChatExchange(userText, botText) {
+    const thread = document.getElementById("aiChatThread");
+    if (!thread) return;
+    if (!userText && !botText) {
+      thread.hidden = true;
+      thread.innerHTML = "";
+      return;
+    }
+    thread.hidden = false;
+    thread.innerHTML = `
+      ${userText ? `<div class="ai-bubble ai-bubble--user">${escapeHtml(userText)}</div>` : ""}
+      ${botText ? `<div class="ai-bubble ai-bubble--bot">${escapeHtml(botText)}</div>` : ""}
+    `;
+  }
+
   function toggleAiVoiceInput() {
     const btn = document.getElementById("aiVoiceBtn");
     const inp = document.getElementById("aiSpecInput");
-    const langSel = document.getElementById("aiVoiceLangSelect");
+    const waveBar = document.getElementById("aiWaveformBar");
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       toast("Voice input not supported in this browser — please type your specs");
@@ -3575,15 +3612,20 @@
       try { aiVoiceRec.stop(); } catch (_) {}
       aiVoiceRec = null;
       btn?.classList.remove("is-listening");
+      if (waveBar) waveBar.hidden = true;
       if (btn) btn.title = "Speak requirement";
       return;
     }
+    if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
     const rec = new SpeechRec();
-    rec.lang = langSel?.value || "en-IN";
+    rec.lang = "en-IN";
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     aiVoiceRec = rec;
     btn?.classList.add("is-listening");
+    if (waveBar) waveBar.hidden = false;
     if (btn) btn.title = "Listening... tap to stop";
     rec.onresult = (ev) => {
       let transcript = "";
@@ -3594,18 +3636,20 @@
       }
       if (inp && transcript) {
         inp.value = transcript.trim();
-        runAiSpecMatchFromInputs();
+        runAiSpecMatchFromInputs(isFinal);
         if (isFinal) {
           toast("Voice captured & analyzed!");
         }
       }
     };
     rec.onerror = () => {
+      if (waveBar) waveBar.hidden = true;
       toast("Could not hear voice clearly — try again");
     };
     rec.onend = () => {
       aiVoiceRec = null;
       btn?.classList.remove("is-listening");
+      if (waveBar) waveBar.hidden = true;
       if (btn) btn.title = "Speak requirement";
     };
     rec.start();
@@ -3644,7 +3688,7 @@
     };
   }
 
-  function runAiSpecMatchFromInputs() {
+  function runAiSpecMatchFromInputs(shouldSpeak) {
     const wrap = document.getElementById("aiResultsWrap");
     if (!wrap) return;
     const rawQ = (document.getElementById("aiSpecInput")?.value || "").trim();
@@ -3653,6 +3697,22 @@
     const replyLang = detectAiReplyLang(rawQ);
     const explicitBudget = parseInt(document.getElementById("aiBudgetInput")?.value || "0", 10) || 0;
     const budget = parseAiBudgetFromText(rawQ, explicitBudget);
+
+    // Greeting / welcome two-way interaction when opened or greeted
+    if (!cleanedQ && !budget) {
+      const welcomeMsg = "Welcome to RHUJU Infotech AI Adviser! Tell me your work (Coding, Gaming, Video Editing, Office, Tally) and budget — I will suggest the best ASUS laptops.";
+      renderAiChatExchange("", welcomeMsg);
+    } else if (/^(hi|hello|hey|namaste|namaskar|kem\s*cho|kaise\s*ho)$/i.test(cleanedQ)) {
+      const greetMap = {
+        hi: "नमस्ते! RHUJU Infotech AI में आपका स्वागत है। बताइए आपको किस काम और बजट में ASUS लैपटॉप चाहिए?",
+        gu: "નમસ્તે! RHUJU Infotech AI માં આપનું સ્વાગત છે. તમારે કયા કામ અને બજેટ માટે ASUS લેપટોપ જોઈએ છે?",
+        mr: "नमस्कार! RHUJU Infotech AI मध्ये तुमचे स्वागत आहे. तुम्हाला कोणत्या कामासाठी आणि बजेटमध्ये ASUS लॅपटॉप हवा आहे?",
+        en: "Hello! Welcome to RHUJU Infotech AI Adviser. What work and budget are you looking for?"
+      };
+      const gText = greetMap[replyLang] || greetMap.en;
+      renderAiChatExchange(cleanedQ, gText);
+      if (shouldSpeak === true) speakAiReply(gText, replyLang);
+    }
     const swProfile = detectSoftwareProfile(normQ);
     const req = analyzeGlobalItRequirement(normQ, budget);
     const effectiveQ = swProfile ? `${normQ} ${swProfile.expandedQuery}` : normQ;
@@ -3755,6 +3815,20 @@
 
     const guideHtml = chapterSummaryHtml;
     const brandCompareHtml = "";
+
+    if (cleanedQ && !/^(hi|hello|hey|namaste|namaskar|kem\s*cho|kaise\s*ho)$/i.test(cleanedQ) && threeOptions.length) {
+      const topPick = threeOptions[1]?.item?.p || threeOptions[0].item.p;
+      const topPrice = fmtPlain(state.customerMode ? topPick.srp : topPick.netNlc);
+      const replyMap = {
+        hi: `आपके लिए सबसे बेहतरीन ASUS विकल्प: ${getOfficialDisplayTitle(topPick)} (₹${topPrice}/-)। नीचे 3 बेस्ट ऑप्शन और कोटेशन देखें।`,
+        gu: `તમારા માટે સૌથી શ્રેષ્ઠ ASUS વિકલ્પ: ${getOfficialDisplayTitle(topPick)} (₹${topPrice}/-)। નીચે 3 બેસ્ટ ઓપ્શન અને કોટેશન જુઓ.`,
+        mr: `तुमच्यासाठी सर्वोत्तम ASUS पर्याय: ${getOfficialDisplayTitle(topPick)} (₹${topPrice}/-)। खाली 3 बेस्ट पर्याय आणि कोटेशन पहा.`,
+        en: `Top ASUS recommendation for you: ${getOfficialDisplayTitle(topPick)} at ₹${topPrice}/-. Check all 3 options & quotation below.`
+      };
+      const botText = replyMap[replyLang] || replyMap.en;
+      renderAiChatExchange(cleanedQ, botText);
+      if (shouldSpeak === true) speakAiReply(botText, replyLang);
+    }
 
     const troubleshootHtml = req.troubleshoot
       ? `<div class="ai-troubleshoot-card"><strong>🛠️ ${escapeHtml(req.troubleshoot.title)}:</strong> ${escapeHtml(req.troubleshoot.steps)}</div>`
