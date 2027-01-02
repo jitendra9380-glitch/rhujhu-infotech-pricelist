@@ -2932,8 +2932,15 @@
     document.getElementById("headerContactBtn")?.addEventListener("click", () => openLegalModal("contact"));
     document.getElementById("openAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
     document.getElementById("mobileAiFinderBtn")?.addEventListener("click", openAiMatcherModal);
-    document.getElementById("aiFindBtn")?.addEventListener("click", runAiSpecMatchFromInputs);
     document.getElementById("aiVoiceBtn")?.addEventListener("click", toggleAiVoiceInput);
+    let aiInputTimer = null;
+    const triggerAiAutoSearch = () => {
+      clearTimeout(aiInputTimer);
+      aiInputTimer = setTimeout(runAiSpecMatchFromInputs, 180);
+    };
+    document.getElementById("aiSpecInput")?.addEventListener("input", triggerAiAutoSearch);
+    document.getElementById("aiBudgetInput")?.addEventListener("input", triggerAiAutoSearch);
+    document.getElementById("aiSortSelect")?.addEventListener("change", runAiSpecMatchFromInputs);
     document.getElementById("aiSpecInput")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -3549,8 +3556,8 @@
       }
       if (inp && transcript) {
         inp.value = transcript.trim();
+        runAiSpecMatchFromInputs();
         if (isFinal) {
-          runAiSpecMatchFromInputs();
           toast("Voice captured & analyzed!");
         }
       }
@@ -3642,7 +3649,14 @@
         return { p, score: score100, reasons: res.reasons, hasDedicatedGpu };
       })
       .filter((x) => (effectiveQ || budget ? x.score >= 30 : true))
-      .sort((a, b) => b.score - a.score || (a.p.netNlc || 0) - (b.p.netNlc || 0));
+      .sort((a, b) => {
+        const sortMode = document.getElementById("aiSortSelect")?.value || "best";
+        const pa = state.customerMode ? (a.p.srp || 0) : (a.p.netNlc || 0);
+        const pb = state.customerMode ? (b.p.srp || 0) : (b.p.netNlc || 0);
+        if (sortMode === "low-high") return pa - pb || b.score - a.score;
+        if (sortMode === "high-low") return pb - pa || b.score - a.score;
+        return b.score - a.score || pa - pb;
+      });
 
     if (!ranked.length) {
       wrap.innerHTML = `<div class="bag-empty"><h3>No exact match found in current stock</h3><p>Try typing a software name like <strong>Photoshop</strong>, <strong>Python + Docker + Video Editing</strong>, <strong>AutoCAD</strong>, or increase budget.</p></div>`;
