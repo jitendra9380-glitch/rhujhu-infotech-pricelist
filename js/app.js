@@ -516,8 +516,8 @@
         "",
         specLine,
         "",
-        ...(p.mrp > 0 ? [`MRP: ${fmtPlain(p.mrp)}/-`] : []),
-        `*Retail SRP: ${fmtPlain(p.srp)}/-*`,
+        ...(p.mrp > 0 ? [`SRP: ${fmtPlain(p.mrp)}/-`] : []),
+        `*Supported Retail SRP: ${fmtPlain(p.srp)}/-*`,
         ...linkBlock
       ].join("\n");
     }
@@ -1528,11 +1528,11 @@
           <div class="waterfall-card">
             ${p.mrp > 0 ? `
             <div class="wf-row">
-              <span>MRP</span>
+              <span>SRP</span>
               <strong style="color:var(--ink-3);text-decoration:line-through;">${fmtINR(p.mrp)}</strong>
             </div>` : ""}
             <div class="wf-row">
-              <span>${p.deviceType === "Accessories" ? "BAU Retail SRP" : "Retail SRP"}</span>
+              <span>${p.deviceType === "Accessories" ? "BAU Supported Retail SRP" : "Supported Retail SRP"}</span>
               <strong>${fmtINR(p.srp)}</strong>
             </div>
             <div class="dealer-only" style="display:flex;flex-direction:column;gap:7px">
