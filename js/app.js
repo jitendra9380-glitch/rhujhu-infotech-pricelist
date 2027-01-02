@@ -3731,8 +3731,7 @@
     };
     const params = new URLSearchParams(window.location.search);
     const paramMui = (params.get("mui") || "").toLowerCase();
-    const savedMui = (localStorage.getItem("rhujhu_mobile_green") || "mint").toLowerCase();
-    const initialMui = allowed.includes(paramMui) ? paramMui : (allowed.includes(savedMui) ? savedMui : "mint");
+    const initialMui = allowed.includes(paramMui) ? paramMui : "mint";
 
     const applyMui = (mui, showMsg) => {
       const next = allowed.includes(mui) ? mui : "mint";
