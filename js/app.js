@@ -3345,16 +3345,61 @@
     runAiSpecMatchFromInputs();
   }
 
+  function normalizeIndicDigits(str) {
+    return String(str || "")
+      .replace(/[\u0966-\u096F]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+      .replace(/[\u0AE6-\u0AEF]/g, (d) => String(d.charCodeAt(0) - 0x0AE6));
+  }
+
+  function normalizeMultilingualAiQuery(raw) {
+    let q = normalizeIndicDigits(raw);
+    const dict = [
+      [/ગેમિંગ|રમવા|गेमिंग|गेम|खेळण्यासाठी|खेळायला/gi, " gaming rtx 16gb "],
+      [/કોડિંગ|પ્રોગ્રામિંગ|ડેવલપર|कोडिंग|प्रोग्रामिंग|डेवलपर/gi, " coding programming 16gb 512gb "],
+      [/વીડિયો\s*એડિટિંગ|વિડિઓ|वीडियो\s*एडिटिंग|व्हिडिओ\s*एडिटिंग/gi, " video editing rtx 16gb "],
+      [/ફોટોશૉપ|ફોટો\s*એડિટિંગ|फोटोशॉप|फोटो\s*एडिटिंग/gi, " photoshop 16gb oled "],
+      [/ઓફિસ|ટેલી|હિસાબ|એકાઉન્ટ|ऑफिस|टैली|अकाउंटिंग|हिसाब|ऑफिससाठी/gi, " tally office accounting 8gb 512gb "],
+      [/ભણવા|વિદ્યાર્થી|કોલેજ|શાળા|पढ़ाई|छात्र|कॉलेज|स्टूडेंट|अभ्यासासाठी|शिक्षण/gi, " student study office "],
+      [/બિઝનેસ|દુકાન|વેપાર|बिजनेस|दुकान|व्यापार|व्यवसायासाठी/gi, " business office 512gb "],
+      [/એઆઈ|મશીન\s*લર્નિંગ|एआई|मशीन\s*लर्निंग/gi, " ai machine learning rtx 16gb "],
+      [/ડિઝાઇન|ઓટોકેડ|डिजाइन|ऑटोकैड/gi, " autocad design rtx 16gb "],
+      [/ટચ\s*સ્ક્રીન|ટચ|टच\s*स्क्रीन|टच/gi, " touch "],
+      [/પાતળું|હલકું|સ્લિમ|हल्का|पतला|स्लिम/gi, " thin light "],
+      [/ડેસ્કટોપ|डेस्कटॉप/gi, " desktop "],
+      [/ઓલ\s*ઇન\s*વન|ऑल\s*इन\s*वन/gi, " aio "],
+      [/ધીમું|હેંગ|સ્લો|धीमा|हैं?ग|स्लो/gi, " slow hang "],
+      [/ગરમ|હીટ|गरम|हीट/gi, " overheat "],
+      [/બેટરી|बैटरी|बॅटरी/gi, " battery "]
+    ];
+    dict.forEach(([re, rep]) => {
+      if (re.test(q)) q += rep;
+    });
+    return q;
+  }
+
+  function detectAiReplyLang(rawQ) {
+    const sel = document.getElementById("aiVoiceLangSelect")?.value || "en-IN";
+    if (/[\u0A80-\u0AFF]/.test(rawQ) || sel === "gu-IN") return "gu";
+    if (sel === "mr-IN") return "mr";
+    if (/[\u0900-\u097F]/.test(rawQ) || sel === "hi-IN") return "hi";
+    return "en";
+  }
+
   function parseAiBudgetFromText(q, explicitBudget) {
     if (explicitBudget > 0) return explicitBudget;
-    const m = q.match(/(?:under|below|max|budget|upto|up to|<)\s*(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*(k)?/i);
+    const norm = normalizeIndicDigits(q).replace(/,/g, "");
+    const lakhM = norm.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lac|લાખ|लाख)/i);
+    if (lakhM) return Math.round(parseFloat(lakhM[1]) * 100000);
+    const hazarM = norm.match(/(\d+(?:\.\d+)?)\s*(?:k|hazar|hazaar|thousand|હજાર|हजार|हज़ार)\b/i);
+    if (hazarM) return Math.round(parseFloat(hazarM[1]) * 1000);
+    const numM = norm.match(/\b(\d{5,6})\b/);
+    if (numM) return parseInt(numM[1], 10);
+    const m = norm.match(/(?:under|below|max|budget|upto|up to|mein|me|ma|madhe|मध्ये|में|માં|<)\s*(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*(k)?/i);
     if (m) {
       let n = parseFloat(m[1]);
       if (m[2] || n < 500) n *= 1000;
       return Math.round(n);
     }
-    const kMatch = q.match(/\b(\d{2,3})\s*k\b/i);
-    if (kMatch) return parseInt(kMatch[1], 10) * 1000;
     return 0;
   }
 
@@ -3475,17 +3520,24 @@
     }
     const rec = new SpeechRec();
     rec.lang = langSel?.value || "en-IN";
-    rec.interimResults = false;
+    rec.interimResults = true;
     rec.maxAlternatives = 1;
     aiVoiceRec = rec;
     btn?.classList.add("is-listening");
     if (btn) btn.textContent = "⏹ Listening...";
     rec.onresult = (ev) => {
-      const transcript = ev.results?.[0]?.[0]?.transcript || "";
+      let transcript = "";
+      let isFinal = false;
+      for (let i = 0; i < ev.results.length; i++) {
+        transcript += ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) isFinal = true;
+      }
       if (inp && transcript) {
-        inp.value = transcript;
-        runAiSpecMatchFromInputs();
-        toast("Voice captured & analyzed!");
+        inp.value = transcript.trim();
+        if (isFinal) {
+          runAiSpecMatchFromInputs();
+          toast("Voice captured & analyzed!");
+        }
       }
     };
     rec.onerror = () => {
@@ -3536,11 +3588,13 @@
     const wrap = document.getElementById("aiResultsWrap");
     if (!wrap) return;
     const rawQ = (document.getElementById("aiSpecInput")?.value || "").trim();
+    const normQ = normalizeMultilingualAiQuery(rawQ);
+    const replyLang = detectAiReplyLang(rawQ);
     const explicitBudget = parseInt(document.getElementById("aiBudgetInput")?.value || "0", 10) || 0;
     const budget = parseAiBudgetFromText(rawQ, explicitBudget);
-    const swProfile = detectSoftwareProfile(rawQ);
-    const req = analyzeGlobalItRequirement(rawQ, budget);
-    const effectiveQ = swProfile ? `${rawQ} ${swProfile.expandedQuery}` : rawQ;
+    const swProfile = detectSoftwareProfile(normQ);
+    const req = analyzeGlobalItRequirement(normQ, budget);
+    const effectiveQ = swProfile ? `${normQ} ${swProfile.expandedQuery}` : normQ;
 
     const pool = state.products.filter((p) => p.deviceType !== "Accessories");
     const ranked = pool
@@ -3558,16 +3612,21 @@
         if (req.needsGpu && !hasDedicatedGpu) score100 -= 28;
         if (/h\b|hx|hs|ultra/i.test(p.processor || "") && req.needsMultiCore) score100 += 8;
         if (storNum >= 1024) score100 += 4;
-        if (p.isOLED && /photoshop|figma|ui|video|oled/i.test(rawQ)) score100 += 8;
+        if (p.isOLED && /photoshop|figma|ui|video|oled/i.test(normQ)) score100 += 8;
         if (budget > 0) {
           const pr = state.customerMode ? p.srp : p.netNlc;
-          if (pr > 0 && pr <= budget) score100 += 10;
-          else if (pr > budget * 1.18) score100 -= 25;
+          if (pr > 0 && pr <= budget) {
+            score100 += 16;
+          } else if (pr > budget * 1.12) {
+            score100 -= 38;
+          } else {
+            score100 -= 12;
+          }
         }
-        score100 = Math.max(25, Math.min(99, Math.round(score100)));
+        score100 = Math.max(20, Math.min(99, Math.round(score100)));
         return { p, score: score100, reasons: res.reasons, hasDedicatedGpu };
       })
-      .filter((x) => (effectiveQ || budget ? x.score >= 35 : true))
+      .filter((x) => (effectiveQ || budget ? x.score >= 30 : true))
       .sort((a, b) => b.score - a.score || (a.p.netNlc || 0) - (b.p.netNlc || 0));
 
     if (!ranked.length) {
@@ -3603,12 +3662,20 @@
       }
     });
 
+    const langIntroMap = {
+      hi: "हिंदी AI सलाह: आपकी ज़रूरत और बजट के हिसाब से सबसे बेहतरीन इन-स्टॉक ASUS मॉडल नीचे दिए गए हैं।",
+      gu: "ગુજરાતી AI સલાહ: તમારી જરૂરિયાત અને બજેટ મુજબ સૌથી બેસ્ટ ઇન-સ્ટોક ASUS મોડલ્સ નીચે મુજબ છે.",
+      mr: "मराठी AI सल्ला: तुमच्या गरजेनुसार आणि बजेटप्रमाणे सर्वोत्तम इन-स्टॉक ASUS मॉडेल्स खाली दिले आहेत.",
+      en: "Global IT Advisor: Top RHUJU In-Stock ASUS models matched to your specs & budget."
+    };
+
     const guideHtml = `
       <div class="ai-guide-card">
         <div class="ai-guide-card__title">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="#3c50e0" aria-hidden="true"><path d="M12 2l2.1 6.4L20.5 10l-6.4 1.6L12 18l-2.1-6.4L3.5 10l6.4-1.6L12 2z"/></svg>
           <strong>${escapeHtml(swProfile ? swProfile.name : "Auto-Configured Technical Requirement")}</strong>
         </div>
+        <div class="ai-guide-card__row" style="margin-bottom:4px;"><em>${escapeHtml(langIntroMap[replyLang] || langIntroMap.en)}</em></div>
         <div class="ai-guide-card__row"><strong>Required Config:</strong> ${escapeHtml(req.autoSpecs.join(" • "))}</div>
         ${swProfile ? `<div class="ai-guide-card__tip">💡 ${escapeHtml(swProfile.tip)}</div>` : ""}
       </div>
