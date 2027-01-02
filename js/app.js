@@ -32,7 +32,7 @@
     priceTier: [],
     sort: "segment",
     view: "grid",
-    customerMode: localStorage.getItem("rhuju_dealer_unlocked") !== "1" || localStorage.getItem(STORAGE_KEYS.privacy) === "1",
+    customerMode: sessionStorage.getItem("rhuju_dealer_unlocked") !== "1" || localStorage.getItem(STORAGE_KEYS.privacy) === "1",
     compareIds: loadJson(STORAGE_KEYS.compare, []),
     bag: loadJson(STORAGE_KEYS.bag, {}),
     isLiveSynced: false
@@ -2938,13 +2938,13 @@
       const err = document.getElementById("dealerPinError");
       const val = (inp?.value || "").trim();
       if (val === "1356") {
-        localStorage.setItem("rhuju_dealer_unlocked", "1");
+        sessionStorage.setItem("rhuju_dealer_unlocked", "1");
         localStorage.setItem(STORAGE_KEYS.privacy, "0");
         state.customerMode = false;
         if (err) err.hidden = true;
         closeModal("dealerPinModal");
         applyCustomerMode();
-        toast("Dealer View Unlocked — All prices & margins visible");
+        toast("Dealer Mode Unlocked — All prices & margins visible");
       } else {
         if (err) err.hidden = false;
         if (inp) {
