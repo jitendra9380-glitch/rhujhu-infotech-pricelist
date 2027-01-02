@@ -4426,6 +4426,10 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   #uiSwitcherBar {
     display: none;
   }
+  .mobile-quick-chips,
+  .mobile-floating-po {
+    display: none !important;
+  }
 }
 @media (max-width: 767px) {
   #uiSwitcherBar {
@@ -4433,7 +4437,67 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   }
   .toast-container {
     top: auto !important;
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(122px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .mobile-quick-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 6px 12px 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-quick-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .mq-chip {
+    flex: 0 0 auto;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid #bbf7d0;
+    background: #ffffff;
+    color: #166534;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(22, 163, 74, 0.08);
+  }
+  .mq-chip.is-active {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    color: #ffffff;
+    border-color: #16a34a;
+  }
+  .mobile-floating-po {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    z-index: 88;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid #86efac;
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(21, 128, 61, 0.28);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mobile-floating-po[hidden] {
+    display: none !important;
+  }
+  .mobile-floating-po__cta {
+    background: #ffffff;
+    color: #15803d;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
   }
   /* Playful spring tap & smooth modal exit animations */
   .btn, .qc-btn, .brand-tile, .seg-tab, .mobile-nav__item, .ui-pill {
