@@ -118,7 +118,7 @@
 
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#16a34a" />
-  <link rel="stylesheet" href="css/styles.css?v=20270102-124" />
+  <link rel="stylesheet" href="css/styles.css?v=20270102-125" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -571,6 +571,21 @@
     <span class="mobile-floating-po__cta">Punch PO →</span>
   </button>
 
+  <!-- PWA Auto Install Prompt Banner -->
+  <div class="pwa-install-banner" id="pwaInstallBanner" hidden>
+    <div class="pwa-install-banner__info">
+      <img src="images/rhuju-logo.jpg" alt="" width="34" height="34" />
+      <div>
+        <strong>Install RHUJU ASUS App</strong>
+        <span>Fast access • Works offline</span>
+      </div>
+    </div>
+    <div class="pwa-install-banner__actions">
+      <button type="button" class="pwa-install-btn" id="pwaInstallBtn">Install</button>
+      <button type="button" class="pwa-install-close" id="pwaInstallClose" aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Quick navigation">
     <button type="button" class="mobile-nav__item is-active" data-mnav="grid">
@@ -740,11 +755,11 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="data/config.js?v=20270102-124"></script>
-  <script src="data/products-data.js?v=20270102-124"></script>
-  <script src="data/stock-map.js?v=20270102-124"></script>
-  <script src="js/sync.js?v=20270102-124"></script>
-  <script src="js/app.js?v=20270102-124"></script>
+  <script src="data/config.js?v=20270102-125"></script>
+  <script src="data/products-data.js?v=20270102-125"></script>
+  <script src="data/stock-map.js?v=20270102-125"></script>
+  <script src="js/sync.js?v=20270102-125"></script>
+  <script src="js/app.js?v=20270102-125"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
