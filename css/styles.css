@@ -4428,6 +4428,9 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   }
 }
 @media (max-width: 767px) {
+  #uiSwitcherBar {
+    display: none !important;
+  }
   .toast-container {
     top: auto !important;
     bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
