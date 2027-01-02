@@ -4763,6 +4763,71 @@ h1, h2, h3, h4, .hero-title, .card-title, .brand__name, .dp-line--nlc .dp-line__
   line-height: 1;
   cursor: pointer;
 }
+.brand-logo__img {
+  object-fit: contain !important;
+  background: #ffffff;
+  padding: 2px;
+}
+.app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 50%, #ffffff 100%);
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.app-splash.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.app-splash__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 24px;
+  animation: splashSlideIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.app-splash__logo {
+  width: 130px;
+  height: auto;
+  max-height: 90px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 8px 14px;
+  box-shadow: 0 12px 28px rgba(22, 163, 74, 0.16);
+  margin-bottom: 14px;
+}
+.app-splash__title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #14532d;
+  letter-spacing: 0.04em;
+}
+.app-splash__sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #15803d;
+  margin-top: 4px;
+}
+.app-splash__badge {
+  margin-top: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+@keyframes splashSlideIn {
+  0% { opacity: 0; transform: translateY(22px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 .ai-chapter-row {
   display: flex;
   flex-direction: column;
