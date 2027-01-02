@@ -4042,7 +4042,7 @@
     }
   }
 
-  // Boot (10s Welcome Wallpaper + Skip button)
+  // Boot (15s Enterprise Pan-India Welcome Wallpaper + Skip button)
   const splashEl = document.getElementById("appSplash");
   if (splashEl) {
     const closeSplash = () => {
@@ -4050,7 +4050,7 @@
       setTimeout(() => splashEl.remove(), 480);
     };
     document.getElementById("appSplashSkipBtn")?.addEventListener("click", closeSplash);
-    setTimeout(closeSplash, 10000);
+    setTimeout(closeSplash, 15000);
   }
   document.documentElement.setAttribute("data-ui", "tailadmin");
   initMobileGreenSwitcher();
