@@ -1,14 +1,14 @@
-const CACHE_NAME = "rhuju-asus-v20270102-139";
+const CACHE_NAME = "rhuju-asus-v20270102-140";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/styles.css?v=20270102-139",
-  "./data/config.js?v=20270102-139",
-  "./data/products-data.js?v=20270102-139",
-  "./data/stock-map.js?v=20270102-139",
-  "./js/sync.js?v=20270102-139",
-  "./js/app.js?v=20270102-139",
+  "./css/styles.css?v=20270102-140",
+  "./data/config.js?v=20270102-140",
+  "./data/products-data.js?v=20270102-140",
+  "./data/stock-map.js?v=20270102-140",
+  "./js/sync.js?v=20270102-140",
+  "./js/app.js?v=20270102-140",
   "./images/rhuju-logo.jpg"
 ];
 
