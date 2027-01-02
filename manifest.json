@@ -1,0 +1,21 @@
+{
+  "name": "RHUJU Infotech — ASUS Dealer Portal",
+  "short_name": "RHUJU ASUS",
+  "description": "RHUJU Infotech B2B ASUS Dealer Price List & SpecPilot AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ecfdf5",
+  "theme_color": "#16a34a",
+  "icons": [
+    {
+      "src": "images/rhuju-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "images/rhuju-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
