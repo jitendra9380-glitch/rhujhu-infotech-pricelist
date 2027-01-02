@@ -1812,11 +1812,26 @@
   }
 
   function updateBagBadges() {
-    const totalQty = getBagEntries().reduce((sum, e) => sum + e.qty, 0);
+    const entries = getBagEntries();
+    const totalQty = entries.reduce((sum, e) => sum + e.qty, 0);
     document.getElementById("bagCountBadge").textContent = totalQty;
     const mDot = document.getElementById("mnavBagCount");
     mDot.textContent = totalQty;
     mDot.hidden = totalQty === 0;
+    const floatBar = document.getElementById("mobileFloatingPoBar");
+    const floatTxt = document.getElementById("mobileFloatingPoText");
+    if (floatBar && floatTxt) {
+      if (totalQty === 0) {
+        floatBar.hidden = true;
+      } else {
+        const totalVal = entries.reduce((sum, e) => {
+          const unit = state.customerMode ? (e.product.srp || 0) : (e.product.netNlc || 0);
+          return sum + unit * e.qty;
+        }, 0);
+        floatTxt.textContent = `🛒 ${totalQty} ${totalQty === 1 ? "Unit" : "Units"} • ₹${fmtPlain(totalVal)} (GST Incl.)`;
+        floatBar.hidden = false;
+      }
+    }
   }
 
   function buildQuoteText(entries) {
@@ -3814,6 +3829,50 @@
     document.querySelectorAll("[data-mui-choice]").forEach((btn) => {
       btn.addEventListener("click", () => applyMui(btn.dataset.muiChoice, true));
     });
+
+    // World-class B2B mobile quick-intent chips & floating PO bar
+    const poBar = document.getElementById("mobileFloatingPoBar");
+    if (poBar) poBar.addEventListener("click", () => openDrawer("bagDrawer"));
+
+    const mqWrap = document.getElementById("mobileQuickChips");
+    if (mqWrap) {
+      mqWrap.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-mq]");
+        if (!btn) return;
+        const val = btn.dataset.mq;
+        if (val === "WARRANTY") {
+          document.getElementById("heroWarrantyBtn")?.click();
+          return;
+        }
+        mqWrap.querySelectorAll(".mq-chip").forEach((c) => c.classList.toggle("is-active", c === btn));
+        if (val === "ALL") {
+          state.deviceType = "ALL";
+          state.onlyOffers = false;
+        } else if (val === "OFFERS") {
+          state.deviceType = "ALL";
+          state.onlyOffers = true;
+        } else if (val === "Gaming") {
+          state.deviceType = "Laptop";
+          state.onlyOffers = false;
+          state.segment = "ALL";
+          const searchInp = document.getElementById("searchInput");
+          if (searchInp) searchInp.value = "Gaming";
+          state.search = "Gaming";
+        } else {
+          state.deviceType = val;
+          state.onlyOffers = false;
+          state.segment = "ALL";
+          const searchInp = document.getElementById("searchInput");
+          if (searchInp && state.search === "Gaming") {
+            searchInp.value = "";
+            state.search = "";
+          }
+        }
+        renderSegmentTabs();
+        renderCatalog();
+        document.getElementById("catalogSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }
 
   // Boot
