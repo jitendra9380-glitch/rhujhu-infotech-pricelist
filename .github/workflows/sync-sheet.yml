@@ -2,8 +2,8 @@ name: Sync Google Sheet Price List
 
 on:
   schedule:
-    # Runs 3x daily in IST: 10:00 AM (04:30 UTC), 2:00 PM (08:30 UTC), 7:00 PM (13:30 UTC)
-    - cron: '30 4,8,13 * * *'
+    # Runs automatically every 2 hours (8 AM - 10 PM IST) on GitHub Cloud — zero phone/laptop needed
+    - cron: '30 2,4,6,8,10,12,14,16 * * *'
   workflow_dispatch:
 
 permissions:
