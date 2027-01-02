@@ -4043,6 +4043,11 @@
   }
 
   // Boot
+  const splashEl = document.getElementById("appSplash");
+  if (splashEl) {
+    setTimeout(() => splashEl.classList.add("is-done"), 1450);
+    setTimeout(() => splashEl.remove(), 1950);
+  }
   document.documentElement.setAttribute("data-ui", "tailadmin");
   initMobileGreenSwitcher();
   initBranding();
