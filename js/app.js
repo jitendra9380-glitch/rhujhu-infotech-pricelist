@@ -3973,6 +3973,43 @@
     // World-class B2B mobile floating PO bar
     const poBar = document.getElementById("mobileFloatingPoBar");
     if (poBar) poBar.addEventListener("click", () => openDrawer("bagDrawer"));
+
+    // Auto PWA Install Prompt for anyone opening the link
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const installBanner = document.getElementById("pwaInstallBanner");
+    const installBtn = document.getElementById("pwaInstallBtn");
+    const installClose = document.getElementById("pwaInstallClose");
+    let deferredInstallPrompt = null;
+
+    if (!isStandalone && installBanner) {
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!sessionStorage.getItem("rhuju_pwa_dismissed")) {
+          installBanner.hidden = false;
+        }
+      });
+      installBtn?.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          installBanner.hidden = true;
+          if (choice?.outcome === "accepted") toast("RHUJU ASUS App Installing...");
+        } else {
+          toast("Browser menu (⋮) → Install App / Add to Home Screen");
+          installBanner.hidden = true;
+        }
+      });
+      installClose?.addEventListener("click", () => {
+        sessionStorage.setItem("rhuju_pwa_dismissed", "1");
+        installBanner.hidden = true;
+      });
+      window.addEventListener("appinstalled", () => {
+        installBanner.hidden = true;
+        deferredInstallPrompt = null;
+      });
+    }
   }
 
   // Boot
