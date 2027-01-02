@@ -516,7 +516,8 @@
         "",
         specLine,
         "",
-        `*SRP: ${fmtPlain(p.srp)}/-*`,
+        ...(p.mrp > 0 ? [`MRP: ${fmtPlain(p.mrp)}/-`] : []),
+        `*Retail SRP: ${fmtPlain(p.srp)}/-*`,
         ...linkBlock
       ].join("\n");
     }
@@ -1525,6 +1526,11 @@
           </div>
 
           <div class="waterfall-card">
+            ${p.mrp > 0 ? `
+            <div class="wf-row">
+              <span>MRP</span>
+              <strong style="color:var(--ink-3);text-decoration:line-through;">${fmtINR(p.mrp)}</strong>
+            </div>` : ""}
             <div class="wf-row">
               <span>${p.deviceType === "Accessories" ? "BAU Retail SRP" : "Retail SRP"}</span>
               <strong>${fmtINR(p.srp)}</strong>
